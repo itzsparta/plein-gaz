@@ -22,12 +22,22 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await MobileAds.instance.initialize();
   final authService = AuthService();
-  await authService.signInAnonymously();
+  try {
+    await authService.signInAnonymously().timeout(const Duration(seconds: 10));
+  } catch (_) {
+    // Firebase Auth inaccessible — l'app tourne sans compte
+  }
   setupAppLogger();
 
-  final uid = authService.currentUser!.uid;
+  final uid = authService.currentUser?.uid;
   final purchaseService = PurchaseService();
-  await purchaseService.configure(uid);
+  if (uid != null) {
+    try {
+      await purchaseService.configure(uid).timeout(const Duration(seconds: 8));
+    } catch (_) {
+      // RevenueCat non configuré (clés manquantes ou réseau) — isPro = false
+    }
+  }
 
   await bootstrapWithSentry(() {
     runApp(
