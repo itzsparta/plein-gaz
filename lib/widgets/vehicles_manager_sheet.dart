@@ -84,10 +84,11 @@ class _VehiclesManagerSheetState extends ConsumerState<VehiclesManagerSheet> {
               ),
               FilledButton.icon(
                 onPressed: () async {
+                  final ctx = context;
                   final isPro = await ref.read(proStatusProvider.future);
                   if (!isPro && vehicles.isNotEmpty) {
                     if (!mounted) return;
-                    await PaywallSheet.show(context);
+                    await PaywallSheet.show(ctx);
                     return;
                   }
                   await _addOrEdit();
