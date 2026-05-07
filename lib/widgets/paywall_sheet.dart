@@ -34,8 +34,15 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
   }
 
   Future<void> _loadOfferings() async {
-    final offerings = await ref.read(purchaseServiceProvider).getOfferings();
-    if (mounted) setState(() => _offerings = offerings);
+    if (mounted) setState(() => _loading = true);
+    try {
+      final offerings = await ref.read(purchaseServiceProvider).getOfferings();
+      if (mounted) setState(() => _offerings = offerings);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Impossible de charger les offres : $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _subscribe(Package package) async {
