@@ -11,6 +11,7 @@ import 'l10n/app_localizations.dart';
 import 'pages/stations_page.dart';
 import 'providers/user_profile_provider.dart';
 import 'services/app_logger.dart';
+import 'services/auth_service.dart';
 import 'services/sentry_config.dart';
 import 'widgets/offline_banner.dart';
 
@@ -18,6 +19,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await MobileAds.instance.initialize();
+  final authService = AuthService();
+  await authService.signInAnonymously();
   setupAppLogger();
   await bootstrapWithSentry(() {
     runApp(const ProviderScope(child: CarbuSimulApp()));
