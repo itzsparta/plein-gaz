@@ -30,7 +30,9 @@ import '../widgets/collapsible_banner_ad.dart';
 import '../widgets/stations_top_bar.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
+import 'trip_planner_page.dart';
 import 'trips_page.dart';
+import '../widgets/paywall_sheet.dart';
 
 /// Filtre côté client. OR intra-groupe, AND inter-groupes.
 /// [puissanceFilters] : valeurs possibles 'Rapide', 'Normal', 'Lent'.
@@ -160,6 +162,22 @@ class _StationsPageState extends ConsumerState<StationsPage>
       index,
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
+    );
+  }
+
+  Future<void> _openTripPlanner() async {
+    final ctx = context;
+    final isPro = await ref.read(proStatusProvider.future);
+    if (!mounted) return;
+    if (!isPro) {
+      // ignore: use_build_context_synchronously
+      await PaywallSheet.show(ctx);
+      return;
+    }
+    if (!mounted) return;
+    // ignore: use_build_context_synchronously
+    await Navigator.of(ctx).push(
+      MaterialPageRoute<void>(builder: (_) => const TripPlannerPage()),
     );
   }
 
@@ -361,6 +379,7 @@ class _StationsPageState extends ConsumerState<StationsPage>
                       MaterialPageRoute<void>(
                           builder: (_) => const HomePage()),
                     ),
+                    onTripPlannerTap: _openTripPlanner,
                   ),
                   FuelChipsBar(
                     sortFuel: ctrl.sortFuel,
