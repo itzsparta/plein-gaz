@@ -85,7 +85,7 @@ class _VehiclesManagerSheetState extends ConsumerState<VehiclesManagerSheet> {
               FilledButton.icon(
                 onPressed: () async {
                   final ctx = context;
-                  final isPro = await ref.read(proStatusProvider.future);
+                  final isPro = ref.read(proStatusProvider).value ?? false;
                   if (!isPro && vehicles.isNotEmpty) {
                     if (!mounted) return;
                     // ignore: use_build_context_synchronously

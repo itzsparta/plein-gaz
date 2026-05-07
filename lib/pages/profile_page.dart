@@ -6,10 +6,12 @@ import '../app_theme.dart';
 import '../constants.dart';
 import '../models/user_profile.dart';
 import '../models/vehicles_store.dart';
+import '../providers/auth_provider.dart';
 import '../providers/pro_status_provider.dart';
 import '../providers/user_profile_provider.dart';
 import '../providers/vehicles_provider.dart';
 import '../widgets/paywall_sheet.dart';
+import '../widgets/sign_in_sheet.dart';
 import '../widgets/profile/appearance_card.dart';
 import '../widgets/profile/fuel_card.dart';
 import '../widgets/profile/offline_card.dart';
@@ -191,34 +193,60 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               children: [
                 Consumer(builder: (context, ref, _) {
                   final isPro = ref.watch(proStatusProvider).value ?? false;
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: Icon(
-                        isPro ? Icons.star_rounded : Icons.star_border_rounded,
-                        color: Colors.amber,
+                  final user = ref.watch(authStateProvider).value;
+                  final isAnonymous = user == null || user.isAnonymous;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 4),
+                        child: ListTile(
+                          leading: Icon(
+                            isPro ? Icons.star_rounded : Icons.star_border_rounded,
+                            color: Colors.amber,
+                          ),
+                          title: Text(isPro ? 'Plein Gaz Pro — Actif' : 'Passer à Pro'),
+                          subtitle: Text(isPro
+                              ? 'Cloud sync · Multi-véhicules · Export · Trip Planner'
+                              : '1,99 €/mois · 14,99 €/an'),
+                          trailing: isPro
+                              ? TextButton(
+                                  onPressed: () async {
+                                    await ref.read(purchaseServiceProvider).restorePurchases();
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Achats restaurés')),
+                                      );
+                                    }
+                                  },
+                                  child: const Text('Restaurer'),
+                                )
+                              : FilledButton(
+                                  onPressed: () => PaywallSheet.show(context),
+                                  child: const Text('Upgrade'),
+                                ),
+                        ),
                       ),
-                      title: Text(isPro ? 'Plein Gaz Pro — Actif' : 'Passer à Pro'),
-                      subtitle: Text(isPro
-                          ? 'Cloud sync · Multi-véhicules · Export · Trip Planner'
-                          : '1,99 €/mois · 14,99 €/an'),
-                      trailing: isPro
-                          ? TextButton(
-                              onPressed: () async {
-                                await ref.read(purchaseServiceProvider).restorePurchases();
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Achats restaurés')),
-                                  );
-                                }
-                              },
-                              child: const Text('Restaurer'),
-                            )
-                          : FilledButton(
-                              onPressed: () => PaywallSheet.show(context),
-                              child: const Text('Upgrade'),
-                            ),
-                    ),
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          leading: Icon(
+                            isAnonymous ? Icons.person_outline : Icons.person,
+                            color: isAnonymous ? null : Colors.green,
+                          ),
+                          title: Text(isAnonymous
+                              ? 'Compte anonyme'
+                              : (user.displayName ?? user.email ?? 'Connecté')),
+                          subtitle: Text(isAnonymous
+                              ? 'Connecte-toi pour sauvegarder sur plusieurs appareils'
+                              : 'Compte lié — données sécurisées'),
+                          trailing: TextButton(
+                            onPressed: () => SignInSheet.show(context),
+                            child: Text(isAnonymous ? 'Se connecter' : 'Gérer'),
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 }),
                 ProfileHeader(

@@ -189,8 +189,8 @@ class _TripsPageState extends ConsumerState<TripsPage> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CollapsibleBannerAd(),
           SizedBox(height: MediaQuery.of(context).viewPadding.bottom + 74),
+          const CollapsibleBannerAd(),
         ],
       ),
       appBar: AppBar(
@@ -203,7 +203,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
               tooltip: 'Exporter',
               onPressed: () async {
                 final ctx = context;
-                final isPro = await ref.read(proStatusProvider.future);
+                final isPro = ref.read(proStatusProvider).value ?? false;
                 if (!isPro) {
                   if (!ctx.mounted) return;
                   // ignore: use_build_context_synchronously

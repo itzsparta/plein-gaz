@@ -166,17 +166,14 @@ class _StationsPageState extends ConsumerState<StationsPage>
   }
 
   Future<void> _openTripPlanner() async {
-    final ctx = context;
-    final isPro = await ref.read(proStatusProvider.future);
-    if (!mounted) return;
+    final isPro = ref.read(proStatusProvider).value ?? false;
     if (!isPro) {
-      // ignore: use_build_context_synchronously
-      await PaywallSheet.show(ctx);
+      await PaywallSheet.show(context);
       return;
     }
     if (!mounted) return;
     // ignore: use_build_context_synchronously
-    await Navigator.of(ctx).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const TripPlannerPage()),
     );
   }
@@ -337,8 +334,8 @@ class _StationsPageState extends ConsumerState<StationsPage>
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CollapsibleBannerAd(),
           _buildBottomNav(),
+          const CollapsibleBannerAd(),
         ],
       ),
     );
