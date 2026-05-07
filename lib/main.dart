@@ -1,0 +1,48 @@
+// lib/main.dart
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+import 'app_theme.dart';
+import 'l10n/app_localizations.dart';
+import 'pages/stations_page.dart';
+import 'providers/user_profile_provider.dart';
+import 'services/app_logger.dart';
+import 'services/sentry_config.dart';
+import 'widgets/offline_banner.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await MobileAds.instance.initialize();
+  setupAppLogger();
+  await bootstrapWithSentry(() {
+    runApp(const ProviderScope(child: CarbuSimulApp()));
+  });
+}
+
+class CarbuSimulApp extends ConsumerWidget {
+  const CarbuSimulApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    return MaterialApp(
+      title: 'PleinGaz',
+      debugShowCheckedModeBanner: false,
+      themeMode: themeMode,
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
+      localizationsDelegates: const [
+        AppL10n.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppL10n.supportedLocales,
+      builder: (context, child) =>
+          OfflineBannerOverlay(child: child ?? const SizedBox.shrink()),
+      home: const StationsPage(),
+    );
+  }
+}

@@ -1,0 +1,61 @@
+name: pleingaz
+description: "Simulateur carburant mobile."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  fl_chart: ^0.69.0
+  intl: ^0.20.2
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  geolocator: ^13.0.2
+  http: ^1.2.2
+  url_launcher: ^6.3.1
+  shared_preferences: ^2.3.2
+  flutter_riverpod: ^2.6.1
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.9.0
+  sentry_flutter: ^8.14.0
+  connectivity_plus: ^6.1.4
+  logging: ^1.3.0
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  google_sign_in: ^6.2.1
+  sign_in_with_apple: ^6.1.2
+  purchases_flutter: ^10.0.2
+  google_mobile_ads: ^5.1.0
+  csv: ^6.0.0
+  pdf: ^3.11.1
+  printing: ^5.13.2
+  share_plus: ^10.0.2
+  path_provider: ^2.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  freezed: ^3.2.5
+  build_runner: ^2.14.1
+  json_serializable: ^6.9.3
+  image: ^4.5.0
+  flutter_launcher_icons: ^0.14.3
+  mockito: ^5.4.4
+  fake_cloud_firestore: ^3.0.2
+  firebase_auth_mocks: ^0.14.1
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    # Le dossier entier : history.json, vehicles.json + history_{cc}.json générés
+    # par scripts/build_countries.py (copier dans assets/data/ après génération).
+    - assets/data/
