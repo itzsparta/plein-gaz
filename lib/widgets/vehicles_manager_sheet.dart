@@ -88,6 +88,7 @@ class _VehiclesManagerSheetState extends ConsumerState<VehiclesManagerSheet> {
                   final isPro = await ref.read(proStatusProvider.future);
                   if (!isPro && vehicles.isNotEmpty) {
                     if (!mounted) return;
+                    // ignore: use_build_context_synchronously
                     await PaywallSheet.show(ctx);
                     return;
                   }
