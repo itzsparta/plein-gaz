@@ -9,9 +9,11 @@ import 'app_theme.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/stations_page.dart';
+import 'providers/pro_status_provider.dart';
 import 'providers/user_profile_provider.dart';
 import 'services/app_logger.dart';
 import 'services/auth_service.dart';
+import 'services/purchase_service.dart';
 import 'services/sentry_config.dart';
 import 'widgets/offline_banner.dart';
 
@@ -22,8 +24,20 @@ Future<void> main() async {
   final authService = AuthService();
   await authService.signInAnonymously();
   setupAppLogger();
+
+  final uid = authService.currentUser!.uid;
+  final purchaseService = PurchaseService();
+  await purchaseService.configure(uid);
+
   await bootstrapWithSentry(() {
-    runApp(const ProviderScope(child: CarbuSimulApp()));
+    runApp(
+      ProviderScope(
+        overrides: [
+          purchaseServiceProvider.overrideWithValue(purchaseService),
+        ],
+        child: const CarbuSimulApp(),
+      ),
+    );
   });
 }
 
