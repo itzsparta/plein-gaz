@@ -26,6 +26,7 @@ import '../widgets/station_card.dart';
 import '../widgets/station_sheet.dart';
 import '../widgets/stations_empty_states.dart';
 import '../widgets/stations_map.dart';
+import '../widgets/collapsible_banner_ad.dart';
 import '../widgets/stations_top_bar.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
@@ -315,7 +316,13 @@ class _StationsPageState extends ConsumerState<StationsPage>
           ],
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CollapsibleBannerAd(),
+          _buildBottomNav(),
+        ],
+      ),
     );
   }
 
