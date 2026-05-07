@@ -18,7 +18,10 @@ import '../widgets/trips/trip_period.dart';
 import '../widgets/trips/trip_tile.dart';
 import '../widgets/trips/trips_summary_card.dart';
 import '../widgets/collapsible_banner_ad.dart';
+import '../widgets/paywall_sheet.dart';
 import '../widgets/vehicles_manager_sheet.dart';
+import '../providers/pro_status_provider.dart';
+import '../services/export_service.dart';
 
 class TripsPage extends ConsumerStatefulWidget {
   const TripsPage({super.key});
@@ -194,6 +197,56 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         title: const Text('Mes trajets'),
         backgroundColor: context.bg,
         actions: [
+          Consumer(builder: (context, ref, _) {
+            return IconButton(
+              icon: const Icon(Icons.file_download_outlined),
+              tooltip: 'Exporter',
+              onPressed: () async {
+                final ctx = context;
+                final isPro = await ref.read(proStatusProvider.future);
+                if (!isPro) {
+                  if (!ctx.mounted) return;
+                  // ignore: use_build_context_synchronously
+                  await PaywallSheet.show(ctx);
+                  return;
+                }
+                if (filtered.isEmpty) {
+                  if (!ctx.mounted) return;
+                  // ignore: use_build_context_synchronously
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    const SnackBar(content: Text('Aucun trajet à exporter')),
+                  );
+                  return;
+                }
+                if (!ctx.mounted) return;
+                // ignore: use_build_context_synchronously
+                await showModalBottomSheet(
+                  context: ctx,
+                  builder: (_) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.table_chart),
+                        title: const Text('Export CSV'),
+                        onTap: () async {
+                          Navigator.pop(ctx);
+                          await ExportService().exportCsv(filtered);
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.picture_as_pdf),
+                        title: const Text('Export PDF'),
+                        onTap: () async {
+                          Navigator.pop(ctx);
+                          await ExportService().exportPdf(filtered);
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          }),
           IconButton(
             icon: const Icon(Icons.directions_car_outlined),
             tooltip: 'Gérer les véhicules',
