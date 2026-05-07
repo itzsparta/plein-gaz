@@ -257,11 +257,11 @@ class _StationsPageState extends ConsumerState<StationsPage>
 
     // Pull Firestore → local when the user becomes Pro.
     ref.listen(proStatusProvider, (prev, next) {
-      next.whenData((isPro) async {
+      next.whenData((isPro) {
         if (isPro && prev?.value != true) {
           final user = ref.read(authStateProvider).value;
           if (user != null && !user.isAnonymous) {
-            await ref.read(syncServiceProvider).pullAll(user.uid);
+            ref.read(syncServiceProvider).pullAll(user.uid).ignore();
           }
         }
       });
