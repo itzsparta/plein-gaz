@@ -26,13 +26,13 @@ import '../widgets/station_card.dart';
 import '../widgets/station_sheet.dart';
 import '../widgets/stations_empty_states.dart';
 import '../widgets/stations_map.dart';
-import '../widgets/collapsible_banner_ad.dart';
 import '../widgets/stations_top_bar.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
 import 'trip_planner_page.dart';
 import 'trips_page.dart';
 import '../widgets/paywall_sheet.dart';
+import '../services/interstitial_ad_service.dart';
 
 /// Filtre côté client. OR intra-groupe, AND inter-groupes.
 /// [puissanceFilters] : valeurs possibles 'Rapide', 'Normal', 'Lent'.
@@ -109,6 +109,8 @@ class _StationsPageState extends ConsumerState<StationsPage>
       await ctrl.geolocateAndFetch();
       if (!mounted) return;
       _moveToCurrent();
+      final isPro = ref.read(proStatusProvider).value ?? false;
+      InterstitialAdService().showIfEligible(isPro: isPro).ignore();
     });
   }
 
@@ -331,13 +333,7 @@ class _StationsPageState extends ConsumerState<StationsPage>
           ],
         ],
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildBottomNav(),
-          const CollapsibleBannerAd(),
-        ],
-      ),
+      bottomNavigationBar: _buildBottomNav(),
     );
   }
 

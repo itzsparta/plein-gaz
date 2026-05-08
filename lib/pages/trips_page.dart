@@ -17,7 +17,6 @@ import '../widgets/trips/sparkline_card.dart';
 import '../widgets/trips/trip_period.dart';
 import '../widgets/trips/trip_tile.dart';
 import '../widgets/trips/trips_summary_card.dart';
-import '../widgets/collapsible_banner_ad.dart';
 import '../widgets/paywall_sheet.dart';
 import '../widgets/vehicles_manager_sheet.dart';
 import '../providers/pro_status_provider.dart';
@@ -186,12 +185,8 @@ class _TripsPageState extends ConsumerState<TripsPage> {
     final filtered = _filtered(vehicles);
 
     return Scaffold(
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(height: MediaQuery.of(context).viewPadding.bottom + 74),
-          const CollapsibleBannerAd(),
-        ],
+      bottomNavigationBar: SizedBox(
+        height: MediaQuery.of(context).viewPadding.bottom + 74,
       ),
       appBar: AppBar(
         title: const Text('Mes trajets'),
