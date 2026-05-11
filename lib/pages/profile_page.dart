@@ -162,13 +162,19 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '⭐ Passer à Pro',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFFfbbf24),
-                  ),
+                Row(
+                  children: [
+                    const Icon(Icons.star_rounded, size: 14, color: Color(0xFFfbbf24)),
+                    const SizedBox(width: 5),
+                    const Text(
+                      'Passer à Pro',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFfbbf24),
+                      ),
+                    ),
+                  ],
                 ),
                 Text(
                   '1,99 €/mois · 14,99 €/an',

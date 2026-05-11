@@ -77,7 +77,7 @@ class CompactProfileHeader extends StatelessWidget {
           const SizedBox(height: 1),
           Text(
             userEmail!,
-            style: TextStyle(fontSize: 10, color: context.txtDim),
+            style: TextStyle(fontSize: 12, color: context.txtDim),
             overflow: TextOverflow.ellipsis,
           ),
         ],
@@ -107,8 +107,8 @@ class CompactProfileHeader extends StatelessWidget {
         ),
         isDense: true,
         contentPadding: EdgeInsets.zero,
-        suffixIcon: Icon(Icons.edit, size: 12, color: context.txtFaint),
-        suffixIconConstraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+        suffixIcon: Icon(Icons.edit, size: 14, color: context.txtFaint),
+        suffixIconConstraints: const BoxConstraints(minWidth: 24, minHeight: 24),
       ),
     );
   }
@@ -117,12 +117,12 @@ class CompactProfileHeader extends StatelessWidget {
     return Row(
       children: [
         if (!isAnonymous)
-          _Badge(label: '✓ Connecté', color: const Color(0xFF4ade80), bg: const Color(0x264ADE80))
+          _Badge(icon: Icons.check, label: 'Connecté', color: const Color(0xFF4ade80), bg: const Color(0x264ADE80))
         else
-          _Badge(label: '◦ Anonyme', color: const Color(0xFF94a3b8), bg: const Color(0x1A94A3B8)),
+          _Badge(icon: Icons.person_outline, label: 'Anonyme', color: const Color(0xFF94a3b8), bg: const Color(0x1A94A3B8)),
         if (isPro) ...[
           const SizedBox(width: 4),
-          _Badge(label: '⭐ Pro', color: const Color(0xFFfbbf24), bg: const Color(0x26FBBF24)),
+          _Badge(icon: Icons.star_rounded, label: 'Pro', color: const Color(0xFFfbbf24), bg: const Color(0x26FBBF24)),
         ],
       ],
     );
@@ -133,13 +133,13 @@ class CompactProfileHeader extends StatelessWidget {
       child: DropdownButton<String>(
         value: countries.containsKey(country) ? country : 'FR',
         isDense: true,
-        style: TextStyle(fontSize: 10, color: context.txtDim),
+        style: TextStyle(fontSize: 12, color: context.txtDim),
         icon: Icon(Icons.arrow_drop_down, size: 14, color: context.txtDim),
         items: countries.entries
             .map((e) => DropdownMenuItem(
                   value: e.key,
                   child: Text('${e.key} — ${e.value}',
-                      style: TextStyle(fontSize: 10, color: context.txt)),
+                      style: TextStyle(fontSize: 12, color: context.txt)),
                 ))
             .toList(),
         onChanged: (x) {
@@ -161,7 +161,8 @@ class CompactProfileHeader extends StatelessWidget {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge({required this.label, required this.color, required this.bg});
+  const _Badge({required this.icon, required this.label, required this.color, required this.bg});
+  final IconData icon;
   final String label;
   final Color color;
   final Color bg;
@@ -169,12 +170,19 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: color)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: color),
+          const SizedBox(width: 3),
+          Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+        ],
+      ),
     );
   }
 }
