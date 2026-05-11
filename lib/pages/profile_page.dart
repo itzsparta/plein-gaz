@@ -145,6 +145,76 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     _onFieldChanged();
   }
 
+  Widget _upgradeStrip(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0x1FFBBF24), Color(0x0FF59E0B)],
+        ),
+        border: Border(
+          bottom: BorderSide(color: const Color(0xFFfbbf24).withValues(alpha: 0.2)),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '⭐ Passer à Pro',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFfbbf24),
+                  ),
+                ),
+                Text(
+                  '1,99 €/mois · 14,99 €/an',
+                  style: TextStyle(fontSize: 10, color: context.txtDim),
+                ),
+              ],
+            ),
+          ),
+          FilledButton(
+            onPressed: () => PaywallSheet.show(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFf59e0b),
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            child: const Text('Upgrade'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _authStrip(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.border)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Sauvegarde multi-appareils désactivée',
+              style: TextStyle(fontSize: 11, color: context.txtDim),
+            ),
+          ),
+          TextButton(
+            onPressed: () => SignInSheet.show(context),
+            child: const Text('Se connecter →', style: TextStyle(fontSize: 11)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _addVehicle() async {
     final result = await showDialog<Vehicle>(
       context: context,
@@ -195,57 +265,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   final isPro = ref.watch(proStatusProvider).value ?? false;
                   final user = ref.watch(authStateProvider).value;
                   final isAnonymous = user == null || user.isAnonymous;
+                  final userEmail =
+                      isAnonymous ? null : (user.email ?? user.displayName);
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Card(
-                        margin: const EdgeInsets.only(bottom: 4),
-                        child: ListTile(
-                          leading: Icon(
-                            isPro ? Icons.star_rounded : Icons.star_border_rounded,
-                            color: Colors.amber,
-                          ),
-                          title: Text(isPro ? 'Plein Gaz Pro — Actif' : 'Passer à Pro'),
-                          subtitle: Text(isPro
-                              ? 'Cloud sync · Multi-véhicules · Export · Trip Planner'
-                              : '1,99 €/mois · 14,99 €/an'),
-                          trailing: isPro
-                              ? TextButton(
-                                  onPressed: () async {
-                                    await ref.read(purchaseServiceProvider).restorePurchases();
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Achats restaurés')),
-                                      );
-                                    }
-                                  },
-                                  child: const Text('Restaurer'),
-                                )
-                              : FilledButton(
-                                  onPressed: () => PaywallSheet.show(context),
-                                  child: const Text('Upgrade'),
-                                ),
-                        ),
-                      ),
-                      Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: Icon(
-                            isAnonymous ? Icons.person_outline : Icons.person,
-                            color: isAnonymous ? null : Colors.green,
-                          ),
-                          title: Text(isAnonymous
-                              ? 'Compte anonyme'
-                              : (user.displayName ?? user.email ?? 'Connecté')),
-                          subtitle: Text(isAnonymous
-                              ? 'Connecte-toi pour sauvegarder sur plusieurs appareils'
-                              : 'Compte lié — données sécurisées'),
-                          trailing: TextButton(
-                            onPressed: () => SignInSheet.show(context),
-                            child: Text(isAnonymous ? 'Se connecter' : 'Gérer'),
-                          ),
-                        ),
-                      ),
                       CompactProfileHeader(
                         pseudoCtrl: _pseudoCtrl!,
                         completion: _completion,
@@ -257,9 +281,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           }
                         },
                         isAnonymous: isAnonymous,
-                        userEmail: user?.email,
+                        userEmail: userEmail,
                         isPro: isPro,
                       ),
+                      if (!isPro) _upgradeStrip(context),
+                      if (isAnonymous) _authStrip(context),
                     ],
                   );
                 }),
@@ -330,6 +356,44 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     _saveProfile();
                   },
                 ),
+                Consumer(builder: (context, ref, _) {
+                  final isPro = ref.watch(proStatusProvider).value ?? false;
+                  if (!isPro) return const SizedBox.shrink();
+                  return Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      SectionCard(
+                        icon: Icons.star_rounded,
+                        title: 'Abonnement Pro',
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Plein Gaz Pro actif',
+                                style: TextStyle(
+                                    fontSize: 13, color: context.txt),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () async {
+                                await ref
+                                    .read(purchaseServiceProvider)
+                                    .restorePurchases();
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text('Achats restaurés')),
+                                  );
+                                }
+                              },
+                              child: const Text('Restaurer'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }),
                 const SizedBox(height: 24),
                 Text(
                   'Les données sont sauvegardées automatiquement sur cet appareil.',
