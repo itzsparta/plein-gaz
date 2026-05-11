@@ -4,15 +4,15 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-const _rcApiKeyIos = 'appl_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
-const _rcApiKeyAndroid = 'goog_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
+import 'secrets.dart';
+
 const _proEntitlementId = 'pro';
 
 class PurchaseService {
   /// Configure RevenueCat with the given Firebase UID.
   /// Must be called once at app startup, before any other Purchases calls.
   Future<void> configure(String userId) async {
-    final apiKey = (!kIsWeb && Platform.isIOS) ? _rcApiKeyIos : _rcApiKeyAndroid;
+    final apiKey = (!kIsWeb && Platform.isIOS) ? Secrets.revenueCatIos : Secrets.revenueCatAndroid;
     final config = PurchasesConfiguration(apiKey)..appUserID = userId;
     await Purchases.configure(config);
   }
@@ -52,14 +52,9 @@ class PurchaseService {
     }
   }
 
-  /// Fetches available offerings from RevenueCat. Returns `null` on error.
-  Future<Offerings?> getOfferings() async {
-    try {
-      return await Purchases.getOfferings();
-    } catch (_) {
-      return null;
-    }
-  }
+  /// Fetches available offerings from RevenueCat.
+  /// Throws [PurchasesException] on error.
+  Future<Offerings> getOfferings() => Purchases.getOfferings();
 
   /// Purchases the given [package]. Returns the updated [CustomerInfo].
   /// Throws [PlatformException] on failure (caller should catch and check
