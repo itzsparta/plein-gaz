@@ -1,0 +1,27 @@
+name = "fuel-history"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ── Secret pour la recherche plaque ──────────────────────────────────────────
+# Pour activer la recherche véhicule par immatriculation, configurer ce secret :
+#
+#   1. Créer un compte GRATUIT sur https://www.apiplaqueimmatriculation.com/
+#      (10 requêtes/jour gratuites)
+#   2. Copier le token depuis ton tableau de bord
+#   3. Exécuter : wrangler secret put PLAQUE_TOKEN
+#   4. Re-déployer : npm run deploy
+#
+# Sans ce token, la recherche bascule sur du scraping web (souvent bloqué).
+# [vars]  ← Ne pas mettre ici, utiliser 'wrangler secret put' pour ne pas
+#           exposer le token dans le code source.
+
+[[kv_namespaces]]
+binding = "PLAQUE_CACHE"
+id = "cf14389095804975b78e3773810005e7"
+
+# Cron Trigger optionnel : vide le cache edge tous les lundis à 10h UTC
+# (l'EU publie le bulletin chaque lundi matin).
+# Décommenter si tu veux automatiser la purge du cache.
+# [triggers]
+# crons = ["0 10 * * 1"]

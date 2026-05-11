@@ -1,0 +1,49 @@
+name: Update Fuel History
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Every Monday at 06:00 UTC
+  workflow_dispatch:        # Manual trigger from Actions tab
+
+permissions:
+  contents: write           # Required for git push to main
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: scripts/fuel_proxy/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: scripts/fuel_proxy
+
+      - name: Update history.json asset (FR)
+        run: node update_history_asset.mjs
+        working-directory: scripts/fuel_proxy
+
+      - name: Commit history.json if modified
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/data/history.json
+          git diff --staged --quiet || (git commit -m "chore: update fuel price history [skip ci]" && git pull --rebase origin main && git push)
+
+      - name: Seed Cloudflare KV (all countries)
+        run: node seed_kv.mjs
+        working-directory: scripts/fuel_proxy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

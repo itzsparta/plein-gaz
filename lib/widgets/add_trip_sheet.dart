@@ -1,0 +1,384 @@
+import 'package:flutter/material.dart';
+
+import '../app_theme.dart';
+import '../constants.dart';
+import '../models/vehicles_store.dart';
+import '../services/stations_service.dart';
+
+/// Bottom sheet for adding or editing a fuel-trip entry.
+///
+/// Pass [initialTrip] to open in edit mode.
+/// Returns the [Trip] via [Navigator.pop] on confirm, or null on cancel.
+class AddTripSheet extends StatefulWidget {
+  final Trip? initialTrip;
+  final List<Vehicle> vehicles;
+  final String defaultFuel;
+
+  const AddTripSheet({
+    super.key,
+    this.initialTrip,
+    this.vehicles = const [],
+    this.defaultFuel = Fuels.gazole,
+  });
+
+  @override
+  State<AddTripSheet> createState() => _AddTripSheetState();
+}
+
+class _AddTripSheetState extends State<AddTripSheet> {
+  late final TextEditingController _kmCtrl;
+  late final TextEditingController _litresCtrl;
+  late final TextEditingController _priceCtrl;
+  late final TextEditingController _stationCtrl;
+  late final TextEditingController _noteCtrl;
+  late String _fuel;
+  String? _vehicleId;
+  late DateTime _date;
+
+  bool get _isEdit => widget.initialTrip != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.initialTrip;
+    _date = t?.date ?? DateTime.now();
+    if (t != null) {
+      // Edit mode — pre-fill from existing trip
+      _fuel = t.fuel;
+      _vehicleId = t.vehicleId;
+      _kmCtrl = TextEditingController(
+          text: t.km > 0 ? t.km.toStringAsFixed(0) : '');
+      _litresCtrl =
+          TextEditingController(text: t.litres.toStringAsFixed(2));
+      _priceCtrl =
+          TextEditingController(text: t.priceLitre.toStringAsFixed(3));
+      _stationCtrl =
+          TextEditingController(text: t.stationName ?? '');
+      _noteCtrl = TextEditingController(text: t.note ?? '');
+    } else {
+      // New trip — pick defaults from profile / single vehicle
+      _fuel = stationFuelOrder.contains(widget.defaultFuel)
+          ? widget.defaultFuel
+          : Fuels.gazole;
+      if (widget.vehicles.length == 1) {
+        _vehicleId = widget.vehicles.first.id;
+        _fuel = widget.vehicles.first.fuel;
+      }
+      _kmCtrl = TextEditingController();
+      _litresCtrl = TextEditingController();
+      _priceCtrl = TextEditingController();
+      _stationCtrl = TextEditingController();
+      _noteCtrl = TextEditingController();
+    }
+    _litresCtrl.addListener(_rebuildForCost);
+    _priceCtrl.addListener(_rebuildForCost);
+  }
+
+  void _rebuildForCost() => setState(() {});
+
+  @override
+  void dispose() {
+    _litresCtrl.removeListener(_rebuildForCost);
+    _priceCtrl.removeListener(_rebuildForCost);
+    _kmCtrl.dispose();
+    _litresCtrl.dispose();
+    _priceCtrl.dispose();
+    _stationCtrl.dispose();
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  double get _liveCost {
+    final l =
+        double.tryParse(_litresCtrl.text.replaceAll(',', '.')) ?? 0;
+    final p =
+        double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
+    return l * p;
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2020),
+      lastDate: now.add(const Duration(days: 1)),
+    );
+    if (picked == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_date),
+    );
+    if (!mounted) return;
+    setState(() {
+      _date = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        time?.hour ?? _date.hour,
+        time?.minute ?? _date.minute,
+      );
+    });
+  }
+
+  String _dateLabel() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final dDay = DateTime(_date.year, _date.month, _date.day);
+    final diff = today.difference(dDay).inDays;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final timeStr = '${two(_date.hour)}:${two(_date.minute)}';
+    if (diff == 0) return "Aujourd'hui à $timeStr";
+    if (diff == 1) return 'Hier à $timeStr';
+    return '${two(_date.day)}/${two(_date.month)}/${_date.year} à $timeStr';
+  }
+
+  void _submit() {
+    final km =
+        double.tryParse(_kmCtrl.text.replaceAll(',', '.')) ?? 0;
+    final litres =
+        double.tryParse(_litresCtrl.text.replaceAll(',', '.')) ?? 0;
+    final price =
+        double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
+
+    if (litres <= 0 || price <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:
+            Text('Remplis au moins les litres et le prix par litre'),
+      ));
+      return;
+    }
+
+    final orig = widget.initialTrip;
+    Navigator.pop(
+      context,
+      Trip(
+        id: orig?.id ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
+        date: _date,
+        km: km,
+        litres: litres,
+        priceLitre: price,
+        fuel: _fuel,
+        vehicleId: _vehicleId,
+        stationName: _stationCtrl.text.trim().isEmpty
+            ? null
+            : _stationCtrl.text.trim(),
+        note: _noteCtrl.text.trim().isEmpty
+            ? null
+            : _noteCtrl.text.trim(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cost = _liveCost;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Header ──────────────────────────────────────────────────
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _isEdit ? 'Modifier le plein' : 'Nouveau plein',
+                    style: TextStyle(
+                        color: context.txt,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold),
+                  ),
+                ),
+                // Live total cost badge
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: cost > 0
+                      ? Container(
+                          key: const ValueKey('badge'),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: kBlue.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            '= ${cost.toStringAsFixed(2)} €',
+                            style: const TextStyle(
+                                color: kBlue,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14),
+                          ),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('empty')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // ── Vehicle picker ───────────────────────────────────────────
+            if (widget.vehicles.isNotEmpty) ...[
+              DropdownButtonFormField<String?>(
+                initialValue: _vehicleId,
+                decoration: const InputDecoration(
+                  labelText: 'Véhicule',
+                  prefixIcon: Icon(Icons.directions_car_outlined),
+                  border: OutlineInputBorder(),
+                ),
+                isExpanded: true,
+                items: [
+                  const DropdownMenuItem(
+                      value: null, child: Text('Non assigné')),
+                  ...widget.vehicles.map((v) => DropdownMenuItem(
+                        value: v.id,
+                        child: Text(v.name),
+                      )),
+                ],
+                onChanged: (id) => setState(() {
+                  _vehicleId = id;
+                  if (id != null) {
+                    final v =
+                        widget.vehicles.firstWhere((v) => v.id == id);
+                    _fuel = v.fuel;
+                  }
+                }),
+              ),
+              const SizedBox(height: 12),
+            ],
+
+            // ── Fuel dropdown ────────────────────────────────────────────
+            DropdownButtonFormField<String>(
+              initialValue: stationFuelOrder.contains(_fuel)
+                  ? _fuel
+                  : stationFuelOrder.first,
+              decoration: const InputDecoration(
+                  labelText: 'Carburant',
+                  border: OutlineInputBorder()),
+              isExpanded: true,
+              items: stationFuelOrder
+                  .map((f) =>
+                      DropdownMenuItem(value: f, child: Text(f)))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) setState(() => _fuel = v);
+              },
+            ),
+            const SizedBox(height: 12),
+
+            // ── Litres + price ───────────────────────────────────────────
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _litresCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true),
+                    decoration: const InputDecoration(
+                        labelText: 'Litres',
+                        suffixText: 'L',
+                        border: OutlineInputBorder()),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _priceCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true),
+                    decoration: const InputDecoration(
+                        labelText: 'Prix / L',
+                        suffixText: '€',
+                        border: OutlineInputBorder()),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // ── Kilometres ───────────────────────────────────────────────
+            TextField(
+              controller: _kmCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                  labelText: 'Kilomètres parcourus (optionnel)',
+                  suffixText: 'km',
+                  border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+
+            // ── Station name ─────────────────────────────────────────────
+            TextField(
+              controller: _stationCtrl,
+              decoration: const InputDecoration(
+                  labelText: 'Station (optionnel)',
+                  prefixIcon: Icon(Icons.local_gas_station),
+                  border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+
+            // ── Note ─────────────────────────────────────────────────────
+            TextField(
+              controller: _noteCtrl,
+              decoration: const InputDecoration(
+                  labelText: 'Note (optionnel)',
+                  prefixIcon: Icon(Icons.note_outlined),
+                  border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+
+            // ── Date / heure ─────────────────────────────────────────────
+            InkWell(
+              onTap: _pickDate,
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 14, vertical: 13),
+                decoration: BoxDecoration(
+                  border: Border.all(color: context.border),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.calendar_today_outlined,
+                        size: 18, color: context.txtMuted),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _dateLabel(),
+                        style:
+                            TextStyle(color: context.txt, fontSize: 14),
+                      ),
+                    ),
+                    Icon(Icons.edit_outlined,
+                        size: 14, color: context.txtFaint),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // ── Submit button ─────────────────────────────────────────────
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _submit,
+                icon: Icon(_isEdit ? Icons.check : Icons.add),
+                label: Text(_isEdit ? 'Enregistrer' : 'Ajouter'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: kBlue,
+                  foregroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

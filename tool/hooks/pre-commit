@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Pre-commit hook: format + analyze sur les fichiers Dart du projet mobile.
+# Activation : git config core.hooksPath tool/hooks
+set -e
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Fichiers Dart stagés, filtrés sur carbu-simul-mobile/.
+STAGED=$(git diff --cached --name-only --diff-filter=ACM -- 'carbu-simul-mobile/**/*.dart' || true)
+[ -z "$STAGED" ] && exit 0
+
+cd carbu-simul-mobile
+
+echo "▶ dart format --set-exit-if-changed"
+dart format --set-exit-if-changed lib test || {
+  echo "✗ formatage requis : dart format lib test" >&2
+  exit 1
+}
+
+echo "▶ flutter analyze"
+flutter analyze --no-fatal-infos || {
+  echo "✗ flutter analyze a échoué" >&2
+  exit 1
+}
+
+echo "✓ pre-commit OK"

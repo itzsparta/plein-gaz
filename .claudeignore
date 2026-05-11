@@ -1,0 +1,21 @@
+# Dossiers de compilation (Énormes)
+build/
+.dart_tool/
+
+# Plateformes natives (Claude n'a pas besoin de lire ça pour coder en Dart)
+android/
+ios/
+web/
+macos/
+linux/
+windows/
+
+# Fichiers de dépendances et config IDE
+.idea/
+.vscode/
+node_modules/
+.packages
+pubspec.lock
+
+# Assets lourds
+assets/
