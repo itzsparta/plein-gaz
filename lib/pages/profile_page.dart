@@ -246,20 +246,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           ),
                         ),
                       ),
+                      CompactProfileHeader(
+                        pseudoCtrl: _pseudoCtrl!,
+                        completion: _completion,
+                        country: p.country,
+                        onCountryChanged: (x) {
+                          if (x != null) {
+                            setState(() => _p = p.copyWith(country: x));
+                            _saveProfile();
+                          }
+                        },
+                        isAnonymous: isAnonymous,
+                        userEmail: user?.email,
+                        isPro: isPro,
+                      ),
                     ],
                   );
                 }),
-                ProfileHeader(
-                  pseudoCtrl: _pseudoCtrl!,
-                  completion: _completion,
-                  country: p.country,
-                  onCountryChanged: (x) {
-                    if (x != null) {
-                      setState(() => _p = p.copyWith(country: x));
-                      _saveProfile();
-                    }
-                  },
-                ),
                 const SizedBox(height: 20),
 
                 SectionCard(
