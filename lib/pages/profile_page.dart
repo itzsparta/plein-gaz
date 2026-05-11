@@ -26,7 +26,8 @@ class ProfilePage extends ConsumerStatefulWidget {
   ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends ConsumerState<ProfilePage> {
+class _ProfilePageState extends ConsumerState<ProfilePage>
+    with TickerProviderStateMixin {
   VehicleCatalog? _veh;
   UserProfile? _p;
 
@@ -34,9 +35,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   TextEditingController? _consoCtrl;
   TextEditingController? _kmCtrl;
 
+  late AnimationController _shimmerCtrl;
+  late AnimationController _fadeCtrl;
+
   @override
   void initState() {
     super.initState();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+    _fadeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+
     final profile = ref.read(userProfileProvider).valueOrNull;
     if (profile != null) _initFromProfile(profile);
 
@@ -44,6 +57,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       if (!mounted) return;
       setState(() => _veh = v);
     });
+
+    _fadeCtrl.forward();
   }
 
   void _initFromProfile(UserProfile profile) {
@@ -61,6 +76,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   @override
   void dispose() {
+    _shimmerCtrl.dispose();
+    _fadeCtrl.dispose();
     _pseudoCtrl?.removeListener(_onFieldChanged);
     _consoCtrl?.removeListener(_onFieldChanged);
     _kmCtrl?.removeListener(_onFieldChanged);
@@ -145,17 +162,48 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     _onFieldChanged();
   }
 
-  Widget _upgradeStrip(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0x1FFBBF24), Color(0x0FF59E0B)],
-        ),
-        border: Border(
-          bottom: BorderSide(color: const Color(0xFFfbbf24).withValues(alpha: 0.2)),
-        ),
+  Widget _animated(Widget child, int index) {
+    final start = (index * 0.12).clamp(0.0, 0.8);
+    final end = (start + 0.4).clamp(0.0, 1.0);
+    final anim = CurvedAnimation(
+      parent: _fadeCtrl,
+      curve: Interval(start, end, curve: Curves.easeOut),
+    );
+    return FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(anim),
+        child: child,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    );
+  }
+
+  Widget _upgradeStrip(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _shimmerCtrl,
+      builder: (context, child) {
+        final alpha = (0x0F + (_shimmerCtrl.value * 0x13)).round();
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color.fromARGB(alpha + 0x10, 0xFB, 0xBF, 0x24),
+                Color.fromARGB(alpha, 0xF5, 0x9E, 0x0B),
+              ],
+            ),
+            border: Border(
+              bottom: BorderSide(
+                  color: const Color(0xFFfbbf24).withValues(alpha: 0.2)),
+            ),
+          ),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: child,
+        );
+      },
       child: Row(
         children: [
           Expanded(
@@ -164,7 +212,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.star_rounded, size: 14, color: Color(0xFFfbbf24)),
+                    const Icon(Icons.star_rounded,
+                        size: 14, color: Color(0xFFfbbf24)),
                     const SizedBox(width: 5),
                     const Text(
                       'Passer à Pro',
@@ -188,8 +237,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFf59e0b),
               foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              textStyle: const TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w700),
             ),
             child: const Text('Upgrade'),
           ),
@@ -299,7 +350,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                     children: [
 
-                SectionCard(
+                _animated(SectionCard(
                   icon: Icons.directions_car_outlined,
                   title: 'Mon véhicule principal',
                   child: Column(
@@ -328,10 +379,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       )
                     ],
                   ),
-                ),
+                ), 0),
                 const SizedBox(height: 12),
 
-                FuelCard(
+                _animated(FuelCard(
                   selectedFuel: p.fuel,
                   consoCtrl: _consoCtrl!,
                   kmCtrl: _kmCtrl!,
@@ -343,10 +394,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   onConsoIncrement: () => _adjustConso(0.1),
                   onKmDecrement: () => _adjustKm(-1000),
                   onKmIncrement: () => _adjustKm(1000),
-                ),
+                ), 1),
                 const SizedBox(height: 12),
 
-                OfflineCard(
+                _animated(OfflineCard(
                   cacheRadiusKm: p.cacheRadiusKm,
                   onChanged: (v) {
                     if (v != null) {
@@ -354,17 +405,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       _saveProfile();
                     }
                   },
-                ),
+                ), 2),
                 const SizedBox(height: 12),
 
-                AppearanceCard(
+                _animated(AppearanceCard(
                   themeMode: p.themeMode,
                   onChanged: (s) {
                     setState(() => _p = p.copyWith(themeMode: s.first));
                     _saveProfile();
                   },
-                ),
-                Consumer(builder: (context, ref, _) {
+                ), 3),
+                _animated(Consumer(builder: (context, ref, _) {
                   final isPro = ref.watch(proStatusProvider).value ?? false;
                   if (!isPro) return const SizedBox.shrink();
                   return Column(
@@ -401,7 +452,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       ),
                     ],
                   );
-                }),
+                }), 4),
                     const SizedBox(height: 24),
                     Text(
                       'Les données sont sauvegardées automatiquement sur cet appareil.',

@@ -23,8 +23,8 @@ void main() {
       userEmail: 'remi@test.fr',
       isPro: true,
     )));
-    expect(find.text('⭐ Pro'), findsOneWidget);
-    expect(find.text('◦ Anonyme'), findsNothing);
+    expect(find.text('Pro'), findsOneWidget);
+    expect(find.text('Anonyme'), findsNothing);
   });
 
   testWidgets('affiche badge Anonyme quand isAnonymous', (tester) async {
@@ -37,8 +37,8 @@ void main() {
       userEmail: null,
       isPro: false,
     )));
-    expect(find.text('◦ Anonyme'), findsOneWidget);
-    expect(find.text('⭐ Pro'), findsNothing);
+    expect(find.text('Anonyme'), findsOneWidget);
+    expect(find.text('Pro'), findsNothing);
   });
 
   testWidgets('affiche email quand connecté', (tester) async {

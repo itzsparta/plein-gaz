@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../app_theme.dart';
@@ -32,20 +33,35 @@ class CompactProfileHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildHeader(context, initial),
-        _buildProgressBar(context),
       ],
     );
   }
 
   Widget _buildHeader(BuildContext context, String initial) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      color: context.card,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [const Color(0xFF1A2744), const Color(0xFF111827)]
+              : [const Color(0xFFEFF6FF), const Color(0xFFF8FAFC)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _buildAvatar(context, initial),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(child: _buildInfo(context)),
         ],
       ),
@@ -53,17 +69,33 @@ class CompactProfileHeader extends StatelessWidget {
   }
 
   Widget _buildAvatar(BuildContext context, String initial) {
-    return CircleAvatar(
-      radius: 26,
-      backgroundColor: kBlue.withValues(alpha: 0.2),
-      child: Text(
-        initial,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: kBlue,
-        ),
-      ),
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: completion),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) {
+        return CustomPaint(
+          painter: _RingPainter(progress: value),
+          child: SizedBox(
+            width: 60,
+            height: 60,
+            child: Center(
+              child: CircleAvatar(
+                radius: 26,
+                backgroundColor: kBlue.withValues(alpha: 0.2),
+                child: Text(
+                  initial,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: kBlue,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -149,15 +181,6 @@ class CompactProfileHeader extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildProgressBar(BuildContext context) {
-    return LinearProgressIndicator(
-      value: completion,
-      minHeight: 3,
-      backgroundColor: context.border,
-      valueColor: const AlwaysStoppedAnimation(Color(0xFF22c55e)),
-    );
-  }
 }
 
 class _Badge extends StatelessWidget {
@@ -185,4 +208,41 @@ class _Badge extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 4;
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = const Color(0x1A94A3B8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+
+    if (progress > 0) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        2 * math.pi * progress,
+        false,
+        Paint()
+          ..color = const Color(0xFF22c55e)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.progress != progress;
 }
