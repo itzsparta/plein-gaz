@@ -258,8 +258,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       appBar: AppBar(title: const Text('Mon profil')),
       body: _veh == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          : Column(
               children: [
                 Consumer(builder: (context, ref, _) {
                   final isPro = ref.watch(proStatusProvider).value ?? false;
@@ -289,7 +288,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ],
                   );
                 }),
-                const SizedBox(height: 20),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    children: [
 
                 SectionCard(
                   icon: Icons.directions_car_outlined,
@@ -394,14 +396,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ],
                   );
                 }),
-                const SizedBox(height: 24),
-                Text(
-                  'Les données sont sauvegardées automatiquement sur cet appareil.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: context.txtDim, fontSize: 11),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Les données sont sauvegardées automatiquement sur cet appareil.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: context.txtDim, fontSize: 11),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
     );
   }
 }

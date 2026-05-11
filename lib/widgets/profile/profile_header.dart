@@ -54,7 +54,7 @@ class CompactProfileHeader extends StatelessWidget {
 
   Widget _buildAvatar(BuildContext context, String initial) {
     return CircleAvatar(
-      radius: 22,
+      radius: 26,
       backgroundColor: kBlue.withValues(alpha: 0.2),
       child: Text(
         initial,
@@ -117,12 +117,12 @@ class CompactProfileHeader extends StatelessWidget {
     return Row(
       children: [
         if (!isAnonymous)
-          _Badge(label: '✓ Connecté', color: const Color(0xFF4ade80), bg: const Color(0xFF052E16))
+          _Badge(label: '✓ Connecté', color: const Color(0xFF4ade80), bg: const Color(0x264ADE80))
         else
-          _Badge(label: '◦ Anonyme', color: const Color(0xFF94a3b8), bg: const Color(0xFF1E293B)),
+          _Badge(label: '◦ Anonyme', color: const Color(0xFF94a3b8), bg: const Color(0x1A94A3B8)),
         if (isPro) ...[
           const SizedBox(width: 4),
-          _Badge(label: '⭐ Pro', color: const Color(0xFFfbbf24), bg: const Color(0xFF451a03)),
+          _Badge(label: '⭐ Pro', color: const Color(0xFFfbbf24), bg: const Color(0x26FBBF24)),
         ],
       ],
     );
