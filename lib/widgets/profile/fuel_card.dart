@@ -1,10 +1,10 @@
+// lib/widgets/profile/fuel_card.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../app_theme.dart';
 import '../../constants.dart';
 import 'section_card.dart';
 
-/// Carte carburant : ChoiceChips + champs consommation et kilométrage avec ±.
 class FuelCard extends StatelessWidget {
   const FuelCard({
     super.key,
@@ -35,30 +35,24 @@ class FuelCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Carburant habituel',
-            style: TextStyle(fontSize: 12, color: context.txtDim),
-          ),
-          const SizedBox(height: 8),
           _fuelChips(context),
-          const SizedBox(height: 16),
-          _numericField(
+          const SizedBox(height: 12),
+          _stepperRow(
             context,
-            controller: consoCtrl,
             label: 'Consommation',
+            controller: consoCtrl,
             unit: 'L/100',
-            icon: Icons.opacity,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
             onDecrement: onConsoDecrement,
             onIncrement: onConsoIncrement,
           ),
-          const SizedBox(height: 12),
-          _numericField(
+          const SizedBox(height: 8),
+          _stepperRow(
             context,
-            controller: kmCtrl,
             label: 'Kilométrage annuel',
+            controller: kmCtrl,
             unit: 'km',
-            icon: Icons.speed,
             keyboardType: TextInputType.number,
             onDecrement: onKmDecrement,
             onIncrement: onKmIncrement,
@@ -88,7 +82,8 @@ class FuelCard extends StatelessWidget {
               ),
               labelStyle: TextStyle(
                 color: selected ? color : context.txtMuted,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
+                fontWeight:
+                    selected ? FontWeight.w700 : FontWeight.normal,
                 fontSize: 13,
               ),
               onSelected: (_) {
@@ -102,62 +97,72 @@ class FuelCard extends StatelessWidget {
     );
   }
 
-  Widget _numericField(
+  Widget _stepperRow(
     BuildContext context, {
-    required TextEditingController controller,
     required String label,
+    required TextEditingController controller,
     required String unit,
-    required IconData icon,
     required TextInputType keyboardType,
     required VoidCallback onDecrement,
     required VoidCallback onIncrement,
   }) {
     return Row(
       children: [
-        Expanded(
+        Text(
+          label,
+          style: TextStyle(fontSize: 12, color: context.txt),
+        ),
+        const Spacer(),
+        _StepBtn(icon: Icons.remove, onPressed: onDecrement),
+        const SizedBox(width: 4),
+        SizedBox(
+          width: 80,
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,
-            decoration: InputDecoration(
-              labelText: '$label ($unit)',
-              prefixIcon: Icon(icon, size: 20),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: context.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: context.border),
-              ),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(vertical: 6),
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        _adjustButton(context, icon: Icons.remove, onPressed: onDecrement),
-        const SizedBox(width: 6),
-        _adjustButton(context, icon: Icons.add, onPressed: onIncrement),
+        Text(unit, style: TextStyle(fontSize: 10, color: context.txtDim)),
+        const SizedBox(width: 4),
+        _StepBtn(icon: Icons.add, onPressed: onIncrement),
       ],
     );
   }
+}
 
-  Widget _adjustButton(
-    BuildContext context, {
-    required IconData icon,
-    required VoidCallback onPressed,
-  }) {
+class _StepBtn extends StatelessWidget {
+  const _StepBtn({required this.icon, required this.onPressed});
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
     return SizedBox(
       width: 40,
       height: 40,
       child: OutlinedButton(
-        onPressed: onPressed,
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          onPressed();
+        },
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.zero,
           side: BorderSide(color: context.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
-        child: Icon(icon, size: 18),
+        child: Icon(icon, size: 15),
       ),
     );
   }

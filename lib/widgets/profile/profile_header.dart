@@ -1,166 +1,226 @@
-import 'dart:math' as math;
+// lib/widgets/profile/profile_header.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../app_theme.dart';
 import '../../constants.dart';
+import '../../models/user_profile.dart';
 
-class CompactProfileHeader extends StatelessWidget {
-  const CompactProfileHeader({
+const _kIndigoBase = Color(0xFF6366f1);
+const _kIndigoLink = Color(0xFF818cf8);
+
+class ProfileHeroHeader extends StatelessWidget {
+  const ProfileHeroHeader({
     super.key,
     required this.pseudoCtrl,
-    required this.completion,
-    required this.country,
+    required this.profile,
     required this.onCountryChanged,
     required this.isAnonymous,
-    required this.userEmail,
+    this.userEmail,
     required this.isPro,
+    required this.onVehicleTap,
+    required this.onUpgradeTap,
+    required this.onSignInTap,
   });
 
   final TextEditingController pseudoCtrl;
-  final double completion;
-  final String country;
+  final UserProfile profile;
   final void Function(String?) onCountryChanged;
   final bool isAnonymous;
   final String? userEmail;
   final bool isPro;
+  final VoidCallback onVehicleTap;
+  final VoidCallback onUpgradeTap;
+  final VoidCallback onSignInTap;
 
   @override
   Widget build(BuildContext context) {
     final pseudo = pseudoCtrl.text.trim();
     final initial = pseudo.isNotEmpty ? pseudo[0].toUpperCase() : '?';
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildHeader(context, initial),
-      ],
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, String initial) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final gradientColors = isDark
+        ? [const Color(0xFF1a3352), const Color(0xFF1e293b)]
+        : [const Color(0xFFdbeafe), const Color(0xFFf1f5f9)];
+
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF1A2744), const Color(0xFF111827)]
-              : [const Color(0xFFEFF6FF), const Color(0xFFF8FAFC)],
+          begin: const Alignment(-0.6, -1),
+          end: const Alignment(0.6, 1),
+          colors: gradientColors,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border(bottom: BorderSide(color: context.border)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _buildAvatar(context, initial),
-          const SizedBox(width: 14),
-          Expanded(child: _buildInfo(context)),
+          _IdentityRow(
+            initial: initial,
+            pseudoCtrl: pseudoCtrl,
+            userEmail: userEmail,
+            country: profile.country,
+            isAnonymous: isAnonymous,
+            isPro: isPro,
+            onCountryChanged: onCountryChanged,
+          ),
+          const SizedBox(height: 10),
+          _CarStrip(profile: profile, onTap: onVehicleTap),
+          if (!isPro) ...[
+            const SizedBox(height: 8),
+            _UpgradeBanner(onTap: onUpgradeTap),
+          ],
+          if (isAnonymous) ...[
+            const SizedBox(height: 6),
+            _AuthBanner(onTap: onSignInTap),
+          ],
         ],
       ),
     );
   }
+}
 
-  Widget _buildAvatar(BuildContext context, String initial) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.0, end: completion),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, _) {
-        return CustomPaint(
-          painter: _RingPainter(progress: value),
-          child: SizedBox(
-            width: 60,
-            height: 60,
-            child: Center(
-              child: CircleAvatar(
-                radius: 26,
-                backgroundColor: kBlue.withValues(alpha: 0.2),
-                child: Text(
-                  initial,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: kBlue,
-                  ),
-                ),
-              ),
+// ─── Identity row ────────────────────────────────────────────────────────────
+
+class _IdentityRow extends StatelessWidget {
+  const _IdentityRow({
+    required this.initial,
+    required this.pseudoCtrl,
+    required this.userEmail,
+    required this.country,
+    required this.isAnonymous,
+    required this.isPro,
+    required this.onCountryChanged,
+  });
+
+  final String initial;
+  final TextEditingController pseudoCtrl;
+  final String? userEmail;
+  final String country;
+  final bool isAnonymous;
+  final bool isPro;
+  final void Function(String?) onCountryChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        CircleAvatar(
+          radius: 23,
+          backgroundColor: kBlue.withValues(alpha: 0.2),
+          child: Text(
+            initial,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: kBlue,
             ),
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildInfo(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildPseudoField(context),
-        if (userEmail != null) ...[
-          const SizedBox(height: 1),
-          Text(
-            userEmail!,
-            style: TextStyle(fontSize: 12, color: context.txtDim),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-        const SizedBox(height: 3),
-        _buildBadges(),
-        const SizedBox(height: 3),
-        _buildCountryRow(context),
-      ],
-    );
-  }
-
-  Widget _buildPseudoField(BuildContext context) {
-    return TextField(
-      controller: pseudoCtrl,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-        color: context.txt,
-      ),
-      decoration: InputDecoration(
-        hintText: 'Votre pseudo',
-        hintStyle: TextStyle(color: context.txtFaint, fontSize: 14),
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: kBlue, width: 1.5),
         ),
-        isDense: true,
-        contentPadding: EdgeInsets.zero,
-        suffixIcon: Icon(Icons.edit, size: 14, color: context.txtFaint),
-        suffixIconConstraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-      ),
-    );
-  }
-
-  Widget _buildBadges() {
-    return Row(
-      children: [
-        if (!isAnonymous)
-          _Badge(icon: Icons.check, label: 'Connecté', color: const Color(0xFF4ade80), bg: const Color(0x264ADE80))
-        else
-          _Badge(icon: Icons.person_outline, label: 'Anonyme', color: const Color(0xFF94a3b8), bg: const Color(0x1A94A3B8)),
-        if (isPro) ...[
-          const SizedBox(width: 4),
-          _Badge(icon: Icons.star_rounded, label: 'Pro', color: const Color(0xFFfbbf24), bg: const Color(0x26FBBF24)),
-        ],
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: pseudoCtrl,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: context.txt,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Votre pseudo',
+                  hintStyle: TextStyle(color: context.txtFaint, fontSize: 14),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: kBlue, width: 1.5),
+                  ),
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                  suffixIcon: Icon(Icons.edit, size: 14, color: context.txtFaint),
+                  suffixIconConstraints:
+                      const BoxConstraints(minWidth: 24, minHeight: 24),
+                ),
+              ),
+              if (userEmail != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  userEmail!,
+                  style: TextStyle(fontSize: 11, color: context.txtDim),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 3),
+              _CountryRow(country: country, onChanged: onCountryChanged),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        _StatusPill(isPro: isPro, isAnonymous: isAnonymous),
       ],
     );
   }
+}
 
-  Widget _buildCountryRow(BuildContext context) {
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.isPro, required this.isAnonymous});
+  final bool isPro;
+  final bool isAnonymous;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isPro) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: kAmber.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: kAmber.withValues(alpha: 0.35),
+          ),
+        ),
+        child: const Text(
+          '★ Pro',
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: kAmber,
+          ),
+        ),
+      );
+    }
+    if (!isAnonymous) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF94a3b8).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: const Color(0xFF94a3b8).withValues(alpha: 0.25),
+        ),
+      ),
+      child: Text(
+        'Anonyme',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: context.txtDim,
+        ),
+      ),
+    );
+  }
+}
+
+class _CountryRow extends StatelessWidget {
+  const _CountryRow({required this.country, required this.onChanged});
+  final String country;
+  final void Function(String?) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
     return DropdownButtonHideUnderline(
       child: DropdownButton<String>(
         value: countries.containsKey(country) ? country : 'FR',
@@ -168,81 +228,207 @@ class CompactProfileHeader extends StatelessWidget {
         style: TextStyle(fontSize: 12, color: context.txtDim),
         icon: Icon(Icons.arrow_drop_down, size: 14, color: context.txtDim),
         items: countries.entries
-            .map((e) => DropdownMenuItem(
-                  value: e.key,
-                  child: Text('${e.key} — ${e.value}',
-                      style: TextStyle(fontSize: 12, color: context.txt)),
-                ))
+            .map(
+              (e) => DropdownMenuItem(
+                value: e.key,
+                child: Text(
+                  '${e.key} — ${e.value}',
+                  style: TextStyle(fontSize: 12, color: context.txt),
+                ),
+              ),
+            )
             .toList(),
         onChanged: (x) {
           HapticFeedback.selectionClick();
-          onCountryChanged(x);
+          onChanged(x);
         },
       ),
     );
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.icon, required this.label, required this.color, required this.bg});
-  final IconData icon;
-  final String label;
-  final Color color;
-  final Color bg;
+// ─── Car strip ───────────────────────────────────────────────────────────────
+
+class _CarStrip extends StatelessWidget {
+  const _CarStrip({required this.profile, required this.onTap});
+  final UserProfile profile;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 10, color: color),
-          const SizedBox(width: 3),
-          Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-        ],
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasVehicle = profile.marque != null;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.07)
+              : kBlue.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.09)
+                : kBlue.withValues(alpha: 0.15),
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.directions_car_outlined,
+              size: 20,
+              color: kBlue,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: hasVehicle
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${profile.marque} ${profile.modele}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: context.txt,
+                          ),
+                        ),
+                        Text(
+                          '${profile.fuel} · ${profile.conso.toStringAsFixed(1)} L/100 · ${profile.annualKm.toStringAsFixed(0)} km/an',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: context.txtDim,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      'Aucun véhicule — tap pour ajouter',
+                      style: TextStyle(fontSize: 12, color: context.txtDim),
+                    ),
+            ),
+            Text(
+              hasVehicle ? 'changer ›' : '+ Ajouter ›',
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: kBlue,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.progress});
-  final double progress;
+// ─── Banners ─────────────────────────────────────────────────────────────────
+
+class _UpgradeBanner extends StatelessWidget {
+  const _UpgradeBanner({required this.onTap});
+  final VoidCallback onTap;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 4;
-
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = const Color(0x1A94A3B8)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: kAmber.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: kAmber.withValues(alpha: 0.28),
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        child: Row(
+          children: [
+            const Icon(Icons.star_rounded, size: 18, color: kAmber),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Plein Gaz Pro',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: kAmber,
+                    ),
+                  ),
+                  Text(
+                    '1,99 €/mois · 14,99 €/an',
+                    style: TextStyle(fontSize: 10, color: context.txtDim),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: kAmber.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: kAmber.withValues(alpha: 0.4),
+                ),
+              ),
+              child: const Text(
+                'Essayer',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: kAmber,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
-
-    if (progress > 0) {
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -math.pi / 2,
-        2 * math.pi * progress,
-        false,
-        Paint()
-          ..color = const Color(0xFF22c55e)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round,
-      );
-    }
   }
+}
+
+class _AuthBanner extends StatelessWidget {
+  const _AuthBanner({required this.onTap});
+  final VoidCallback onTap;
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress;
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: _kIndigoBase.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: _kIndigoBase.withValues(alpha: 0.22),
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Sauvegarde multi-appareils désactivée',
+                style: TextStyle(fontSize: 10, color: context.txtDim),
+              ),
+            ),
+            const Text(
+              'Se connecter →',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: _kIndigoLink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
