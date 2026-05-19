@@ -22,6 +22,30 @@ class TripsSummaryCard extends StatelessWidget {
         totalKm > 0 ? (totalCost / totalKm * 100) : 0.0;
     final count = trips.length;
 
+    // Records
+    final validConsoTrips =
+        trips.where((t) => t.km > 0 && t.fullTank).toList();
+    final bestConsoTrip = validConsoTrips.isEmpty
+        ? null
+        : validConsoTrips.reduce(
+            (a, b) => a.consoL100 < b.consoL100 ? a : b);
+    final bestPriceTrip = trips.isEmpty
+        ? null
+        : trips.reduce(
+            (a, b) => a.priceLitre < b.priceLitre ? a : b);
+
+    // Coût / semaine
+    String? costPerWeek;
+    if (trips.length >= 2) {
+      final oldest = trips.last.date;
+      final newest = trips.first.date;
+      final weeks = newest.difference(oldest).inDays / 7.0;
+      if (weeks >= 1) {
+        final cw = totalCost / weeks;
+        costPerWeek = '${cw.toStringAsFixed(0)} €/sem.';
+      }
+    }
+
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
@@ -74,6 +98,51 @@ class TripsSummaryCard extends StatelessWidget {
               ],
             ),
           ),
+          if (bestPriceTrip != null || costPerWeek != null) ...[
+            const SizedBox(height: 10),
+            Divider(height: 1, color: context.border),
+            const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(
+                children: [
+                  if (bestPriceTrip != null)
+                    Expanded(
+                      child: _stat(
+                        context,
+                        'Meilleur prix',
+                        '${bestPriceTrip.priceLitre.toStringAsFixed(3)} €/L',
+                        kGreen,
+                        icon: Icons.arrow_downward_rounded,
+                      ),
+                    ),
+                  if (bestPriceTrip != null && bestConsoTrip != null)
+                    _vdivider(context),
+                  if (bestConsoTrip != null)
+                    Expanded(
+                      child: _stat(
+                        context,
+                        'Meilleure conso',
+                        '${bestConsoTrip.consoL100.toStringAsFixed(1)} L/100',
+                        kCyan,
+                        icon: Icons.eco_outlined,
+                      ),
+                    ),
+                  if (costPerWeek != null && (bestPriceTrip != null || bestConsoTrip != null))
+                    _vdivider(context),
+                  if (costPerWeek != null)
+                    Expanded(
+                      child: _stat(
+                        context,
+                        'Rythme',
+                        costPerWeek,
+                        kAmber,
+                        icon: Icons.calendar_today_outlined,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -85,14 +154,27 @@ class TripsSummaryCard extends StatelessWidget {
       );
 
   Widget _stat(
-      BuildContext context, String label, String value, Color accent) {
+      BuildContext context, String label, String value, Color accent,
+      {IconData? icon}) {
     return Column(
       children: [
-        Text(value,
-            style: TextStyle(
-                color: context.readableOn(accent, context.card),
-                fontSize: 13,
-                fontWeight: FontWeight.w700)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon,
+                  size: 10,
+                  color: context.readableOn(accent, context.card)),
+              const SizedBox(width: 3),
+            ],
+            Text(value,
+                style: TextStyle(
+                    color: context.readableOn(accent, context.card),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700)),
+          ],
+        ),
         const SizedBox(height: 2),
         Text(label,
             style: TextStyle(color: context.txtDim, fontSize: 10)),
