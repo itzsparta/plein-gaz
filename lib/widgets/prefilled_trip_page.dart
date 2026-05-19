@@ -135,7 +135,8 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
             const SizedBox(height: 12),
           ],
           DropdownButtonFormField<String>(
-            value: stationFuelOrder.contains(_fuel) ? _fuel : 'Gazole',
+            key: ValueKey(_fuel),
+            initialValue: stationFuelOrder.contains(_fuel) ? _fuel : 'Gazole',
             decoration: const InputDecoration(
               labelText: 'Carburant',
               border: OutlineInputBorder(),
