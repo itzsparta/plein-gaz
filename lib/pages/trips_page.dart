@@ -14,6 +14,7 @@ import '../widgets/add_trip_sheet.dart';
 import '../widgets/trips/combined_filter_bar.dart';
 import '../widgets/trips/month_header.dart';
 import '../widgets/trips/sparkline_card.dart';
+import '../widgets/trips/vehicle_comparison_card.dart';
 import '../widgets/trips/trip_period.dart';
 import '../widgets/trips/trip_tile.dart';
 import '../widgets/trips/trips_summary_card.dart';
@@ -377,6 +378,13 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         SliverToBoxAdapter(child: TripsSummaryCard(trips: filtered)),
         if (filtered.length >= 3)
           SliverToBoxAdapter(child: SparklineCard(trips: filtered)),
+        if (vehicles.length >= 2)
+          SliverToBoxAdapter(
+            child: VehicleComparisonCard(
+              trips: filtered,
+              vehicles: vehicles,
+            ),
+          ),
         for (int gi = 0; gi < groups.length; gi++) ...[
           SliverToBoxAdapter(
             child: TripMonthHeader(
