@@ -13,12 +13,14 @@ class AddTripSheet extends StatefulWidget {
   final Trip? initialTrip;
   final List<Vehicle> vehicles;
   final String defaultFuel;
+  final VoidCallback? onDelete;
 
   const AddTripSheet({
     super.key,
     this.initialTrip,
     this.vehicles = const [],
     this.defaultFuel = Fuels.gazole,
+    this.onDelete,
   });
 
   @override
@@ -139,6 +141,30 @@ class _AddTripSheetState extends State<AddTripSheet> {
     if (diff == 0) return "Aujourd'hui à $timeStr";
     if (diff == 1) return 'Hier à $timeStr';
     return '${two(_date.day)}/${two(_date.month)}/${_date.year} à $timeStr';
+  }
+
+  Future<void> _confirmDelete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Supprimer ce plein ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer',
+                style: TextStyle(color: Color(0xFFEF4444))),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      Navigator.pop(context);
+      widget.onDelete!();
+    }
   }
 
   void _submit() {
@@ -440,6 +466,23 @@ class _AddTripSheetState extends State<AddTripSheet> {
                 ),
               ),
             ),
+            if (_isEdit && widget.onDelete != null) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _confirmDelete,
+                  icon: const Icon(Icons.delete_outline,
+                      color: Color(0xFFEF4444)),
+                  label: const Text('Supprimer ce plein',
+                      style: TextStyle(color: Color(0xFFEF4444))),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFFEF4444)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -140,6 +140,10 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         vehicles: vehicles,
         defaultFuel:
             ref.read(userProfileProvider).valueOrNull?.fuel ?? Fuels.gazole,
+        onDelete: () async {
+          await TripStore.remove(t.id);
+          unawaited(_load());
+        },
       ),
     );
     if (result != null) {
