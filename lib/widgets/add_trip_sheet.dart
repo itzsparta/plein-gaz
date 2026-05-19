@@ -31,6 +31,8 @@ class _AddTripSheetState extends State<AddTripSheet> {
   late final TextEditingController _priceCtrl;
   late final TextEditingController _stationCtrl;
   late final TextEditingController _noteCtrl;
+  late final TextEditingController _odometerCtrl;
+  late bool _fullTank;
   late String _fuel;
   String? _vehicleId;
   late DateTime _date;
@@ -55,6 +57,9 @@ class _AddTripSheetState extends State<AddTripSheet> {
       _stationCtrl =
           TextEditingController(text: t.stationName ?? '');
       _noteCtrl = TextEditingController(text: t.note ?? '');
+      _odometerCtrl = TextEditingController(
+          text: t.odometer != null ? t.odometer!.toStringAsFixed(0) : '');
+      _fullTank = t.fullTank;
     } else {
       // New trip — pick defaults from profile / single vehicle
       _fuel = stationFuelOrder.contains(widget.defaultFuel)
@@ -69,6 +74,8 @@ class _AddTripSheetState extends State<AddTripSheet> {
       _priceCtrl = TextEditingController();
       _stationCtrl = TextEditingController();
       _noteCtrl = TextEditingController();
+      _odometerCtrl = TextEditingController();
+      _fullTank = true;
     }
     _litresCtrl.addListener(_rebuildForCost);
     _priceCtrl.addListener(_rebuildForCost);
@@ -85,6 +92,7 @@ class _AddTripSheetState extends State<AddTripSheet> {
     _priceCtrl.dispose();
     _stationCtrl.dispose();
     _noteCtrl.dispose();
+    _odometerCtrl.dispose();
     super.dispose();
   }
 
@@ -167,6 +175,8 @@ class _AddTripSheetState extends State<AddTripSheet> {
         note: _noteCtrl.text.trim().isEmpty
             ? null
             : _noteCtrl.text.trim(),
+        odometer: double.tryParse(_odometerCtrl.text.replaceAll(',', '.').replaceAll(' ', '')),
+        fullTank: _fullTank,
       ),
     );
   }
@@ -307,6 +317,60 @@ class _AddTripSheetState extends State<AddTripSheet> {
                   labelText: 'Kilomètres parcourus (optionnel)',
                   suffixText: 'km',
                   border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+
+            // ── Odomètre ─────────────────────────────────────────────────
+            TextField(
+              controller: _odometerCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                  labelText: 'Kilométrage compteur (optionnel)',
+                  suffixText: 'km',
+                  border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+
+            // ── Plein complet ─────────────────────────────────────────────
+            GestureDetector(
+              onTap: () => setState(() => _fullTank = !_fullTank),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  border: Border.all(color: context.border),
+                  borderRadius: BorderRadius.circular(4),
+                  color: _fullTank
+                      ? kBlue.withValues(alpha: 0.08)
+                      : Colors.transparent,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _fullTank
+                          ? Icons.local_gas_station
+                          : Icons.local_gas_station_outlined,
+                      size: 18,
+                      color: _fullTank ? kBlue : context.txtMuted,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Plein complet',
+                        style: TextStyle(
+                          color: _fullTank ? kBlue : context.txtMuted,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    Switch.adaptive(
+                      value: _fullTank,
+                      onChanged: (v) => setState(() => _fullTank = v),
+                      activeThumbColor: kBlue,
+                      activeTrackColor: kBlue.withValues(alpha: 0.4),
+                    ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 12),
 
