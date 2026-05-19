@@ -20,7 +20,8 @@ void main() {
     test('première ligne = en-têtes', () {
       final rows = ExportService.buildCsvRows(trips);
       expect(rows.first, equals([
-        'Date', 'Km', 'Litres', 'Prix/L (€)', 'Station', 'Coût (€)', 'Carburant', 'Note',
+        'Date', 'Km', 'Litres', 'Prix/L (€)', 'Station', 'Coût (€)',
+        'Carburant', 'Plein complet', 'Odomètre (km)', 'Note',
       ]));
     });
 
@@ -33,12 +34,22 @@ void main() {
 
     test('note null → chaîne vide', () {
       final rows = ExportService.buildCsvRows(trips);
-      expect(rows[1][7], equals(''));
+      expect(rows[1][9], equals(''));
     });
 
     test('note non-null → valeur présente', () {
       final rows = ExportService.buildCsvRows(trips);
-      expect(rows[2][7], equals('plein complet'));
+      expect(rows[2][9], equals('plein complet'));
+    });
+
+    test('fullTank true → "Oui"', () {
+      final rows = ExportService.buildCsvRows(trips);
+      expect(rows[1][7], equals('Oui'));
+    });
+
+    test('odometer null → chaîne vide', () {
+      final rows = ExportService.buildCsvRows(trips);
+      expect(rows[1][8], equals(''));
     });
   });
 }

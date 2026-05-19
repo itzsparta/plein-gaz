@@ -22,7 +22,7 @@ void main() {
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: false,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
@@ -37,7 +37,7 @@ void main() {
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: true,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
@@ -53,7 +53,7 @@ void main() {
       isAnonymous: true,
       userEmail: null,
       isPro: false,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
@@ -68,27 +68,11 @@ void main() {
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: false,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
     expect(find.text('remi@test.fr'), findsOneWidget);
-  });
-
-  testWidgets('_CarStrip affiche message ajouter si marque == null',
-      (tester) async {
-    await tester.pumpWidget(_wrap(ProfileHeroHeader(
-      pseudoCtrl: ctrl,
-      profile: UserProfile.defaults(), // marque == null par défaut
-      onCountryChanged: (_) {},
-      isAnonymous: false,
-      userEmail: null,
-      isPro: false,
-      onVehicleTap: () {},
-      onUpgradeTap: () {},
-      onSignInTap: () {},
-    )));
-    expect(find.textContaining('ajouter'), findsWidgets);
   });
 
   testWidgets('_UpgradeBanner est visible quand !isPro', (tester) async {
@@ -99,11 +83,11 @@ void main() {
       isAnonymous: false,
       userEmail: null,
       isPro: false,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
-    expect(find.text('Plein Gaz Pro'), findsOneWidget);
+    expect(find.text('Passer à Pro'), findsOneWidget);
   });
 
   testWidgets('_UpgradeBanner est absent quand isPro', (tester) async {
@@ -114,11 +98,11 @@ void main() {
       isAnonymous: false,
       userEmail: null,
       isPro: true,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
-    expect(find.text('Plein Gaz Pro'), findsNothing);
+    expect(find.text('Passer à Pro'), findsNothing);
   });
 
   testWidgets('_AuthBanner est visible quand isAnonymous', (tester) async {
@@ -129,7 +113,7 @@ void main() {
       isAnonymous: true,
       userEmail: null,
       isPro: false,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
@@ -144,7 +128,7 @@ void main() {
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: false,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
@@ -159,7 +143,7 @@ void main() {
       isAnonymous: false,
       userEmail: null,
       isPro: false,
-      onVehicleTap: () {},
+
       onUpgradeTap: () {},
       onSignInTap: () {},
     )));
