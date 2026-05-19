@@ -73,12 +73,15 @@ class _SparklineCardState extends State<SparklineCard> {
         ? data.map((t) => t.cost).toList()
         : data.map((t) => t.priceLitre).toList();
 
-    final minV = values.reduce(math.min);
-    final maxV = values.reduce(math.max);
-    final last = values.last;
+    final displayValues = useMonthly
+        ? monthlyData.map((m) => m.value).toList()
+        : values;
+    final minV = displayValues.reduce(math.min);
+    final maxV = displayValues.reduce(math.max);
+    final last = displayValues.last;
 
-    final trendPct = values.first > 0
-        ? (last - values.first) / values.first * 100
+    final trendPct = displayValues.first > 0
+        ? (last - displayValues.first) / displayValues.first * 100
         : 0.0;
     final trendUp = trendPct >= 0;
 
@@ -311,5 +314,6 @@ class MonthlyBarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(MonthlyBarPainter old) => old.months != months;
+  bool shouldRepaint(MonthlyBarPainter old) =>
+      old.months != months || old.color != color;
 }
