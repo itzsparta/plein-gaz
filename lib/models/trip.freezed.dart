@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Trip {
 
- String get id; DateTime get date; double get km; double get litres; double get priceLitre; String get fuel; String? get vehicleId; String? get stationName; String? get note;
+ String get id; DateTime get date; double get km; double get litres; double get priceLitre; String get fuel; String? get vehicleId; String? get stationName; String? get note; double? get odometer; bool get fullTank;
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $TripCopyWith<Trip> get copyWith => _$TripCopyWithImpl<Trip>(this as Trip, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.km, km) || other.km == km)&&(identical(other.litres, litres) || other.litres == litres)&&(identical(other.priceLitre, priceLitre) || other.priceLitre == priceLitre)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.vehicleId, vehicleId) || other.vehicleId == vehicleId)&&(identical(other.stationName, stationName) || other.stationName == stationName)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.km, km) || other.km == km)&&(identical(other.litres, litres) || other.litres == litres)&&(identical(other.priceLitre, priceLitre) || other.priceLitre == priceLitre)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.vehicleId, vehicleId) || other.vehicleId == vehicleId)&&(identical(other.stationName, stationName) || other.stationName == stationName)&&(identical(other.note, note) || other.note == note)&&(identical(other.odometer, odometer) || other.odometer == odometer)&&(identical(other.fullTank, fullTank) || other.fullTank == fullTank));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,date,km,litres,priceLitre,fuel,vehicleId,stationName,note);
+int get hashCode => Object.hash(runtimeType,id,date,km,litres,priceLitre,fuel,vehicleId,stationName,note,odometer,fullTank);
 
 @override
 String toString() {
-  return 'Trip(id: $id, date: $date, km: $km, litres: $litres, priceLitre: $priceLitre, fuel: $fuel, vehicleId: $vehicleId, stationName: $stationName, note: $note)';
+  return 'Trip(id: $id, date: $date, km: $km, litres: $litres, priceLitre: $priceLitre, fuel: $fuel, vehicleId: $vehicleId, stationName: $stationName, note: $note, odometer: $odometer, fullTank: $fullTank)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $TripCopyWith<$Res>  {
   factory $TripCopyWith(Trip value, $Res Function(Trip) _then) = _$TripCopyWithImpl;
 @useResult
 $Res call({
- String id, DateTime date, double km, double litres, double priceLitre, String fuel, String? vehicleId, String? stationName, String? note
+ String id, DateTime date, double km, double litres, double priceLitre, String fuel, String? vehicleId, String? stationName, String? note, double? odometer, bool fullTank
 });
 
 
@@ -62,7 +62,7 @@ class _$TripCopyWithImpl<$Res>
 
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? date = null,Object? km = null,Object? litres = null,Object? priceLitre = null,Object? fuel = null,Object? vehicleId = freezed,Object? stationName = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? date = null,Object? km = null,Object? litres = null,Object? priceLitre = null,Object? fuel = null,Object? vehicleId = freezed,Object? stationName = freezed,Object? note = freezed,Object? odometer = freezed,Object? fullTank = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
@@ -73,7 +73,9 @@ as double,fuel: null == fuel ? _self.fuel : fuel // ignore: cast_nullable_to_non
 as String,vehicleId: freezed == vehicleId ? _self.vehicleId : vehicleId // ignore: cast_nullable_to_non_nullable
 as String?,stationName: freezed == stationName ? _self.stationName : stationName // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,odometer: freezed == odometer ? _self.odometer : odometer // ignore: cast_nullable_to_non_nullable
+as double?,fullTank: null == fullTank ? _self.fullTank : fullTank // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime date,  double km,  double litres,  double priceLitre,  String fuel,  String? vehicleId,  String? stationName,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime date,  double km,  double litres,  double priceLitre,  String fuel,  String? vehicleId,  String? stationName,  String? note,  double? odometer,  bool fullTank)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Trip() when $default != null:
-return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that.fuel,_that.vehicleId,_that.stationName,_that.note);case _:
+return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that.fuel,_that.vehicleId,_that.stationName,_that.note,_that.odometer,_that.fullTank);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime date,  double km,  double litres,  double priceLitre,  String fuel,  String? vehicleId,  String? stationName,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime date,  double km,  double litres,  double priceLitre,  String fuel,  String? vehicleId,  String? stationName,  String? note,  double? odometer,  bool fullTank)  $default,) {final _that = this;
 switch (_that) {
 case _Trip():
-return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that.fuel,_that.vehicleId,_that.stationName,_that.note);case _:
+return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that.fuel,_that.vehicleId,_that.stationName,_that.note,_that.odometer,_that.fullTank);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime date,  double km,  double litres,  double priceLitre,  String fuel,  String? vehicleId,  String? stationName,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime date,  double km,  double litres,  double priceLitre,  String fuel,  String? vehicleId,  String? stationName,  String? note,  double? odometer,  bool fullTank)?  $default,) {final _that = this;
 switch (_that) {
 case _Trip() when $default != null:
-return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that.fuel,_that.vehicleId,_that.stationName,_that.note);case _:
+return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that.fuel,_that.vehicleId,_that.stationName,_that.note,_that.odometer,_that.fullTank);case _:
   return null;
 
 }
@@ -214,7 +216,7 @@ return $default(_that.id,_that.date,_that.km,_that.litres,_that.priceLitre,_that
 
 
 class _Trip extends Trip {
-  const _Trip({required this.id, required this.date, required this.km, required this.litres, required this.priceLitre, required this.fuel, this.vehicleId, this.stationName, this.note}): super._();
+  const _Trip({required this.id, required this.date, required this.km, required this.litres, required this.priceLitre, required this.fuel, this.vehicleId, this.stationName, this.note, this.odometer, this.fullTank = true}): super._();
   
 
 @override final  String id;
@@ -226,6 +228,8 @@ class _Trip extends Trip {
 @override final  String? vehicleId;
 @override final  String? stationName;
 @override final  String? note;
+@override final  double? odometer;
+@override@JsonKey() final  bool fullTank;
 
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
@@ -237,16 +241,16 @@ _$TripCopyWith<_Trip> get copyWith => __$TripCopyWithImpl<_Trip>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.km, km) || other.km == km)&&(identical(other.litres, litres) || other.litres == litres)&&(identical(other.priceLitre, priceLitre) || other.priceLitre == priceLitre)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.vehicleId, vehicleId) || other.vehicleId == vehicleId)&&(identical(other.stationName, stationName) || other.stationName == stationName)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.km, km) || other.km == km)&&(identical(other.litres, litres) || other.litres == litres)&&(identical(other.priceLitre, priceLitre) || other.priceLitre == priceLitre)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.vehicleId, vehicleId) || other.vehicleId == vehicleId)&&(identical(other.stationName, stationName) || other.stationName == stationName)&&(identical(other.note, note) || other.note == note)&&(identical(other.odometer, odometer) || other.odometer == odometer)&&(identical(other.fullTank, fullTank) || other.fullTank == fullTank));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,date,km,litres,priceLitre,fuel,vehicleId,stationName,note);
+int get hashCode => Object.hash(runtimeType,id,date,km,litres,priceLitre,fuel,vehicleId,stationName,note,odometer,fullTank);
 
 @override
 String toString() {
-  return 'Trip(id: $id, date: $date, km: $km, litres: $litres, priceLitre: $priceLitre, fuel: $fuel, vehicleId: $vehicleId, stationName: $stationName, note: $note)';
+  return 'Trip(id: $id, date: $date, km: $km, litres: $litres, priceLitre: $priceLitre, fuel: $fuel, vehicleId: $vehicleId, stationName: $stationName, note: $note, odometer: $odometer, fullTank: $fullTank)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$TripCopyWith<$Res> implements $TripCopyWith<$Res> {
   factory _$TripCopyWith(_Trip value, $Res Function(_Trip) _then) = __$TripCopyWithImpl;
 @override @useResult
 $Res call({
- String id, DateTime date, double km, double litres, double priceLitre, String fuel, String? vehicleId, String? stationName, String? note
+ String id, DateTime date, double km, double litres, double priceLitre, String fuel, String? vehicleId, String? stationName, String? note, double? odometer, bool fullTank
 });
 
 
@@ -274,7 +278,7 @@ class __$TripCopyWithImpl<$Res>
 
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? date = null,Object? km = null,Object? litres = null,Object? priceLitre = null,Object? fuel = null,Object? vehicleId = freezed,Object? stationName = freezed,Object? note = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? date = null,Object? km = null,Object? litres = null,Object? priceLitre = null,Object? fuel = null,Object? vehicleId = freezed,Object? stationName = freezed,Object? note = freezed,Object? odometer = freezed,Object? fullTank = null,}) {
   return _then(_Trip(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
@@ -285,7 +289,9 @@ as double,fuel: null == fuel ? _self.fuel : fuel // ignore: cast_nullable_to_non
 as String,vehicleId: freezed == vehicleId ? _self.vehicleId : vehicleId // ignore: cast_nullable_to_non_nullable
 as String?,stationName: freezed == stationName ? _self.stationName : stationName // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,odometer: freezed == odometer ? _self.odometer : odometer // ignore: cast_nullable_to_non_nullable
+as double?,fullTank: null == fullTank ? _self.fullTank : fullTank // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

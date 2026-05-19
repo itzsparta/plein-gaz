@@ -20,6 +20,8 @@ abstract class Trip with _$Trip {
     String? vehicleId,
     String? stationName,
     String? note,
+    double? odometer,
+    @Default(true) bool fullTank,
   }) = _Trip;
 
   factory Trip.fromJson(Map<String, dynamic> json) {
@@ -33,6 +35,8 @@ abstract class Trip with _$Trip {
       vehicleId: json['vehicleId']?.toString(),
       stationName: json['stationName']?.toString(),
       note: json['note']?.toString(),
+      odometer: (json['odometer'] as num?)?.toDouble(),
+      fullTank: json['fullTank'] as bool? ?? true,
     );
   }
 
@@ -49,6 +53,8 @@ abstract class Trip with _$Trip {
         if (vehicleId != null) 'vehicleId': vehicleId,
         'stationName': stationName,
         'note': note,
+        if (odometer != null) 'odometer': odometer,
+        'fullTank': fullTank,
       };
 }
 
