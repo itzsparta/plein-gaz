@@ -42,9 +42,32 @@ class _SparklineCardState extends State<SparklineCard> {
   Widget build(BuildContext context) {
     final sorted = [...widget.trips]
       ..sort((a, b) => a.date.compareTo(b.date));
-    final data = sorted.length > 15
-        ? sorted.sublist(sorted.length - 15)
-        : sorted;
+
+    final useMonthly = sorted.length > 15;
+
+    // Monthly aggregation
+    List<({String label, double value})> monthlyData = [];
+    if (useMonthly) {
+      final map = <String, List<Trip>>{};
+      for (final t in sorted) {
+        final key =
+            '${t.date.year}-${t.date.month.toString().padLeft(2, '0')}';
+        (map[key] ??= []).add(t);
+      }
+      final keys = map.keys.toList()..sort();
+      monthlyData = keys.map((k) {
+        final ts = map[k]!;
+        final label =
+            '${k.split('-')[1]}/${k.split('-')[0].substring(2)}';
+        final value = _showCost
+            ? ts.fold(0.0, (s, t) => s + t.cost)
+            : ts.map((t) => t.priceLitre).reduce((a, b) => a + b) /
+                ts.length;
+        return (label: label, value: value);
+      }).toList();
+    }
+
+    final data = sorted;
 
     final values = _showCost
         ? data.map((t) => t.cost).toList()
@@ -128,10 +151,17 @@ class _SparklineCardState extends State<SparklineCard> {
           const SizedBox(height: 8),
           SizedBox(
             height: 52,
-            child: CustomPaint(
-              size: const Size(double.infinity, 52),
-              painter: SparklinePainter(values: values, color: kBlue),
-            ),
+            child: useMonthly
+                ? CustomPaint(
+                    size: const Size(double.infinity, 52),
+                    painter: MonthlyBarPainter(
+                        months: monthlyData, color: kBlue),
+                  )
+                : CustomPaint(
+                    size: const Size(double.infinity, 52),
+                    painter:
+                        SparklinePainter(values: values, color: kBlue),
+                  ),
           ),
           const SizedBox(height: 6),
           Row(
@@ -243,4 +273,43 @@ class SparklinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(SparklinePainter old) => old.values != values;
+}
+
+class MonthlyBarPainter extends CustomPainter {
+  final List<({String label, double value})> months;
+  final Color color;
+
+  const MonthlyBarPainter({required this.months, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (months.isEmpty) return;
+    final maxV = months.map((m) => m.value).reduce((a, b) => a > b ? a : b);
+    if (maxV == 0) return;
+
+    final barWidth = (size.width / months.length) * 0.6;
+    final gap = size.width / months.length;
+
+    for (int i = 0; i < months.length; i++) {
+      final x = gap * i + gap * 0.2;
+      final barH = months[i].value / maxV * size.height * 0.85;
+      final rect = Rect.fromLTWH(x, size.height - barH, barWidth, barH);
+
+      final isLast = i == months.length - 1;
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          rect,
+          topLeft: const Radius.circular(4),
+          topRight: const Radius.circular(4),
+        ),
+        Paint()
+          ..color = isLast
+              ? color
+              : color.withValues(alpha: 0.35),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(MonthlyBarPainter old) => old.months != months;
 }
