@@ -26,6 +26,7 @@ class TripTile extends StatelessWidget {
   final List<Vehicle> vehicles;
   final ValueChanged<Trip> onEdit;
   final ValueChanged<Trip> onDelete;
+  final bool isNew;
 
   const TripTile({
     super.key,
@@ -33,6 +34,7 @@ class TripTile extends StatelessWidget {
     required this.vehicles,
     required this.onEdit,
     required this.onDelete,
+    this.isNew = false,
   });
 
   @override
@@ -78,12 +80,18 @@ class TripTile extends StatelessWidget {
       },
       child: GestureDetector(
         onTap: () => onEdit(t),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOut,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: context.card,
+            color: isNew
+                ? kBlue.withValues(alpha: 0.08)
+                : context.card,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: context.border),
+            border: Border.all(
+              color: isNew ? kBlue.withValues(alpha: 0.4) : context.border,
+            ),
           ),
           child: Row(
             children: [
@@ -136,7 +144,10 @@ class TripTile extends StatelessWidget {
                     Text(
                       [
                         if (t.km > 0) '${t.km.toStringAsFixed(0)} km',
+                        if (t.odometer != null)
+                          '⊙ ${t.odometer!.toStringAsFixed(0)} km',
                         '${t.priceLitre.toStringAsFixed(3)} €/L',
+                        if (!t.fullTank) 'partiel',
                         dateStr,
                       ].join(' · '),
                       style: TextStyle(
@@ -173,33 +184,6 @@ class TripTile extends StatelessWidget {
                               color: context.txtFaint,
                               fontSize: 11,
                               fontStyle: FontStyle.italic)),
-                    // ── Swipe hint ────────────────────────────────────
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Row(
-                        children: [
-                          Icon(Icons.arrow_forward_ios_rounded,
-                              size: 8,
-                              color: kBlue.withValues(alpha: 0.3)),
-                          const SizedBox(width: 2),
-                          Text('éditer',
-                              style: TextStyle(
-                                  fontSize: 8,
-                                  color: context.txtFaint
-                                      .withValues(alpha: 0.45))),
-                          const Spacer(),
-                          Text('suppr.',
-                              style: TextStyle(
-                                  fontSize: 8,
-                                  color: context.txtFaint
-                                      .withValues(alpha: 0.45))),
-                          const SizedBox(width: 2),
-                          Icon(Icons.arrow_back_ios_new_rounded,
-                              size: 8,
-                              color: kRed.withValues(alpha: 0.3)),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),
