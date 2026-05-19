@@ -28,6 +28,14 @@ class TripMonthGroup {
   double get totalCost => trips.fold(0.0, (s, t) => s + t.cost);
   double get totalKm => trips.fold(0.0, (s, t) => s + t.km);
   double get totalLitres => trips.fold(0.0, (s, t) => s + t.litres);
+
+  double get avgConso {
+    final valid = trips.where((t) => t.km > 0 && t.fullTank).toList();
+    if (valid.isEmpty) return 0;
+    final totalKm = valid.fold(0.0, (s, t) => s + t.km);
+    final totalL = valid.fold(0.0, (s, t) => s + t.litres);
+    return totalKm > 0 ? totalL / totalKm * 100 : 0;
+  }
 }
 
 const tripMonthNames = [

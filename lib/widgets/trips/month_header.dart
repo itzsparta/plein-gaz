@@ -5,14 +5,21 @@ import 'trip_period.dart';
 class TripMonthHeader extends StatelessWidget {
   final TripMonthGroup group;
   final double? prevCost;
+  final VoidCallback? onExport;
 
-  const TripMonthHeader({super.key, required this.group, this.prevCost});
+  const TripMonthHeader({
+    super.key,
+    required this.group,
+    this.prevCost,
+    this.onExport,
+  });
 
   @override
   Widget build(BuildContext context) {
     final title = '${tripMonthNames[group.month]} ${group.year}';
     final cost = group.totalCost;
     final km = group.totalKm;
+    final avgConso = group.avgConso;
 
     String? trendStr;
     Color? trendColor;
@@ -23,10 +30,9 @@ class TripMonthHeader extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 14, 16, 6),
+      padding: const EdgeInsets.fromLTRB(12, 14, 8, 6),
       child: Row(
         children: [
-          // Left accent bar
           Container(
             width: 3,
             height: 16,
@@ -45,9 +51,15 @@ class TripMonthHeader extends StatelessWidget {
                   fontWeight: FontWeight.w700),
             ),
           ),
-          if (km > 0)
-            Text('${km.toStringAsFixed(0)} km  ·  ',
+          if (km > 0) ...[
+            Text('${km.toStringAsFixed(0)} km',
                 style: TextStyle(color: context.txtDim, fontSize: 11)),
+            if (avgConso > 0)
+              Text('  ·  ${avgConso.toStringAsFixed(1)} L/100',
+                  style: TextStyle(color: context.txtFaint, fontSize: 11)),
+            Text('  ·  ',
+                style: TextStyle(color: context.txtFaint, fontSize: 11)),
+          ],
           Text(
             '${cost.toStringAsFixed(2)} €',
             style: TextStyle(
@@ -56,7 +68,7 @@ class TripMonthHeader extends StatelessWidget {
                 fontWeight: FontWeight.w600),
           ),
           if (trendStr != null) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: 4),
             Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: 6, vertical: 2),
@@ -69,6 +81,20 @@ class TripMonthHeader extends StatelessWidget {
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                       color: trendColor)),
+            ),
+          ],
+          if (onExport != null) ...[
+            const SizedBox(width: 2),
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: Icon(Icons.file_download_outlined,
+                    size: 15, color: context.txtFaint),
+                tooltip: 'Exporter ce mois',
+                onPressed: onExport,
+              ),
             ),
           ],
         ],

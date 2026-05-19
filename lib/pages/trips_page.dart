@@ -176,6 +176,40 @@ class _TripsPageState extends ConsumerState<TripsPage> {
     );
   }
 
+  Future<void> _exportMonth(BuildContext ctx, List<Trip> trips) async {
+    final isPro = ref.read(proStatusProvider).value ?? false;
+    if (!isPro) {
+      if (!ctx.mounted) return;
+      await PaywallSheet.show(ctx);
+      return;
+    }
+    if (!ctx.mounted) return;
+    await showModalBottomSheet(
+      context: ctx,
+      builder: (_) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.table_chart),
+            title: const Text('Export CSV'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await ExportService().exportCsv(trips);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.picture_as_pdf),
+            title: const Text('Export PDF'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await ExportService().exportPdf(trips);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
@@ -350,6 +384,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
               prevCost: gi + 1 < groups.length
                   ? groups[gi + 1].totalCost
                   : null,
+              onExport: () => _exportMonth(context, groups[gi].trips),
             ),
           ),
           SliverPadding(
