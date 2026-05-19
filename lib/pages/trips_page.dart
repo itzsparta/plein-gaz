@@ -34,6 +34,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
   List<Trip>? _trips;
   String? _vehicleFilter;
   TripPeriod _period = TripPeriod.all;
+  String? _lastAddedId;
 
   @override
   void initState() {
@@ -118,7 +119,11 @@ class _TripsPageState extends ConsumerState<TripsPage> {
     );
     if (result != null) {
       await TripStore.add(result);
-      unawaited(_load());
+      setState(() => _lastAddedId = result.id);
+      await _load();
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) setState(() => _lastAddedId = null);
+      });
     }
   }
 
@@ -404,6 +409,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                   child: TripTile(
                     trip: groups[gi].trips[i],
                     vehicles: vehicles,
+                    isNew: groups[gi].trips[i].id == _lastAddedId,
                     onEdit: (t) => _editTrip(t, vehicles),
                     onDelete: _deleteTrip,
                   ),
