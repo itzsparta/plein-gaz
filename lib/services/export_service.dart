@@ -15,7 +15,7 @@ class ExportService {
   static List<List<dynamic>> buildCsvRows(List<Trip> trips) {
     final fmt = DateFormat('dd/MM/yyyy');
     return [
-      ['Date', 'Km', 'Litres', 'Prix/L (€)', 'Station', 'Coût (€)', 'Carburant', 'Note'],
+      ['Date', 'Km', 'Litres', 'Prix/L (€)', 'Station', 'Coût (€)', 'Carburant', 'Plein complet', 'Odomètre (km)', 'Note'],
       ...trips.map((t) => [
             fmt.format(t.date),
             t.km.toString(),
@@ -24,6 +24,8 @@ class ExportService {
             t.stationName ?? '',
             t.cost.toStringAsFixed(2),
             t.fuel,
+            t.fullTank ? 'Oui' : 'Non',
+            t.odometer?.toStringAsFixed(0) ?? '',
             t.note ?? '',
           ]),
     ];
