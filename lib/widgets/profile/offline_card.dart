@@ -47,7 +47,7 @@ class OfflineCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Un rayon plus petit accélère le chargement initial.',
-            style: TextStyle(color: context.txtDim, fontSize: 11),
+            style: TextStyle(color: context.txtDim, fontSize: 12),
           ),
         ],
       ),

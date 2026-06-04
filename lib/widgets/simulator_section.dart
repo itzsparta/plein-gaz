@@ -98,9 +98,9 @@ class _SimulatorSectionWidgetState
   }
 
   void _applyProfileToCurrentCar() {
-    final profile = ref.read(userProfileProvider).valueOrNull;
+    final profile = ref.read(userProfileProvider).value;
     if (profile == null) return;
-    final vehicles = ref.read(vehiclesProvider).valueOrNull ?? [];
+    final vehicles = ref.read(vehiclesProvider).value ?? [];
 
     Vehicle? matchedVehicle;
     if (vehicles.isNotEmpty) {
@@ -160,7 +160,7 @@ class _SimulatorSectionWidgetState
 
     final sim = _computeSim();
     final profileUsed =
-        ref.watch(userProfileProvider).valueOrNull?.marque != null;
+        ref.watch(userProfileProvider).value?.marque != null;
 
     return Card(
       child: Padding(

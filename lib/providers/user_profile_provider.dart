@@ -9,7 +9,7 @@ final userProfileProvider =
 );
 
 final themeModeProvider = Provider<ThemeMode>((ref) {
-  return ref.watch(userProfileProvider).valueOrNull?.themeMode ??
+  return ref.watch(userProfileProvider).value?.themeMode ??
       ThemeMode.dark;
 });
 

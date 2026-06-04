@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import '../app_theme.dart';
+import '../services/map_tile_cache.dart';
 import '../models/station.dart';
 import '../providers/user_profile_provider.dart';
 import '../services/trip_planner_service.dart';
@@ -179,6 +180,7 @@ class _TripPlannerPageState extends ConsumerState<TripPlannerPage> {
                 urlTemplate:
                     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.pleingaz.app',
+                tileProvider: CachedMapTileProvider(),
               ),
               if (_polyline.isNotEmpty)
                 PolylineLayer(polylines: [

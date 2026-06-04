@@ -64,7 +64,7 @@ class _VehiclesManagerSheetState extends ConsumerState<VehiclesManagerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final vehicles = ref.watch(vehiclesProvider).valueOrNull ?? [];
+    final vehicles = ref.watch(vehiclesProvider).value ?? [];
 
     return Padding(
       padding: EdgeInsets.fromLTRB(

@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../app_theme.dart';
 import '../models/charging_station.dart';
 import '../models/station.dart';
+import '../services/map_tile_cache.dart';
 import 'map_controls.dart';
 import 'station_price_marker.dart';
 
@@ -65,8 +66,70 @@ class StationsMap extends StatefulWidget {
 class _StationsMapState extends State<StationsMap> {
   double _zoom = 12;
 
+  // ── Marker cache ──────────────────────────────────────────────────────────
+  List<Marker> _stationMarkers = [];
+  List<Station>? _prevStations;
+  String? _prevSortFuel;
+  String? _prevSelectedStationId;
+  double _prevZoomBucket = -1;
+  bool? _prevMapDark;
+
+  List<Marker> _chargingMarkers = [];
+  List<ChargingStation>? _prevChargingStations;
+  String? _prevSelectedChargingStationId;
+
+  // Quantize zoom to nearest 0.5 — markers only change appearance at discrete levels.
+  double get _zoomBucket => (_zoom * 2).roundToDouble() / 2;
+
+  void _rebuildMarkersIfNeeded(BuildContext context) {
+    final zb = _zoomBucket;
+    final dark = widget.mapDark;
+
+    if (!identical(widget.stations, _prevStations) ||
+        widget.sortFuel != _prevSortFuel ||
+        widget.selectedStationId != _prevSelectedStationId ||
+        zb != _prevZoomBucket ||
+        dark != _prevMapDark) {
+      _stationMarkers = buildStationMarkers(
+        context: context,
+        stations: widget.stations,
+        sortFuel: widget.sortFuel,
+        cheapest: widget.cheapest,
+        selectedStationId: widget.selectedStationId,
+        zoom: _zoom,
+        mapDark: dark,
+        onStationTap: widget.onStationTap,
+      );
+      _prevStations = widget.stations;
+      _prevSortFuel = widget.sortFuel;
+      _prevSelectedStationId = widget.selectedStationId;
+      _prevZoomBucket = zb;
+      _prevMapDark = dark;
+    }
+
+    if (!identical(widget.chargingStations, _prevChargingStations) ||
+        widget.selectedChargingStationId != _prevSelectedChargingStationId ||
+        zb != _prevZoomBucket ||
+        dark != _prevMapDark) {
+      _chargingMarkers = widget.chargingStations.isEmpty
+          ? const []
+          : buildChargingMarkers(
+              context: context,
+              stations: widget.chargingStations,
+              selectedStationId: widget.selectedChargingStationId,
+              zoom: _zoom,
+              mapDark: dark,
+              onTap: widget.onChargingTap,
+            );
+      _prevChargingStations = widget.chargingStations;
+      _prevSelectedChargingStationId = widget.selectedChargingStationId;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    _rebuildMarkersIfNeeded(context);
+
     final center = widget.userPos ?? const LatLng(46.7, 2.3);
     final hasLocation = widget.userPos != null;
 
@@ -99,6 +162,7 @@ class _StationsMapState extends State<StationsMap> {
               userAgentPackageName: 'com.pleingaz.app',
               retinaMode: true,
               maxNativeZoom: 20,
+              tileProvider: CachedMapTileProvider(),
             ),
             if (hasLocation)
               CircleLayer(circles: [
@@ -111,28 +175,12 @@ class _StationsMapState extends State<StationsMap> {
                   useRadiusInMeter: false,
                 ),
               ]),
-            MarkerLayer(
-              markers: buildStationMarkers(
-                context: context,
-                stations: widget.stations,
-                sortFuel: widget.sortFuel,
-                cheapest: widget.cheapest,
-                selectedStationId: widget.selectedStationId,
-                zoom: _zoom,
-                mapDark: widget.mapDark,
-                onStationTap: widget.onStationTap,
-              ),
+            RepaintBoundary(
+              child: MarkerLayer(markers: _stationMarkers),
             ),
-            if (widget.chargingStations.isNotEmpty)
-              MarkerLayer(
-                markers: buildChargingMarkers(
-                  context: context,
-                  stations: widget.chargingStations,
-                  selectedStationId: widget.selectedChargingStationId,
-                  zoom: _zoom,
-                  mapDark: widget.mapDark,
-                  onTap: widget.onChargingTap,
-                ),
+            if (_chargingMarkers.isNotEmpty)
+              RepaintBoundary(
+                child: MarkerLayer(markers: _chargingMarkers),
               ),
             const SimpleAttributionWidget(
               source: Text(
@@ -273,3 +321,4 @@ class _StationsMapState extends State<StationsMap> {
     );
   }
 }
+

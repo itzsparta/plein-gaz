@@ -132,8 +132,13 @@ class FuelCard extends StatelessWidget {
             ),
           ),
         ),
-        Text(unit, style: TextStyle(fontSize: 10, color: context.txtDim)),
-        const SizedBox(width: 4),
+        SizedBox(
+          width: 44,
+          child: Text(
+            unit,
+            style: TextStyle(fontSize: 12, color: context.txtDim),
+          ),
+        ),
         _StepBtn(icon: Icons.add, onPressed: onIncrement),
       ],
     );

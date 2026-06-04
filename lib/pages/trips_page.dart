@@ -114,7 +114,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
       builder: (_) => AddTripSheet(
         vehicles: vehicles,
         defaultFuel:
-            ref.read(userProfileProvider).valueOrNull?.fuel ?? Fuels.gazole,
+            ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
       ),
     );
     if (result != null) {
@@ -139,7 +139,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         initialTrip: t,
         vehicles: vehicles,
         defaultFuel:
-            ref.read(userProfileProvider).valueOrNull?.fuel ?? Fuels.gazole,
+            ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
         onDelete: () async {
           await TripStore.remove(t.id);
           unawaited(_load());
@@ -224,7 +224,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final vehicles = ref.watch(vehiclesProvider).valueOrNull ?? [];
+    final vehicles = ref.watch(vehiclesProvider).value ?? [];
     final trips = _trips;
     final filtered = _filtered(vehicles);
 

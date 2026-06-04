@@ -25,13 +25,19 @@ class StationsController extends ChangeNotifier {
   bool _fromCache = false;
   double? _loadingProgress;
   bool _belowThreshold = true;
+  List<Station> _sortedCache = const [];
+  List<Station>? _sortedSource;
+  String? _sortedFuelKey;
 
   // ── Bbox fetch state ──────────────────────────────────────────────────────
   int _bboxGeneration = 0;
   Timer? _debounceTimer;
   LatLngBounds? _lastBbox;
 
-  StationsController(UserProfile profile) {
+  double _cacheRadiusKm;
+
+  StationsController(UserProfile profile)
+      : _cacheRadiusKm = profile.cacheRadiusKm {
     _sortFuel = _validFuel(profile.fuel);
   }
 
@@ -66,6 +72,9 @@ class StationsController extends ChangeNotifier {
   }
 
   List<Station> get sortedStations {
+    if (identical(_stations, _sortedSource) && _sortFuel == _sortedFuelKey) {
+      return _sortedCache;
+    }
     final list = [..._stations];
     list.sort((a, b) {
       final pa = a.prices[_sortFuel] ?? double.infinity;
@@ -73,7 +82,10 @@ class StationsController extends ChangeNotifier {
       if (pa != pb) return pa.compareTo(pb);
       return a.distanceKm.compareTo(b.distanceKm);
     });
-    return list;
+    _sortedCache = list;
+    _sortedSource = _stations;
+    _sortedFuelKey = _sortFuel;
+    return _sortedCache;
   }
 
   String formatCacheDate(DateTime? d) {
@@ -111,6 +123,7 @@ class StationsController extends ChangeNotifier {
   void updateProfile(UserProfile p) {
     final next = _validFuel(p.fuel);
     if (next != _sortFuel) _sortFuel = next;
+    _cacheRadiusKm = p.cacheRadiusKm;
     notifyListeners();
   }
 
@@ -120,7 +133,9 @@ class StationsController extends ChangeNotifier {
     final cached = await StationsCache.load();
     if (cached == null) return;
     if (_stations.isNotEmpty) return;
-    _stations = cached.stations;
+    _stations = cached.stations
+        .where((s) => s.distanceKm <= _cacheRadiusKm)
+        .toList();
     _userPos = LatLng(cached.lat, cached.lon);
     _cacheSavedAt = cached.savedAt;
     _fromCache = true;
@@ -144,7 +159,7 @@ class StationsController extends ChangeNotifier {
     _belowThreshold = false;
     _lastBbox = bbox;
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 600), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 350), () {
       _doBboxFetch(bbox);
     });
   }
@@ -190,7 +205,8 @@ class StationsController extends ChangeNotifier {
       unawaited(_enrichInBackground(center, radiusKm, res, gen));
     } catch (e) {
       if (_bboxGeneration != gen) return;
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = _friendlyError(e);
+      if (_stations.isEmpty) await loadCache();
       notifyListeners();
     } finally {
       if (_bboxGeneration == gen) {
@@ -221,6 +237,17 @@ class StationsController extends ChangeNotifier {
     } catch (_) {
       // best-effort
     }
+  }
+
+  static String _friendlyError(Object e) {
+    final msg = e.toString();
+    if (msg.contains('SocketException') ||
+        msg.contains('Failed host lookup') ||
+        msg.contains('NetworkException') ||
+        msg.contains('Connection refused')) {
+      return 'Pas de connexion internet.';
+    }
+    return msg.replaceFirst('Exception: ', '');
   }
 
   static double _bboxRadiusKm(LatLngBounds bbox) {
@@ -267,7 +294,7 @@ class StationsController extends ChangeNotifier {
       _userPos = LatLng(pos.latitude, pos.longitude);
       notifyListeners();
     } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = _friendlyError(e);
       notifyListeners();
       await loadCache();
       if (_stations.isNotEmpty) {

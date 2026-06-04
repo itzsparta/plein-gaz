@@ -47,7 +47,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       duration: const Duration(milliseconds: 700),
     );
 
-    final profile = ref.read(userProfileProvider).valueOrNull;
+    final profile = ref.read(userProfileProvider).value;
     if (profile != null) _initFromProfile(profile);
 
     VehicleCatalog.load().then((v) {
@@ -178,25 +178,66 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     }
   }
 
-  void _showVehicleSheet() {
-    final vehicles = ref.read(vehiclesProvider).valueOrNull ?? [];
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => _VehicleSheet(
-        vehicles: vehicles,
-        selectedModele: _p?.modele,
-        onSelect: (v) {
-          Navigator.pop(context);
-          _applyFromVehicle(v);
-        },
-        onAdd: () {
-          Navigator.pop(context);
-          _addVehicle();
-        },
+  Widget _buildVehicleCard(BuildContext context, List<Vehicle> vehicles) {
+    final p = _p!;
+    return SectionCard(
+      icon: Icons.directions_car_outlined,
+      title: 'Mon véhicule',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (vehicles.isEmpty)
+            Text(
+              'Aucun véhicule ajouté',
+              style: TextStyle(fontSize: 13, color: context.txtDim),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                ...vehicles.map((v) {
+                  final active =
+                      v.modele != null && v.modele == p.modele;
+                  return ChoiceChip(
+                    label: Text(
+                      v.modele ?? v.name,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: active ? kBlue : context.txt,
+                        fontWeight:
+                            active ? FontWeight.w700 : FontWeight.normal,
+                      ),
+                    ),
+                    selected: active,
+                    selectedColor: kBlue.withValues(alpha: 0.12),
+                    side: BorderSide(
+                      color: active ? kBlue : context.border,
+                      width: active ? 1.5 : 1,
+                    ),
+                    onSelected: (_) => _applyFromVehicle(v),
+                  );
+                }),
+                ActionChip(
+                  avatar: Icon(Icons.add, size: 14, color: context.txtDim),
+                  label: Text(
+                    'Ajouter',
+                    style: TextStyle(fontSize: 12, color: context.txtDim),
+                  ),
+                  onPressed: _addVehicle,
+                  backgroundColor: Colors.transparent,
+                  side: BorderSide(color: context.border),
+                ),
+              ],
+            ),
+          if (vehicles.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              '${p.fuel} · ${p.conso.toStringAsFixed(1)} L/100',
+              style: TextStyle(fontSize: 12, color: context.txtDim),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -239,6 +280,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                 final userEmail = isAnonymous
                     ? null
                     : (user.email ?? user.displayName);
+                final vehicles =
+                    ref.watch(vehiclesProvider).value ?? [];
                 return Column(
                   children: [
                     ProfileHeroHeader(
@@ -253,7 +296,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                       isAnonymous: isAnonymous,
                       userEmail: userEmail,
                       isPro: isPro,
-                      onVehicleTap: _showVehicleSheet,
                       onUpgradeTap: () => PaywallSheet.show(context),
                       onSignInTap: () => SignInSheet.show(context),
                     ),
@@ -264,6 +306,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                           MediaQuery.of(context).viewPadding.bottom + 74 + 32,
                         ),
                         children: [
+                          _animated(
+                            _buildVehicleCard(context, vehicles),
+                            0,
+                          ),
+                          const SizedBox(height: 12),
                           _animated(
                             FuelCard(
                               selectedFuel: p.fuel,
@@ -278,7 +325,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                               onKmDecrement: () => _adjustKm(-1000),
                               onKmIncrement: () => _adjustKm(1000),
                             ),
-                            0,
+                            1,
                           ),
                           const SizedBox(height: 12),
                           _animated(
@@ -294,7 +341,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                 }
                               },
                             ),
-                            1,
+                            2,
                           ),
                           const SizedBox(height: 12),
                           _animated(
@@ -308,7 +355,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                 _saveProfile();
                               },
                             ),
-                            2,
+                            3,
                           ),
                           if (isPro) ...[
                             const SizedBox(height: 12),
@@ -320,7 +367,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        'Plein Gaz Pro actif',
+                                        'Actif · Plein Gaz Pro',
                                         style: TextStyle(
                                           fontSize: 13,
                                           color: context.txt,
@@ -343,21 +390,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                           );
                                         }
                                       },
-                                      child: const Text('Restaurer'),
+                                      child: const Text('Restaurer les achats'),
                                     ),
                                   ],
                                 ),
                               ),
-                              3,
+                              4,
                             ),
                           ],
                           const SizedBox(height: 24),
                           Text(
-                            'Les données sont sauvegardées automatiquement sur cet appareil.',
+                            isAnonymous
+                                ? 'Données sauvegardées localement'
+                                : 'Données synchronisées',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: context.txtDim,
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
                         ],
@@ -371,110 +420,3 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   }
 }
 
-// ─── Bottom sheet véhicules ───────────────────────────────────────────────────
-
-class _VehicleSheet extends StatelessWidget {
-  const _VehicleSheet({
-    required this.vehicles,
-    required this.selectedModele,
-    required this.onSelect,
-    required this.onAdd,
-  });
-
-  final List<Vehicle> vehicles;
-  final String? selectedModele;
-  final void Function(Vehicle) onSelect;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Mes véhicules',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: context.txt,
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (vehicles.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  'Aucun véhicule sauvegardé.',
-                  style: TextStyle(color: context.txtDim, fontSize: 13),
-                ),
-              )
-            else
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: vehicles.map((v) {
-                    final isActive =
-                        v.modele == selectedModele && selectedModele != null;
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        isActive
-                            ? Icons.check_circle
-                            : Icons.directions_car_outlined,
-                        color: isActive ? kBlue : context.txtDim,
-                        size: 22,
-                      ),
-                      title: Text(
-                        v.name,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: context.txt,
-                          fontWeight: isActive
-                              ? FontWeight.w700
-                              : FontWeight.normal,
-                        ),
-                      ),
-                      subtitle: Text(
-                        v.subtitle,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: context.txtDim,
-                        ),
-                      ),
-                      onTap: () => onSelect(v),
-                    );
-                  }).toList(),
-                ),
-              ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              icon: const Icon(Icons.add, size: 16),
-              label: const Text('Ajouter un véhicule'),
-              onPressed: onAdd,
-              style: FilledButton.styleFrom(
-                backgroundColor: kBlue.withValues(alpha: 0.12),
-                foregroundColor: kBlue,
-                minimumSize: const Size(double.infinity, 44),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

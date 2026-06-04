@@ -9,11 +9,12 @@ import 'secrets.dart';
 const _proEntitlementId = 'pro';
 
 class PurchaseService {
-  /// Configure RevenueCat with the given Firebase UID.
+  /// Configure RevenueCat. [userId] is optional — omit for anonymous session.
   /// Must be called once at app startup, before any other Purchases calls.
-  Future<void> configure(String userId) async {
+  Future<void> configure(String? userId) async {
     final apiKey = (!kIsWeb && Platform.isIOS) ? Secrets.revenueCatIos : Secrets.revenueCatAndroid;
-    final config = PurchasesConfiguration(apiKey)..appUserID = userId;
+    final config = PurchasesConfiguration(apiKey);
+    if (userId != null) config.appUserID = userId;
     await Purchases.configure(config);
   }
 
@@ -29,6 +30,17 @@ class PurchaseService {
           controller.add(_isPro(info));
         };
         Purchases.addCustomerInfoUpdateListener(listener!);
+        // The listener only fires on *changes*. Push the current status now,
+        // otherwise the stream stays empty at startup and an already-Pro user
+        // is treated as Free until they make a fresh purchase in-session.
+        Purchases.getCustomerInfo().then(
+          (info) {
+            if (!controller.isClosed) controller.add(_isPro(info));
+          },
+          onError: (_) {
+            if (!controller.isClosed) controller.add(false);
+          },
+        );
       },
       onCancel: () {
         if (listener != null) {

@@ -172,6 +172,17 @@ class StationCard extends StatelessWidget {
                                   color: context.txtDim,
                                   fontSize: 10),
                             ),
+                            if (s.lastUpdate != null)
+                              Text(
+                                _freshnessLabel(s.lastUpdate!),
+                                style: TextStyle(
+                                  color: _freshnessColor(
+                                      context, s.lastUpdate!),
+                                  fontSize: 8,
+                                  height: 1.4,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
                           ],
                         ),
                       ),
@@ -293,6 +304,21 @@ class StationCard extends StatelessWidget {
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700),
                                 ),
+                                if (cheapest.containsKey(f)) ...[
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    lowest
+                                        ? '★'
+                                        : '+${(p - cheapest[f]!).toStringAsFixed(3)}',
+                                    style: TextStyle(
+                                      color: lowest
+                                          ? const Color(0xFF10B981)
+                                          : const Color(0xFFEF4444),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           );
@@ -303,11 +329,84 @@ class StationCard extends StatelessWidget {
                     _itineraryButton(context),
                   ],
                 ),
+                if (s.amenities.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _amenityIcons(context),
+                ],
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  static String _freshnessLabel(DateTime t) {
+    final age = DateTime.now().difference(t);
+    if (age.inMinutes < 1) return 'À l\'instant';
+    if (age.inMinutes < 60) return 'MAJ ${age.inMinutes}min';
+    if (age.inHours < 24) return 'MAJ ${age.inHours}h';
+    if (age.inDays == 1) return 'MAJ hier';
+    return 'MAJ ${age.inDays}j';
+  }
+
+  static Color _freshnessColor(BuildContext context, DateTime t) {
+    final age = DateTime.now().difference(t);
+    if (age.inHours >= 48) return const Color(0xFFEF4444);
+    if (age.inHours >= 24) return const Color(0xFFF59E0B);
+    return context.txtFaint;
+  }
+
+  static const _amenityPriority = [
+    'cb', 'wash', 'air', 'shop', 'restaurant',
+    'wc', 'atm', 'wifi', 'service', 'truck', 'shower',
+  ];
+
+  static const _amenityIconMap = <String, IconData>{
+    'cb': Icons.credit_card,
+    'wash': Icons.local_car_wash,
+    'air': Icons.air,
+    'shop': Icons.storefront,
+    'restaurant': Icons.restaurant,
+    'wc': Icons.wc,
+    'atm': Icons.atm,
+    'wifi': Icons.wifi,
+    'service': Icons.build,
+    'truck': Icons.local_shipping,
+    'shower': Icons.shower,
+  };
+
+  static const _amenityLabels = <String, String>{
+    'cb': 'Carte bancaire',
+    'wash': 'Lavage',
+    'air': 'Gonflage',
+    'shop': 'Boutique',
+    'restaurant': 'Restauration',
+    'wc': 'Toilettes',
+    'atm': 'Distributeur',
+    'wifi': 'Wi-Fi',
+    'service': 'Entretien',
+    'truck': 'Poids lourds',
+    'shower': 'Douches',
+  };
+
+  Widget _amenityIcons(BuildContext context) {
+    final toShow = _amenityPriority
+        .where((k) => station.amenities.contains(k))
+        .take(6)
+        .toList();
+    return Wrap(
+      spacing: 10,
+      children: toShow
+          .map((k) => Tooltip(
+                message: _amenityLabels[k] ?? k,
+                child: Icon(
+                  _amenityIconMap[k] ?? Icons.check_circle_outline,
+                  size: 14,
+                  color: context.txtMuted,
+                ),
+              ))
+          .toList(),
     );
   }
 

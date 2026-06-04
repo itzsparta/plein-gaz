@@ -316,7 +316,9 @@ class _StationsPageState extends ConsumerState<StationsPage>
                 right: 0,
                 child: Column(
                   children: [
-                    if (ctrl.error != null) _errorBanner(ctrl),
+                    if (ctrl.error != null &&
+                        !(ctrl.fromCache && ctrl.stations.isNotEmpty))
+                      _errorBanner(ctrl),
                     if (ctrl.fromCache && ctrl.stations.isNotEmpty)
                       _cacheBanner(ctrl),
                     if (ctrl.sortFuel == 'Electricite' && chargingCtrl.error != null)

@@ -32,11 +32,11 @@ class ExportService {
   }
 
   Future<void> exportCsv(List<Trip> trips) async {
-    final csv = const ListToCsvConverter().convert(buildCsvRows(trips));
+    final content = csv.encode(buildCsvRows(trips));
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/plein_gaz_trajets.csv');
-    await file.writeAsString(csv, encoding: utf8);
-    await Share.shareXFiles([XFile(file.path)]);
+    await file.writeAsString(content, encoding: utf8);
+    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
   }
 
   Future<void> exportPdf(List<Trip> trips, {String vehicleName = ''}) async {
