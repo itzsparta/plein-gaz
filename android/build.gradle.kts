@@ -37,6 +37,15 @@ subprojects {
     }
 }
 
+// Silence "source/target value 8 is obsolete" warnings emitted by plugins
+// that still compile against Java 8 (cloud_firestore, etc.). Cosmetic only —
+// does not change the bytecode target of our own module (Java 17).
+subprojects {
+    tasks.withType<JavaCompile>().configureEach {
+        options.compilerArgs.add("-Xlint:-options")
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
