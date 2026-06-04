@@ -73,6 +73,9 @@ class _SignInSheetState extends ConsumerState<SignInSheet> {
     if (msg.contains('invalid-email')) return 'Adresse email invalide.';
     if (msg.contains('too-many-requests')) return 'Trop de tentatives. Réessaie plus tard.';
     if (msg.contains('network-request-failed')) return 'Pas de connexion réseau.';
+    if (msg.contains('10:') || msg.contains('DEVELOPER_ERROR')) {
+      return 'Connexion Google indisponible (configuration). Réessaie plus tard.';
+    }
     if (msg.contains('sign_in_failed') || msg.contains('PlatformException')) {
       return 'Connexion Google échouée. Vérifie ta connexion internet.';
     }
