@@ -273,14 +273,15 @@ class _StationsPageState extends ConsumerState<StationsPage>
     final ctrl = ref.watch(stationsControllerProvider);
     final chargingCtrl = ref.watch(chargingControllerProvider);
 
-    // Pull Firestore → local when the user becomes Pro.
-    ref.listen(proStatusProvider, (prev, next) {
-      next.whenData((isPro) {
-        if (isPro && prev?.value != true) {
-          final user = ref.read(authStateProvider).value;
-          if (user != null && !user.isAnonymous) {
-            ref.read(syncServiceProvider).pullAll(user.uid).ignore();
-          }
+    // Synchronisation multi-appareils (gratuite) : dès qu'on se connecte
+    // (passage à un compte non-anonyme), on fusionne local ↔ Firestore.
+    ref.listen(authStateProvider, (prev, next) {
+      next.whenData((user) {
+        final wasSignedIn =
+            prev?.value != null && !prev!.value!.isAnonymous;
+        final isSignedIn = user != null && !user.isAnonymous;
+        if (isSignedIn && !wasSignedIn) {
+          ref.read(syncServiceProvider).mergeOnSignIn(user.uid).ignore();
         }
       });
     });

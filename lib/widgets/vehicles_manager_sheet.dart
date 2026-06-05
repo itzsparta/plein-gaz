@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app_theme.dart';
-import '../constants.dart';
 import '../models/vehicles_store.dart';
 import '../providers/pro_status_provider.dart';
 import '../providers/vehicles_provider.dart';
@@ -18,20 +17,10 @@ class VehiclesManagerSheet extends ConsumerStatefulWidget {
 }
 
 class _VehiclesManagerSheetState extends ConsumerState<VehiclesManagerSheet> {
-  VehicleCatalog? _catalog;
-
-  @override
-  void initState() {
-    super.initState();
-    VehicleCatalog.load().then((c) {
-      if (mounted) setState(() => _catalog = c);
-    });
-  }
-
   Future<void> _addOrEdit([Vehicle? existing]) async {
     final result = await showDialog<Vehicle>(
       context: context,
-      builder: (_) => VehicleFormDialog(vehicle: existing, catalog: _catalog),
+      builder: (_) => VehicleFormDialog(vehicle: existing),
     );
     if (result == null) return;
     if (existing == null) {

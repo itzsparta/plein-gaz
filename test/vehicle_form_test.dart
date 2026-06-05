@@ -1,6 +1,5 @@
 import 'package:pleingaz/models/vehicles_store.dart';
 import 'package:pleingaz/widgets/vehicle_form/info_section.dart';
-import 'package:pleingaz/widgets/vehicle_form/plaque_section.dart';
 import 'package:pleingaz/widgets/vehicle_form/type_selector.dart';
 import 'package:pleingaz/widgets/vehicle_form/vehicle_type_ui.dart';
 import 'package:flutter/material.dart';
@@ -80,53 +79,4 @@ void main() {
     });
   });
 
-  group('VehiclePlaqueSection', () {
-    testWidgets('appuyer sur le bouton recherche déclenche onLookup',
-        (tester) async {
-      var lookups = 0;
-      await tester.pumpWidget(_wrap(VehiclePlaqueSection(
-        controller: TextEditingController(text: 'AB123CD'),
-        isSearching: false,
-        onLookup: () => lookups++,
-        selectedMarque: null,
-        selectedModele: null,
-        co2: null,
-        puissance: null,
-        vinBatch: null,
-      )));
-      await tester.tap(find.byIcon(Icons.search).last);
-      await tester.pump();
-      expect(lookups, 1);
-    });
-
-    testWidgets('affiche le spinner quand isSearching=true', (tester) async {
-      await tester.pumpWidget(_wrap(VehiclePlaqueSection(
-        controller: TextEditingController(),
-        isSearching: true,
-        onLookup: () {},
-        selectedMarque: null,
-        selectedModele: null,
-        co2: null,
-        puissance: null,
-        vinBatch: null,
-      )));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
-
-    testWidgets('affiche chips CO2 + puissance quand marque/modèle connus',
-        (tester) async {
-      await tester.pumpWidget(_wrap(VehiclePlaqueSection(
-        controller: TextEditingController(),
-        isSearching: false,
-        onLookup: () {},
-        selectedMarque: 'Renault',
-        selectedModele: 'Clio',
-        co2: 99,
-        puissance: 90,
-        vinBatch: null,
-      )));
-      expect(find.text('99 g/km'), findsOneWidget);
-      expect(find.text('90 ch'), findsOneWidget);
-    });
-  });
 }

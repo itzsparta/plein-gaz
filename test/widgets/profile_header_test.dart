@@ -18,7 +18,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: false,
@@ -33,7 +32,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: true,
@@ -49,7 +47,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: true,
       userEmail: null,
       isPro: false,
@@ -64,7 +61,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: false,
@@ -79,7 +75,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: false,
       userEmail: null,
       isPro: false,
@@ -94,7 +89,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: false,
       userEmail: null,
       isPro: true,
@@ -109,7 +103,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: true,
       userEmail: null,
       isPro: false,
@@ -124,7 +117,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl,
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: false,
       userEmail: 'remi@test.fr',
       isPro: false,
@@ -139,7 +131,6 @@ void main() {
     await tester.pumpWidget(_wrap(ProfileHeroHeader(
       pseudoCtrl: ctrl, // texte = 'Rémi'
       profile: UserProfile.defaults(),
-      onCountryChanged: (_) {},
       isAnonymous: false,
       userEmail: null,
       isPro: false,

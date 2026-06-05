@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
-import '../constants.dart';
 import '../models/vehicles_store.dart';
 import '../services/stations_service.dart';
-import '../services/vehicle_lookup_service.dart';
-import 'vehicle_form/catalog_section.dart';
 import 'vehicle_form/info_section.dart';
-import 'vehicle_form/plaque_section.dart';
 import 'vehicle_form/type_selector.dart';
 import 'vehicle_form/vehicle_type_ui.dart';
 
 /// Unified dialog to add or edit a vehicle.
+/// Saisie 100% manuelle (lookup plaque + catalogue ADEME retirés).
 class VehicleFormDialog extends StatefulWidget {
   final Vehicle? vehicle;
-  final VehicleCatalog? catalog;
 
-  const VehicleFormDialog({super.key, this.vehicle, this.catalog});
+  const VehicleFormDialog({super.key, this.vehicle});
 
   @override
   State<VehicleFormDialog> createState() => _VehicleFormDialogState();
@@ -26,47 +22,22 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _marqueCtrl;
   late final TextEditingController _modeleCtrl;
-  late final TextEditingController _versionCtrl;
-  late final TextEditingController _plaqueCtrl;
   late final TextEditingController _consoCtrl;
 
   late String _fuel;
   late VehicleType _vehicleType;
-  bool _isSearching = false;
-
-  String? _selectedMarque;
-  String? _selectedModele;
-  String? _selectedVersion;
-  int? _co2;
-  int? _puissance;
-  String? _vinBatch;
 
   @override
   void initState() {
     super.initState();
     final v = widget.vehicle;
     _nameCtrl = TextEditingController(text: v?.name ?? '');
-    _plaqueCtrl = TextEditingController(text: v?.plaque ?? '');
-    _fuel = v?.fuel ?? stationFuelOrder.first;
-    _vehicleType = v?.vehicleType ?? VehicleType.voiture;
+    _marqueCtrl = TextEditingController(text: v?.marque ?? '');
+    _modeleCtrl = TextEditingController(text: v?.modele ?? '');
     _consoCtrl =
         TextEditingController(text: v?.conso?.toStringAsFixed(1) ?? '');
-
-    _marqueCtrl = TextEditingController();
-    _modeleCtrl = TextEditingController();
-    _versionCtrl = TextEditingController();
-
-    _selectedMarque = v?.marque;
-    _selectedModele = v?.modele;
-    _selectedVersion = v?.version;
-    _syncManualControllers();
-  }
-
-  void _syncManualControllers() {
-    _marqueCtrl.text = _selectedMarque ?? '';
-    _modeleCtrl.text = _selectedModele ?? '';
-    _versionCtrl.text =
-        stripModelPrefix(_selectedVersion ?? '', _selectedModele);
+    _fuel = v?.fuel ?? stationFuelOrder.first;
+    _vehicleType = v?.vehicleType ?? VehicleType.voiture;
   }
 
   @override
@@ -74,55 +45,11 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     _nameCtrl.dispose();
     _marqueCtrl.dispose();
     _modeleCtrl.dispose();
-    _versionCtrl.dispose();
-    _plaqueCtrl.dispose();
     _consoCtrl.dispose();
     super.dispose();
   }
 
   bool get _isVoiture => _vehicleType == VehicleType.voiture;
-
-  Future<void> _lookupPlaque() async {
-    final p = _plaqueCtrl.text.trim();
-    if (p.isEmpty) return;
-    setState(() => _isSearching = true);
-    try {
-      final res = await VehicleLookupService.lookup(p);
-      if (res != null) {
-        setState(() {
-          _selectedMarque = res.marque;
-          _selectedModele = res.modele;
-          _selectedVersion = res.version;
-          _syncManualControllers();
-          _fuel = stationFuelOrder.contains(res.fuel) ? res.fuel : _fuel;
-          _co2 = res.co2;
-          _puissance = res.puissance;
-          _vinBatch = res.vin;
-          if (res.conso != null) {
-            _consoCtrl.text = res.conso!.toStringAsFixed(1);
-          }
-          if (_nameCtrl.text.isEmpty) {
-            _nameCtrl.text = '${res.marque} ${res.modele}';
-          }
-        });
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Plaque non trouvée')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSearching = false);
-    }
-  }
-
-  void _applyVehicleSpec() {
-    final spec = widget.catalog
-        ?.data[_selectedMarque]?[_selectedModele]?[_selectedVersion];
-    if (spec != null) {
-      _fuel = stationFuelOrder.contains(spec.fuel) ? spec.fuel : _fuel;
-      _consoCtrl.text = spec.conso.toStringAsFixed(1);
-    }
-  }
 
   void _submit() {
     final name = _nameCtrl.text.trim();
@@ -132,8 +59,9 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
       );
       return;
     }
-    final plaque = _plaqueCtrl.text.trim().toUpperCase();
     final conso = double.tryParse(_consoCtrl.text.replaceAll(',', '.'));
+    final marque = _marqueCtrl.text.trim();
+    final modele = _modeleCtrl.text.trim();
     Navigator.pop(
       context,
       Vehicle(
@@ -142,10 +70,10 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
         name: name,
         fuel: _fuel,
         vehicleType: _vehicleType,
-        marque: _isVoiture ? _selectedMarque : null,
-        modele: _isVoiture ? _selectedModele : null,
-        version: _isVoiture ? _selectedVersion : null,
-        plaque: plaque.isEmpty ? null : plaque,
+        marque: _isVoiture && marque.isNotEmpty ? marque : null,
+        modele: _isVoiture && modele.isNotEmpty ? modele : null,
+        version: null,
+        plaque: null,
         conso: conso,
       ),
     );
@@ -155,32 +83,14 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     setState(() {
       _vehicleType = t;
       if (t != VehicleType.voiture) {
-        _selectedMarque = null;
-        _selectedModele = null;
-        _selectedVersion = null;
-        _plaqueCtrl.clear();
-        _co2 = null;
-        _puissance = null;
-        _vinBatch = null;
-        _syncManualControllers();
+        _marqueCtrl.clear();
+        _modeleCtrl.clear();
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final cat = widget.catalog;
-    final marques = cat == null ? <String>[] : (cat.data.keys.toList()..sort());
-    final modeles = (cat == null || _selectedMarque == null)
-        ? <String>[]
-        : (cat.data[_selectedMarque]?.keys.toList()?..sort()) ?? <String>[];
-    final versions =
-        (cat == null || _selectedMarque == null || _selectedModele == null)
-            ? <String>[]
-            : (cat.data[_selectedMarque]?[_selectedModele]?.keys.toList()
-                  ?..sort()) ??
-                <String>[];
-
     final typeColor = _vehicleType.color;
 
     return Dialog(
@@ -208,48 +118,6 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
                     onChanged: _onTypeChanged,
                   ),
                   const SizedBox(height: 16),
-                  if (_isVoiture && widget.vehicle == null) ...[
-                    VehiclePlaqueSection(
-                      controller: _plaqueCtrl,
-                      isSearching: _isSearching,
-                      onLookup: _lookupPlaque,
-                      selectedMarque: _selectedMarque,
-                      selectedModele: _selectedModele,
-                      co2: _co2,
-                      puissance: _puissance,
-                      vinBatch: _vinBatch,
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  if (_isVoiture && cat != null) ...[
-                    VehicleCatalogSection(
-                      marqueCtrl: _marqueCtrl,
-                      modeleCtrl: _modeleCtrl,
-                      versionCtrl: _versionCtrl,
-                      marques: marques,
-                      modeles: modeles,
-                      versions: versions,
-                      selectedMarque: _selectedMarque,
-                      selectedModele: _selectedModele,
-                      onMarqueSelected: (val) => setState(() {
-                        _selectedMarque = val;
-                        _selectedModele = null;
-                        _selectedVersion = null;
-                        _syncManualControllers();
-                      }),
-                      onModeleSelected: (val) => setState(() {
-                        _selectedModele = val;
-                        _selectedVersion = null;
-                        _syncManualControllers();
-                      }),
-                      onVersionSelected: (val) => setState(() {
-                        _selectedVersion = val;
-                        _syncManualControllers();
-                        _applyVehicleSpec();
-                      }),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
                   VehicleInfoSection(
                     nameCtrl: _nameCtrl,
                     consoCtrl: _consoCtrl,
@@ -257,6 +125,8 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
                     typeColor: typeColor,
                     fuel: _fuel,
                     onFuelChanged: (v) => setState(() => _fuel = v),
+                    marqueCtrl: _isVoiture ? _marqueCtrl : null,
+                    modeleCtrl: _isVoiture ? _modeleCtrl : null,
                   ),
                 ],
               ),
@@ -264,7 +134,6 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
           ),
           _Actions(
             typeColor: typeColor,
-            disabled: _isSearching,
             onSubmit: _submit,
           ),
         ],
@@ -343,12 +212,10 @@ class _Header extends StatelessWidget {
 
 class _Actions extends StatelessWidget {
   final Color typeColor;
-  final bool disabled;
   final VoidCallback onSubmit;
 
   const _Actions({
     required this.typeColor,
-    required this.disabled,
     required this.onSubmit,
   });
 
@@ -368,7 +235,7 @@ class _Actions extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           FilledButton.icon(
-            onPressed: disabled ? null : onSubmit,
+            onPressed: onSubmit,
             icon: const Icon(Icons.check, size: 18),
             label: const Text('Enregistrer'),
             style: FilledButton.styleFrom(

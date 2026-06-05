@@ -40,6 +40,8 @@ class TripTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = trip;
+    final isElectric = t.fuel == 'Electricite';
+    final unit = isElectric ? 'kWh' : 'L';
     final fuelColor = Color(stationFuelColors[t.fuel] ?? 0xFF3B82F6);
     final vehicle = t.vehicleId != null
         ? vehicles.where((v) => v.id == t.vehicleId).firstOrNull
@@ -102,7 +104,8 @@ class TripTile extends StatelessWidget {
                   color: fuelColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.local_gas_station,
+                child: Icon(
+                    isElectric ? Icons.ev_station : Icons.local_gas_station,
                     size: 18,
                     color: context.readableOn(fuelColor, context.card)),
               ),
@@ -114,7 +117,7 @@ class TripTile extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          '${t.litres.toStringAsFixed(1)} L ${t.fuel}',
+                          '${t.litres.toStringAsFixed(1)} $unit ${t.fuel}',
                           style: TextStyle(
                               color: context.txt,
                               fontSize: 13,
@@ -146,7 +149,7 @@ class TripTile extends StatelessWidget {
                         if (t.km > 0) '${t.km.toStringAsFixed(0)} km',
                         if (t.odometer != null)
                           '⊙ ${t.odometer!.toStringAsFixed(0)} km',
-                        '${t.priceLitre.toStringAsFixed(3)} €/L',
+                        '${t.priceLitre.toStringAsFixed(3)} €/$unit',
                         if (!t.fullTank) 'partiel',
                         dateStr,
                       ].join(' · '),
@@ -200,7 +203,7 @@ class TripTile extends StatelessWidget {
                   ),
                   if (t.km > 0)
                     Text(
-                      '${t.consoL100.toStringAsFixed(1)} L/100',
+                      '${t.consoL100.toStringAsFixed(1)} $unit/100',
                       style: TextStyle(
                           color: context.txtDim, fontSize: 10),
                     ),

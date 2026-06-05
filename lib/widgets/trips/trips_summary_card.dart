@@ -4,7 +4,19 @@ import '../../models/trip.dart';
 
 class TripsSummaryCard extends StatelessWidget {
   final List<Trip> trips;
-  const TripsSummaryCard({super.key, required this.trips});
+
+  /// Titre optionnel affiché en haut de la carte (« Total », « Electricite »…).
+  final String? title;
+
+  /// Pastille couleur affichée à côté du titre (couleur du carburant).
+  final Color? titleColor;
+
+  const TripsSummaryCard({
+    super.key,
+    required this.trips,
+    this.title,
+    this.titleColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +33,13 @@ class TripsSummaryCard extends StatelessWidget {
     final costPer100km =
         totalKm > 0 ? (totalCost / totalKm * 100) : 0.0;
     final count = trips.length;
+
+    // Si tous les trajets sont électriques, on bascule les unités en kWh.
+    final allElectric =
+        trips.isNotEmpty && trips.every((t) => t.fuel == 'Electricite');
+    final unit = allElectric ? 'kWh/100' : 'L/100';
+    final priceUnit = allElectric ? '€/kWh' : '€/L';
+    final countLabel = allElectric ? 'Charges' : 'Pleins';
 
     // Records
     final validConsoTrips =
@@ -56,6 +75,33 @@ class TripsSummaryCard extends StatelessWidget {
       ),
       child: Column(
         children: [
+          if (title != null) ...[
+            Row(
+              children: [
+                if (titleColor != null) ...[
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: titleColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  title!,
+                  style: TextStyle(
+                    color: context.txtMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           // ── Row 1 : Total · Distance · Pleins ────────────────────────
           IntrinsicHeight(
             child: Row(
@@ -70,7 +116,7 @@ class TripsSummaryCard extends StatelessWidget {
                 _vdivider(context),
                 Expanded(
                     child: _stat(
-                        context, 'Pleins', '$count', kAmber)),
+                        context, countLabel, '$count', kAmber)),
               ],
             ),
           ),
@@ -83,7 +129,7 @@ class TripsSummaryCard extends StatelessWidget {
               children: [
                 Expanded(
                     child: _stat(context, 'Conso moy.',
-                        '${avgConso.toStringAsFixed(1)} L/100',
+                        '${avgConso.toStringAsFixed(1)} $unit',
                         kCyan)),
                 _vdivider(context),
                 Expanded(
@@ -93,7 +139,7 @@ class TripsSummaryCard extends StatelessWidget {
                 _vdivider(context),
                 Expanded(
                     child: _stat(context, 'Prix moy.',
-                        '${avgPrice.toStringAsFixed(3)} €/L',
+                        '${avgPrice.toStringAsFixed(3)} $priceUnit',
                         kBlue)),
               ],
             ),
@@ -110,7 +156,7 @@ class TripsSummaryCard extends StatelessWidget {
                       child: _stat(
                         context,
                         'Meilleur prix',
-                        '${bestPriceTrip.priceLitre.toStringAsFixed(3)} €/L',
+                        '${bestPriceTrip.priceLitre.toStringAsFixed(3)} $priceUnit',
                         kGreen,
                         icon: Icons.arrow_downward_rounded,
                       ),
@@ -122,7 +168,7 @@ class TripsSummaryCard extends StatelessWidget {
                       child: _stat(
                         context,
                         'Meilleure conso',
-                        '${bestConsoTrip.consoL100.toStringAsFixed(1)} L/100',
+                        '${bestConsoTrip.consoL100.toStringAsFixed(1)} $unit',
                         kCyan,
                         icon: Icons.eco_outlined,
                       ),

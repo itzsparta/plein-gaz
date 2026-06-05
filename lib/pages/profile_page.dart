@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app_theme.dart';
-import '../constants.dart';
 import '../models/user_profile.dart';
 import '../models/vehicles_store.dart';
 import '../providers/auth_provider.dart';
@@ -13,11 +12,10 @@ import '../providers/user_profile_provider.dart';
 import '../providers/vehicles_provider.dart';
 import '../widgets/paywall_sheet.dart';
 import '../widgets/sign_in_sheet.dart';
-import '../widgets/profile/appearance_card.dart';
-import '../widgets/profile/fuel_card.dart';
-import '../widgets/profile/offline_card.dart';
+import '../widgets/profile/preferences_card.dart';
 import '../widgets/profile/profile_header.dart';
 import '../widgets/profile/section_card.dart';
+import '../widgets/profile/vehicle_fuel_card.dart';
 import '../widgets/vehicle_form_dialog.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
@@ -29,7 +27,6 @@ class ProfilePage extends ConsumerStatefulWidget {
 
 class _ProfilePageState extends ConsumerState<ProfilePage>
     with SingleTickerProviderStateMixin {
-  VehicleCatalog? _veh;
   UserProfile? _p;
 
   TextEditingController? _pseudoCtrl;
@@ -49,11 +46,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
 
     final profile = ref.read(userProfileProvider).value;
     if (profile != null) _initFromProfile(profile);
-
-    VehicleCatalog.load().then((v) {
-      if (!mounted) return;
-      setState(() => _veh = v);
-    });
 
     _fadeCtrl.forward();
   }
@@ -112,6 +104,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     if (p == null) return;
     setState(() {
       _p = p.copyWith(
+        activeVehicleId: v.id,
         fuel: v.fuel,
         conso: v.conso ?? p.conso,
         marque: v.marque,
@@ -167,79 +160,44 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     );
   }
 
+  Future<void> _signOut() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Se déconnecter ?'),
+        content: const Text(
+          'Tu repasseras en mode local. Tes données restent sur cet appareil.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'Se déconnecter',
+              style: TextStyle(color: kRed),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    final auth = ref.read(authServiceProvider);
+    await auth.signOut();
+    await auth.signInAnonymously();
+  }
+
   Future<void> _addVehicle() async {
     final result = await showDialog<Vehicle>(
       context: context,
-      builder: (_) => VehicleFormDialog(catalog: _veh),
+      builder: (_) => const VehicleFormDialog(),
     );
     if (result != null) {
       await ref.read(vehiclesProvider.notifier).add(result);
       _applyFromVehicle(result);
     }
-  }
-
-  Widget _buildVehicleCard(BuildContext context, List<Vehicle> vehicles) {
-    final p = _p!;
-    return SectionCard(
-      icon: Icons.directions_car_outlined,
-      title: 'Mon véhicule',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (vehicles.isEmpty)
-            Text(
-              'Aucun véhicule ajouté',
-              style: TextStyle(fontSize: 13, color: context.txtDim),
-            )
-          else
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                ...vehicles.map((v) {
-                  final active =
-                      v.modele != null && v.modele == p.modele;
-                  return ChoiceChip(
-                    label: Text(
-                      v.modele ?? v.name,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: active ? kBlue : context.txt,
-                        fontWeight:
-                            active ? FontWeight.w700 : FontWeight.normal,
-                      ),
-                    ),
-                    selected: active,
-                    selectedColor: kBlue.withValues(alpha: 0.12),
-                    side: BorderSide(
-                      color: active ? kBlue : context.border,
-                      width: active ? 1.5 : 1,
-                    ),
-                    onSelected: (_) => _applyFromVehicle(v),
-                  );
-                }),
-                ActionChip(
-                  avatar: Icon(Icons.add, size: 14, color: context.txtDim),
-                  label: Text(
-                    'Ajouter',
-                    style: TextStyle(fontSize: 12, color: context.txtDim),
-                  ),
-                  onPressed: _addVehicle,
-                  backgroundColor: Colors.transparent,
-                  side: BorderSide(color: context.border),
-                ),
-              ],
-            ),
-          if (vehicles.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              '${p.fuel} · ${p.conso.toStringAsFixed(1)} L/100',
-              style: TextStyle(fontSize: 12, color: context.txtDim),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 
   @override
@@ -268,9 +226,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mon profil')),
-      body: _veh == null
-          ? const Center(child: CircularProgressIndicator())
-          : Consumer(
+      body: Consumer(
               builder: (context, ref, _) {
                 final isPro =
                     ref.watch(proStatusProvider).value ?? false;
@@ -287,12 +243,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                     ProfileHeroHeader(
                       pseudoCtrl: _pseudoCtrl!,
                       profile: p,
-                      onCountryChanged: (x) {
-                        if (x != null) {
-                          setState(() => _p = p.copyWith(country: x));
-                          _saveProfile();
-                        }
-                      },
                       isAnonymous: isAnonymous,
                       userEmail: userEmail,
                       isPro: isPro,
@@ -307,15 +257,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                         ),
                         children: [
                           _animated(
-                            _buildVehicleCard(context, vehicles),
-                            0,
-                          ),
-                          const SizedBox(height: 12),
-                          _animated(
-                            FuelCard(
+                            VehicleFuelCard(
+                              vehicles: vehicles,
+                              activeVehicleId: p.activeVehicleId,
                               selectedFuel: p.fuel,
                               consoCtrl: _consoCtrl!,
                               kmCtrl: _kmCtrl!,
+                              onSelectVehicle: _applyFromVehicle,
+                              onAddVehicle: _addVehicle,
                               onFuelChanged: (f) {
                                 setState(() => _p = p.copyWith(fuel: f));
                                 _saveProfile();
@@ -325,13 +274,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                               onKmDecrement: () => _adjustKm(-1000),
                               onKmIncrement: () => _adjustKm(1000),
                             ),
-                            1,
+                            0,
                           ),
                           const SizedBox(height: 12),
                           _animated(
-                            OfflineCard(
+                            PreferencesCard(
+                              themeMode: p.themeMode,
+                              onThemeChanged: (s) {
+                                setState(
+                                  () => _p =
+                                      p.copyWith(themeMode: s.first),
+                                );
+                                _saveProfile();
+                              },
                               cacheRadiusKm: p.cacheRadiusKm,
-                              onChanged: (v) {
+                              onRadiusChanged: (v) {
                                 if (v != null) {
                                   setState(
                                     () => _p =
@@ -341,21 +298,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                 }
                               },
                             ),
-                            2,
-                          ),
-                          const SizedBox(height: 12),
-                          _animated(
-                            AppearanceCard(
-                              themeMode: p.themeMode,
-                              onChanged: (s) {
-                                setState(
-                                  () => _p =
-                                      p.copyWith(themeMode: s.first),
-                                );
-                                _saveProfile();
-                              },
-                            ),
-                            3,
+                            1,
                           ),
                           if (isPro) ...[
                             const SizedBox(height: 12),
@@ -395,7 +338,24 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                   ],
                                 ),
                               ),
-                              4,
+                              2,
+                            ),
+                          ],
+                          if (!isAnonymous) ...[
+                            const SizedBox(height: 16),
+                            OutlinedButton.icon(
+                              onPressed: _signOut,
+                              icon: const Icon(Icons.logout, size: 18),
+                              label: const Text('Se déconnecter'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: kRed,
+                                side: BorderSide(
+                                  color: kRed.withValues(alpha: 0.4),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
                             ),
                           ],
                           const SizedBox(height: 24),

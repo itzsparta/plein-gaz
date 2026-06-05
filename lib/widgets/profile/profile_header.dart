@@ -1,8 +1,6 @@
 // lib/widgets/profile/profile_header.dart
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../app_theme.dart';
-import '../../constants.dart';
 import '../../models/user_profile.dart';
 
 class ProfileHeroHeader extends StatelessWidget {
@@ -10,7 +8,6 @@ class ProfileHeroHeader extends StatelessWidget {
     super.key,
     required this.pseudoCtrl,
     required this.profile,
-    required this.onCountryChanged,
     required this.isAnonymous,
     this.userEmail,
     required this.isPro,
@@ -20,7 +17,6 @@ class ProfileHeroHeader extends StatelessWidget {
 
   final TextEditingController pseudoCtrl;
   final UserProfile profile;
-  final void Function(String?) onCountryChanged;
   final bool isAnonymous;
   final String? userEmail;
   final bool isPro;
@@ -59,18 +55,17 @@ class ProfileHeroHeader extends StatelessWidget {
                 initial: initial,
                 pseudoCtrl: pseudoCtrl,
                 userEmail: userEmail,
-                country: profile.country,
                 isAnonymous: isAnonymous,
                 isPro: isPro,
-                onCountryChanged: onCountryChanged,
               ),
-              if (!isPro) ...[
+              // Un seul bandeau contextuel : connexion d'abord (anonyme),
+              // sinon montée en gamme Pro. Jamais les deux à la fois.
+              if (isAnonymous) ...[
+                const SizedBox(height: 8),
+                _AuthBanner(onTap: onSignInTap),
+              ] else if (!isPro) ...[
                 const SizedBox(height: 8),
                 _UpgradeBanner(onTap: onUpgradeTap),
-              ],
-              if (isAnonymous) ...[
-                const SizedBox(height: 6),
-                _AuthBanner(onTap: onSignInTap),
               ],
             ],
           ),
@@ -95,19 +90,15 @@ class _IdentityRow extends StatelessWidget {
     required this.initial,
     required this.pseudoCtrl,
     required this.userEmail,
-    required this.country,
     required this.isAnonymous,
     required this.isPro,
-    required this.onCountryChanged,
   });
 
   final String initial;
   final TextEditingController pseudoCtrl;
   final String? userEmail;
-  final String country;
   final bool isAnonymous;
   final bool isPro;
-  final void Function(String?) onCountryChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -168,8 +159,6 @@ class _IdentityRow extends StatelessWidget {
                   style: TextStyle(fontSize: 12, color: context.txtDim),
                 ),
               ],
-              const SizedBox(height: 3),
-              _CountryRow(country: country, onChanged: onCountryChanged),
             ],
           ),
         ),
@@ -187,39 +176,34 @@ class _StatusBadges extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isAnonymous) {
+    // Un seul badge, par priorité : Pro > Connecté > Anonyme.
+    if (isPro) {
       return _pill(
         context,
-        label: 'Anonyme',
-        icon: Icons.no_accounts_outlined,
-        bg: const Color(0xFF94a3b8).withValues(alpha: 0.12),
-        border: const Color(0xFF94a3b8).withValues(alpha: 0.25),
-        color: context.txtDim,
+        label: 'Pro',
+        icon: Icons.star_rounded,
+        bg: kAmber.withValues(alpha: 0.15),
+        border: kAmber.withValues(alpha: 0.35),
+        color: kAmber,
       );
     }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _pill(
-          context,
-          label: 'Connecté',
-          icon: Icons.check_circle_outline,
-          bg: kGreen.withValues(alpha: 0.12),
-          border: kGreen.withValues(alpha: 0.3),
-          color: kGreen,
-        ),
-        if (isPro) ...[
-          const SizedBox(width: 6),
-          _pill(
-            context,
-            label: 'Pro',
-            icon: Icons.star_rounded,
-            bg: kAmber.withValues(alpha: 0.15),
-            border: kAmber.withValues(alpha: 0.35),
-            color: kAmber,
-          ),
-        ],
-      ],
+    if (!isAnonymous) {
+      return _pill(
+        context,
+        label: 'Connecté',
+        icon: Icons.check_circle_outline,
+        bg: kGreen.withValues(alpha: 0.12),
+        border: kGreen.withValues(alpha: 0.3),
+        color: kGreen,
+      );
+    }
+    return _pill(
+      context,
+      label: 'Anonyme',
+      icon: Icons.no_accounts_outlined,
+      bg: const Color(0xFF94a3b8).withValues(alpha: 0.12),
+      border: const Color(0xFF94a3b8).withValues(alpha: 0.25),
+      color: context.txtDim,
     );
   }
 
@@ -252,39 +236,6 @@ class _StatusBadges extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CountryRow extends StatelessWidget {
-  const _CountryRow({required this.country, required this.onChanged});
-  final String country;
-  final void Function(String?) onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonHideUnderline(
-      child: DropdownButton<String>(
-        value: countries.containsKey(country) ? country : 'FR',
-        isDense: true,
-        style: TextStyle(fontSize: 12, color: context.txtDim),
-        icon: Icon(Icons.arrow_drop_down, size: 14, color: context.txtDim),
-        items: countries.entries
-            .map(
-              (e) => DropdownMenuItem(
-                value: e.key,
-                child: Text(
-                  '${e.key} — ${e.value}',
-                  style: TextStyle(fontSize: 12, color: context.txt),
-                ),
-              ),
-            )
-            .toList(),
-        onChanged: (x) {
-          HapticFeedback.selectionClick();
-          onChanged(x);
-        },
       ),
     );
   }

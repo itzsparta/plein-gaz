@@ -13,6 +13,10 @@ class VehicleInfoSection extends StatelessWidget {
   final String fuel;
   final ValueChanged<String> onFuelChanged;
 
+  /// Champs libres marque/modèle, affichés seulement pour une voiture.
+  final TextEditingController? marqueCtrl;
+  final TextEditingController? modeleCtrl;
+
   const VehicleInfoSection({
     super.key,
     required this.nameCtrl,
@@ -21,13 +25,73 @@ class VehicleInfoSection extends StatelessWidget {
     required this.typeColor,
     required this.fuel,
     required this.onFuelChanged,
+    this.marqueCtrl,
+    this.modeleCtrl,
   });
+
+  InputDecoration _decoration(
+    BuildContext context, {
+    required String label,
+    String? hint,
+    Widget? prefixIcon,
+    String? suffixText,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      suffixText: suffixText,
+      prefixIcon: prefixIcon,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: context.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: typeColor, width: 2),
+      ),
+      isDense: true,
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final showMarqueModele = marqueCtrl != null && modeleCtrl != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (showMarqueModele) ...[
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: marqueCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoration(
+                    context,
+                    label: 'Marque',
+                    hint: 'Renault',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: modeleCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoration(
+                    context,
+                    label: 'Modèle',
+                    hint: 'Clio',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
         TextField(
           controller: nameCtrl,
           autofocus: false,
@@ -111,8 +175,8 @@ class VehicleInfoSection extends StatelessWidget {
                 ),
                 decoration: InputDecoration(
                   labelText: 'Conso',
-                  hintText: 'L/100',
-                  suffixText: 'L',
+                  hintText: fuel == 'Electricite' ? 'kWh/100' : 'L/100',
+                  suffixText: fuel == 'Electricite' ? 'kWh' : 'L',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

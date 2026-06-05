@@ -138,7 +138,6 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
           ...[
             (Icons.directions_car, 'Multi-véhicules illimité'),
             (Icons.file_download, 'Export CSV & PDF des trajets'),
-            (Icons.cloud, 'Sync multi-appareils'),
             (Icons.route, 'Trip Planner'),
             (Icons.block, 'Sans publicité'),
           ].map(

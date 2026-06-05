@@ -1,10 +1,22 @@
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../services/app_prefs.dart';
+import '../services/sync_service.dart';
 
 part 'trip.freezed.dart';
+
+/// Pousse une mutation trajet vers Firestore si l'utilisateur est connecté
+/// (non-anonyme). Fire-and-forget : n'échoue jamais le flux local.
+void _syncTrip(void Function(SyncService s, String uid) op) {
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null || user.isAnonymous) return;
+  try {
+    op(SyncService(), user.uid);
+  } catch (_) {}
+}
 
 @freezed
 abstract class Trip with _$Trip {
@@ -78,6 +90,7 @@ class TripStore {
     final trips = await loadAll();
     trips.insert(0, trip);
     await saveAll(trips);
+    _syncTrip((s, uid) => s.saveTrip(uid, trip).ignore());
   }
 
   static Future<void> update(Trip updated) async {
@@ -85,11 +98,13 @@ class TripStore {
     final i = trips.indexWhere((t) => t.id == updated.id);
     if (i >= 0) trips[i] = updated;
     await saveAll(trips);
+    _syncTrip((s, uid) => s.saveTrip(uid, updated).ignore());
   }
 
   static Future<void> remove(String id) async {
     final trips = await loadAll();
     trips.removeWhere((t) => t.id == id);
     await saveAll(trips);
+    _syncTrip((s, uid) => s.deleteTrip(uid, id).ignore());
   }
 }

@@ -1,11 +1,13 @@
 // lib/models/user_profile.dart
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../constants.dart';
 import '../services/app_prefs.dart';
+import '../services/sync_service.dart';
 
 part 'user_profile.freezed.dart';
 
@@ -19,6 +21,7 @@ abstract class UserProfile with _$UserProfile {
     required String? marque,
     required String? modele,
     required String? version,
+    required String? activeVehicleId,
     required String fuel,
     required double conso,
     required double annualKm,
@@ -32,6 +35,7 @@ abstract class UserProfile with _$UserProfile {
         marque: null,
         modele: null,
         version: null,
+        activeVehicleId: null,
         fuel: Fuels.gazole,
         conso: 6.5,
         annualKm: 15000,
@@ -46,6 +50,7 @@ abstract class UserProfile with _$UserProfile {
       marque: json['marque'] as String?,
       modele: json['modele'] as String?,
       version: json['version'] as String?,
+      activeVehicleId: json['activeVehicleId'] as String?,
       fuel: (json['fuel'] as String?) ?? Fuels.gazole,
       conso: (json['conso'] as num?)?.toDouble() ?? 6.5,
       annualKm: (json['annualKm'] as num?)?.toDouble() ?? 15000,
@@ -60,6 +65,7 @@ abstract class UserProfile with _$UserProfile {
         'marque': marque,
         'modele': modele,
         'version': version,
+        'activeVehicleId': activeVehicleId,
         'fuel': fuel,
         'conso': conso,
         'annualKm': annualKm,
@@ -81,8 +87,18 @@ abstract class UserProfile with _$UserProfile {
   }
 
   /// Persists the profile as a single JSON entry — write is atomic.
-  Future<void> saveToPrefs() =>
-      AppPrefs.instance.writeProfileRaw(jsonEncode(toJson()));
+  /// Pousse aussi vers Firestore si l'utilisateur est connecté (non-anonyme).
+  Future<void> saveToPrefs() async {
+    await AppPrefs.instance.writeProfileRaw(jsonEncode(toJson()));
+    // Accès Firebase défensif : ne pas faire échouer la sauvegarde locale si
+    // Firebase n'est pas initialisé (ex. environnement de test).
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null && !user.isAnonymous) {
+        SyncService().saveProfile(user.uid, this).ignore();
+      }
+    } catch (_) {}
+  }
 
   static UserProfile _fromLegacy(LegacyProfileRead l) => UserProfile(
         pseudo: l.pseudo ?? '',
@@ -90,6 +106,7 @@ abstract class UserProfile with _$UserProfile {
         marque: l.marque,
         modele: l.modele,
         version: l.version,
+        activeVehicleId: null,
         fuel: l.fuel ?? Fuels.gazole,
         conso: l.conso ?? 6.5,
         annualKm: l.annualKm ?? 15000,

@@ -1,11 +1,23 @@
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../services/app_prefs.dart';
 import '../services/stations_service.dart';
+import '../services/sync_service.dart';
 
 part 'vehicles_store.freezed.dart';
+
+/// Pousse une mutation véhicule vers Firestore si l'utilisateur est connecté
+/// (non-anonyme). Fire-and-forget : n'échoue jamais le flux local.
+void _syncVehicle(void Function(SyncService s, String uid) op) {
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null || user.isAnonymous) return;
+  try {
+    op(SyncService(), user.uid);
+  } catch (_) {}
+}
 
 enum VehicleType {
   voiture,
@@ -61,7 +73,8 @@ abstract class Vehicle with _$Vehicle {
   String get subtitle {
     final parts = [marque, version ?? modele].whereType<String>().toList();
     final base = parts.isEmpty ? fuel : '${parts.join(' ')} · $fuel';
-    if (conso != null) return '$base · ${conso!.toStringAsFixed(1)} L/100';
+    final unit = fuel == 'Electricite' ? 'kWh/100' : 'L/100';
+    if (conso != null) return '$base · ${conso!.toStringAsFixed(1)} $unit';
     return base;
   }
 
@@ -99,6 +112,7 @@ class VehicleStore {
     final list = await loadAll();
     list.add(v);
     await _persist(list);
+    _syncVehicle((s, uid) => s.saveVehicle(uid, v).ignore());
   }
 
   static Future<void> update(Vehicle v) async {
@@ -106,11 +120,13 @@ class VehicleStore {
     final i = list.indexWhere((x) => x.id == v.id);
     if (i >= 0) list[i] = v;
     await _persist(list);
+    _syncVehicle((s, uid) => s.saveVehicle(uid, v).ignore());
   }
 
   static Future<void> remove(String id) async {
     final list = await loadAll();
     list.removeWhere((v) => v.id == id);
     await _persist(list);
+    _syncVehicle((s, uid) => s.deleteVehicle(uid, id).ignore());
   }
 }
