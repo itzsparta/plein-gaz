@@ -1,11 +1,15 @@
 // lib/widgets/simulator_section.dart
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 import '../app_theme.dart';
 import '../constants.dart';
 import '../models/vehicles_store.dart';
 import '../providers/user_profile_provider.dart';
 import '../providers/vehicles_provider.dart';
+import '../services/app_prefs.dart';
 import '../services/simulator_logic.dart';
 import 'simulation_result_card.dart';
 import 'simulator_form.dart';
@@ -41,25 +45,42 @@ class _SimulatorSectionWidgetState
 
   double _annualKm = 15000;
 
+  // Coûts avancés (TCO) + EV + tendance.
+  double _curServicing = 0;
+  double _newServicing = 0;
+  double _fees = 0;
+  double _resale = 0;
+  double _elecPrice = kDefaultElecPrice;
+  bool _trend = false;
+
   final Set<String> _visibleRetro = {'projection', 'historique', 'envelope'};
 
   late final TextEditingController _curConsoCtrl;
   late final TextEditingController _newConsoCtrl;
   late final TextEditingController _newCostCtrl;
   late final TextEditingController _kmCtrl;
+  late final TextEditingController _curServicingCtrl;
+  late final TextEditingController _newServicingCtrl;
+  late final TextEditingController _feesCtrl;
+  late final TextEditingController _resaleCtrl;
+  late final TextEditingController _elecCtrl;
 
   @override
   void initState() {
     super.initState();
-    _curConsoCtrl =
-        TextEditingController(text: _curConso.toStringAsFixed(1));
-    _newConsoCtrl =
-        TextEditingController(text: _newConso.toStringAsFixed(1));
-    _newCostCtrl =
-        TextEditingController(text: _newCost.toStringAsFixed(0));
-    _kmCtrl =
-        TextEditingController(text: _annualKm.toStringAsFixed(0));
+    _curConsoCtrl = TextEditingController(text: _curConso.toStringAsFixed(1));
+    _newConsoCtrl = TextEditingController(text: _newConso.toStringAsFixed(1));
+    _newCostCtrl = TextEditingController(text: _newCost.toStringAsFixed(0));
+    _kmCtrl = TextEditingController(text: _annualKm.toStringAsFixed(0));
+    _curServicingCtrl =
+        TextEditingController(text: _curServicing.toStringAsFixed(0));
+    _newServicingCtrl =
+        TextEditingController(text: _newServicing.toStringAsFixed(0));
+    _feesCtrl = TextEditingController(text: _fees.toStringAsFixed(0));
+    _resaleCtrl = TextEditingController(text: _resale.toStringAsFixed(0));
+    _elecCtrl = TextEditingController(text: _elecPrice.toStringAsFixed(2));
     _applyProfileToCurrentCar();
+    _restoreSaved();
   }
 
   @override
@@ -68,8 +89,69 @@ class _SimulatorSectionWidgetState
     _newConsoCtrl.dispose();
     _newCostCtrl.dispose();
     _kmCtrl.dispose();
+    _curServicingCtrl.dispose();
+    _newServicingCtrl.dispose();
+    _feesCtrl.dispose();
+    _resaleCtrl.dispose();
+    _elecCtrl.dispose();
     super.dispose();
   }
+
+  SimExtras get _extras => (
+        curServicingPerYear: _curServicing,
+        newServicingPerYear: _newServicing,
+        oneShotCosts: _fees,
+        resaleValue: _resale,
+        elecPrice: _elecPrice,
+        trend: _trend,
+      );
+
+  // ── Persistence ───────────────────────────────────────────────────────────
+
+  Future<void> _restoreSaved() async {
+    final raw = await AppPrefs.instance.readSimulatorRaw();
+    if (raw == null || !mounted) return;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      setState(() {
+        _newFuel = (m['newFuel'] as String?) ?? _newFuel;
+        _newConso = (m['newConso'] as num?)?.toDouble() ?? _newConso;
+        _newCost = (m['newCost'] as num?)?.toDouble() ?? _newCost;
+        _curServicing = (m['curServ'] as num?)?.toDouble() ?? _curServicing;
+        _newServicing = (m['newServ'] as num?)?.toDouble() ?? _newServicing;
+        _fees = (m['fees'] as num?)?.toDouble() ?? _fees;
+        _resale = (m['resale'] as num?)?.toDouble() ?? _resale;
+        _elecPrice = (m['elec'] as num?)?.toDouble() ?? _elecPrice;
+        _trend = (m['trend'] as bool?) ?? _trend;
+        if (m.containsKey('range')) _simRangeWeeks = m['range'] as int?;
+        _newConsoCtrl.text = _newConso.toStringAsFixed(1);
+        _newCostCtrl.text = _newCost.toStringAsFixed(0);
+        _curServicingCtrl.text = _curServicing.toStringAsFixed(0);
+        _newServicingCtrl.text = _newServicing.toStringAsFixed(0);
+        _feesCtrl.text = _fees.toStringAsFixed(0);
+        _resaleCtrl.text = _resale.toStringAsFixed(0);
+        _elecCtrl.text = _elecPrice.toStringAsFixed(2);
+      });
+    } catch (_) {}
+  }
+
+  void _persist() {
+    final m = <String, dynamic>{
+      'newFuel': _newFuel,
+      'newConso': _newConso,
+      'newCost': _newCost,
+      'curServ': _curServicing,
+      'newServ': _newServicing,
+      'fees': _fees,
+      'resale': _resale,
+      'elec': _elecPrice,
+      'trend': _trend,
+      'range': _simRangeWeeks,
+    };
+    AppPrefs.instance.writeSimulatorRaw(jsonEncode(m));
+  }
+
+  // ── Vehicle / profile wiring ───────────────────────────────────────────────
 
   void _applyVehicleToCurrentCar(Vehicle v) {
     setState(() {
@@ -88,13 +170,15 @@ class _SimulatorSectionWidgetState
       if (_newFuel == Fuels.e85 &&
           v.fuel != Fuels.e85 &&
           const [Fuels.sp95, Fuels.sp98, Fuels.e10].contains(v.fuel)) {
-        _newConso = double.parse(((v.conso ?? 6.0) * 1.25).toStringAsFixed(1));
+        _newConso = double.parse(
+            ((v.conso ?? 6.0) * kE85OverconsumptionFactor).toStringAsFixed(1));
       } else {
         _newFuel = v.fuel;
         if (v.conso != null) _newConso = v.conso!;
       }
       _newConsoCtrl.text = _newConso.toStringAsFixed(1);
     });
+    _persist();
   }
 
   void _applyProfileToCurrentCar() {
@@ -129,6 +213,7 @@ class _SimulatorSectionWidgetState
         newConso: _newConso,
         annualKm: _annualKm,
         newCost: _newCost,
+        extras: _extras,
       );
 
   RetroResult _retroSeries() => computeRetroSeries(
@@ -140,7 +225,24 @@ class _SimulatorSectionWidgetState
         newConso: _newConso,
         annualKm: _annualKm,
         newCost: _newCost,
+        extras: _extras,
       );
+
+  void _share(SimResult sim) {
+    final rentable = sim.months >= 0;
+    final lines = <String>[
+      '⛽ Simulateur Plein Gaz',
+      '$_curFuel → $_newFuel · ${_annualKm.toStringAsFixed(0)} km/an',
+      rentable
+          ? 'Rentabilisé en ${fmtWeeksHuman((sim.months / 12 * 52).round())}'
+          : 'Opération non rentable (+${sim.savings.abs().toStringAsFixed(0)} €/an)',
+      'Économie : ${sim.savings.toStringAsFixed(0)} €/an '
+          '(carburant ${sim.fuelSavings.toStringAsFixed(0)} €)',
+      'Investissement net : ${sim.netInvest.toStringAsFixed(0)} €',
+      'CO₂ évité : ${fmtCo2(sim.co2Saved)}/an',
+    ];
+    SharePlus.instance.share(ShareParams(text: lines.join('\n')));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,18 +270,28 @@ class _SimulatorSectionWidgetState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Row(
               children: [
-                Icon(Icons.autorenew, color: kGreen),
-                SizedBox(width: 8),
-                Text(
+                const Spacer(),
+                const Icon(Icons.autorenew, color: kGreen),
+                const SizedBox(width: 8),
+                const Text(
                   'Simulateur avancé',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      tooltip: 'Partager le résultat',
+                      icon: Icon(Icons.ios_share, size: 20, color: context.txtDim),
+                      onPressed: sim == null ? null : () => _share(sim),
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
 
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
@@ -232,27 +344,57 @@ class _SimulatorSectionWidgetState
                   SimulatorForm(
                     catalog: widget.veh,
                     kmCtrl: _kmCtrl,
-                    onAnnualKmChanged: (v) =>
-                        setState(() => _annualKm = v),
+                    onAnnualKmChanged: (v) {
+                      setState(() => _annualKm = v);
+                    },
                     curVehicle: _curVehicle,
                     onCurVehicleChanged: _applyVehicleToCurrentCar,
                     curFuel: _curFuel,
                     curConsoCtrl: _curConsoCtrl,
-                    onCurFuelChanged: (x) =>
-                        setState(() => _curFuel = x),
-                    onCurConsoChanged: (x) =>
-                        setState(() => _curConso = x),
+                    onCurFuelChanged: (x) => setState(() => _curFuel = x),
+                    onCurConsoChanged: (x) => setState(() => _curConso = x),
+                    curServicingCtrl: _curServicingCtrl,
+                    onCurServicingChanged: (x) {
+                      setState(() => _curServicing = x);
+                      _persist();
+                    },
+                    resaleCtrl: _resaleCtrl,
+                    onResaleChanged: (x) {
+                      setState(() => _resale = x);
+                      _persist();
+                    },
                     newVehicle: _targetVehicle,
                     onNewVehicleChanged: _applyVehicleToTargetCar,
                     newFuel: _newFuel,
                     newConsoCtrl: _newConsoCtrl,
-                    onNewFuelChanged: (x) =>
-                        setState(() => _newFuel = x),
-                    onNewConsoChanged: (x) =>
-                        setState(() => _newConso = x),
+                    onNewFuelChanged: (x) {
+                      setState(() => _newFuel = x);
+                      _persist();
+                    },
+                    onNewConsoChanged: (x) {
+                      setState(() => _newConso = x);
+                      _persist();
+                    },
                     newCostCtrl: _newCostCtrl,
-                    onNewCostChanged: (x) =>
-                        setState(() => _newCost = x),
+                    onNewCostChanged: (x) {
+                      setState(() => _newCost = x);
+                      _persist();
+                    },
+                    newServicingCtrl: _newServicingCtrl,
+                    onNewServicingChanged: (x) {
+                      setState(() => _newServicing = x);
+                      _persist();
+                    },
+                    feesCtrl: _feesCtrl,
+                    onFeesChanged: (x) {
+                      setState(() => _fees = x);
+                      _persist();
+                    },
+                    elecCtrl: _elecCtrl,
+                    onElecChanged: (x) {
+                      setState(() => _elecPrice = x);
+                      _persist();
+                    },
                     curFromProfile: profileUsed,
                   ),
                 ],
@@ -269,8 +411,10 @@ class _SimulatorSectionWidgetState
                 newFuel: _newFuel,
                 currentPrices: widget.hist.currentPrices,
                 simRangeWeeks: _simRangeWeeks,
-                onSimRangeChanged: (w) =>
-                    setState(() => _simRangeWeeks = w),
+                onSimRangeChanged: (w) {
+                  setState(() => _simRangeWeeks = w);
+                  _persist();
+                },
                 visibleRetro: _visibleRetro,
                 onRetroToggled: (key) => setState(() {
                   if (_visibleRetro.contains(key)) {
@@ -279,6 +423,11 @@ class _SimulatorSectionWidgetState
                     _visibleRetro.add(key);
                   }
                 }),
+                trend: _trend,
+                onTrendChanged: (v) {
+                  setState(() => _trend = v);
+                  _persist();
+                },
                 hideHero: true,
               ),
             ],
@@ -322,6 +471,7 @@ class _SimHeroCard extends StatelessWidget {
       isNeg ? dangerAccent : successAccent,
       solidBg,
     );
+    final hasInvest = sim.netInvest > 0;
 
     return Container(
       width: double.infinity,
@@ -364,13 +514,13 @@ class _SimHeroCard extends StatelessWidget {
             ),
           ] else ...[
             Text(
-              newCost > 0 ? 'Rentabilisé en' : 'Économies annuelles',
+              hasInvest ? 'Rentabilisé en' : 'Économies annuelles',
               textAlign: TextAlign.center,
               style: TextStyle(color: context.txtMuted, fontSize: 13),
             ),
             const SizedBox(height: 2),
             Text(
-              newCost > 0
+              hasInvest
                   ? '${(sim.months / 12).floor()} ans '
                       '${(sim.months % 12).round()} mois'
                   : '${sim.savings.toStringAsFixed(0)} €/an',
@@ -381,7 +531,7 @@ class _SimHeroCard extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            if (newCost > 0) ...[
+            if (hasInvest) ...[
               const SizedBox(height: 4),
               Text(
                 'soit ${sim.savings.toStringAsFixed(0)} €/an d\'économie',

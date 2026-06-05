@@ -76,7 +76,8 @@ void main() {
       expect(r.months, equals(-1));
     });
 
-    test('months == -1 quand newCost == 0', () {
+    test('months == 0 quand investissement net nul (rentable immédiat)', () {
+      // newCost == 0 et pas de coûts annexes → netInvest == 0, savings > 0.
       final r = computeSim(
         hist: _makeHist(),
         curFuel: 'Gazole',
@@ -86,7 +87,65 @@ void main() {
         annualKm: 15000,
         newCost: 0,
       )!;
-      expect(r.months, equals(-1));
+      expect(r.months, equals(0));
+    });
+
+    test('netInvest = achat + ponctuels - revente', () {
+      final r = computeSim(
+        hist: _makeHist(),
+        curFuel: 'Gazole',
+        newFuel: 'E85',
+        curConso: 7,
+        newConso: 10,
+        annualKm: 15000,
+        newCost: 5000,
+        extras: (
+          curServicingPerYear: 0,
+          newServicingPerYear: 0,
+          oneShotCosts: 800,
+          resaleValue: 2000,
+          elecPrice: kDefaultElecPrice,
+          trend: false,
+        ),
+      )!;
+      expect(r.netInvest, closeTo(5000 + 800 - 2000, 0.01));
+    });
+
+    test('savings totale intègre le delta entretien/assurance', () {
+      // fuel savings = 540 ; delta servicing = 600 - 200 = 400 → savings = 940
+      final r = computeSim(
+        hist: _makeHist(),
+        curFuel: 'Gazole',
+        newFuel: 'E85',
+        curConso: 7,
+        newConso: 10,
+        annualKm: 15000,
+        newCost: 5000,
+        extras: (
+          curServicingPerYear: 600,
+          newServicingPerYear: 200,
+          oneShotCosts: 0,
+          resaleValue: 0,
+          elecPrice: kDefaultElecPrice,
+          trend: false,
+        ),
+      )!;
+      expect(r.fuelSavings, closeTo(540, 0.01));
+      expect(r.savings, closeTo(940, 0.01));
+    });
+
+    test('co2Saved positif quand la cible pollue moins', () {
+      // Gazole (2.51) vs E85 (1.06) → CO2 évité positif
+      final r = computeSim(
+        hist: _makeHist(),
+        curFuel: 'Gazole',
+        newFuel: 'E85',
+        curConso: 7,
+        newConso: 10,
+        annualKm: 15000,
+        newCost: 5000,
+      )!;
+      expect(r.co2Saved, greaterThan(0));
     });
 
     test('savings = curAnnual - newAnnual', () {
