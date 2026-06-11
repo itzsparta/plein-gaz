@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 
@@ -21,44 +22,44 @@ const _fuelFields = <String, String>{
   'gplc_prix': 'GPLc',
 };
 
-/// Known French fuel-station brands, ordered longest-first so "E.LECLERC"
-/// matches before "LECLERC". Detection is case-insensitive.
-const _brandList = <(String, String)>[
-  (r'E\.?\s*LECLERC', 'E.Leclerc'),
-  (r'SYST[EÈ]ME\s*U|SUPER\s*U|HYPER\s*U', 'Système U'),
-  (r'INTERMARCH[EÉ]', 'Intermarché'),
-  (r'CARREFOUR\s*MARKET', 'Carrefour Market'),
-  (r'CARREFOUR\s*CONTACT', 'Carrefour Contact'),
-  (r'CARREFOUR', 'Carrefour'),
-  (r'AUCHAN', 'Auchan'),
-  (r'CASINO', 'Casino'),
-  (r'CORA', 'Cora'),
-  (r'LIDL', 'Lidl'),
-  (r'TOTAL\s*ENERGIES|TOTALENERGIES', 'TotalEnergies'),
-  (r'TOTAL\s*ACCESS', 'Total Access'),
-  (r'TOTAL', 'Total'),
-  (r'ESSO\s*EXPRESS', 'Esso Express'),
-  (r'ESSO', 'Esso'),
-  (r'SHELL', 'Shell'),
-  (r'BP\b', 'BP'),
-  (r'AVIA', 'Avia'),
-  (r'DYNEFF', 'Dyneff'),
-  (r'AGIP|ENI', 'Eni'),
-  (r'Q8|KUWAIT', 'Q8'),
-  (r'BOLLOR[EÉ]', 'Bolloré'),
-  (r'CASTROL', 'Castrol'),
-  (r'NETTO', 'Netto'),
+/// Pre-compiled brand patterns — avoids rebuilding RegExp on every station.
+final _brandPatterns = <(RegExp, String)>[
+  (RegExp(r'E\.?\s*LECLERC', caseSensitive: false), 'E.Leclerc'),
+  (RegExp(r'SYST[EÈ]ME\s*U|SUPER\s*U|HYPER\s*U', caseSensitive: false), 'Système U'),
+  (RegExp(r'INTERMARCH[EÉ]', caseSensitive: false), 'Intermarché'),
+  (RegExp(r'CARREFOUR\s*MARKET', caseSensitive: false), 'Carrefour Market'),
+  (RegExp(r'CARREFOUR\s*CONTACT', caseSensitive: false), 'Carrefour Contact'),
+  (RegExp(r'CARREFOUR', caseSensitive: false), 'Carrefour'),
+  (RegExp(r'AUCHAN', caseSensitive: false), 'Auchan'),
+  (RegExp(r'CASINO', caseSensitive: false), 'Casino'),
+  (RegExp(r'CORA', caseSensitive: false), 'Cora'),
+  (RegExp(r'LIDL', caseSensitive: false), 'Lidl'),
+  (RegExp(r'TOTAL\s*ENERGIES|TOTALENERGIES', caseSensitive: false), 'TotalEnergies'),
+  (RegExp(r'TOTAL\s*ACCESS', caseSensitive: false), 'Total Access'),
+  (RegExp(r'TOTAL', caseSensitive: false), 'Total'),
+  (RegExp(r'ESSO\s*EXPRESS', caseSensitive: false), 'Esso Express'),
+  (RegExp(r'ESSO', caseSensitive: false), 'Esso'),
+  (RegExp(r'SHELL', caseSensitive: false), 'Shell'),
+  (RegExp(r'BP\b', caseSensitive: false), 'BP'),
+  (RegExp(r'AVIA', caseSensitive: false), 'Avia'),
+  (RegExp(r'DYNEFF', caseSensitive: false), 'Dyneff'),
+  (RegExp(r'AGIP|ENI', caseSensitive: false), 'Eni'),
+  (RegExp(r'Q8|KUWAIT', caseSensitive: false), 'Q8'),
+  (RegExp(r'BOLLOR[EÉ]', caseSensitive: false), 'Bolloré'),
+  (RegExp(r'CASTROL', caseSensitive: false), 'Castrol'),
+  (RegExp(r'NETTO', caseSensitive: false), 'Netto'),
 ];
 
 String _extractBrand(String adresse, String services) {
   final haystack = '$adresse $services'.toUpperCase();
-  for (final entry in _brandList) {
-    if (RegExp(entry.$1, caseSensitive: false).hasMatch(haystack)) {
-      return entry.$2;
-    }
+  for (final entry in _brandPatterns) {
+    if (entry.$1.hasMatch(haystack)) return entry.$2;
   }
   return '';
 }
+
+Map<String, dynamic> _decodeJsonMap(String body) =>
+    jsonDecode(body) as Map<String, dynamic>;
 
 double _haversine(double lat1, double lon1, double lat2, double lon2) {
   const r = 6371.0;
@@ -154,7 +155,7 @@ Future<List<Station>> _fetchStationsWhere({
     if (res.statusCode != 200) {
       throw Exception('Opendatasoft HTTP ${res.statusCode}');
     }
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return compute(_decodeJsonMap, res.body);
   }
 
   final stations = <Station>[];

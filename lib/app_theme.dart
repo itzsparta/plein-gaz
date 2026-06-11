@@ -114,9 +114,24 @@ double _contrastRatio(Color a, Color b) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+TextTheme _buildTextTheme(Color onSurface) {
+  final muted = onSurface.withValues(alpha: 0.6);
+  return TextTheme(
+    // Section headers, vehicle names, form labels
+    titleMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: onSurface),
+    titleSmall: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: onSurface),
+    // Body paragraphs, descriptions
+    bodyMedium: TextStyle(fontSize: 13, color: onSurface),
+    bodySmall: TextStyle(fontSize: 12, color: muted),
+    // Badges, tiny labels, footers
+    labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: muted),
+  );
+}
+
 ThemeData buildDarkTheme() {
   const bg = Color(0xFF0B1020);
   const surface = Color(0xFF111831);
+  const onSurface = Colors.white;
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
@@ -126,9 +141,10 @@ ThemeData buildDarkTheme() {
       brightness: Brightness.dark,
       surface: surface,
     ),
+    textTheme: _buildTextTheme(onSurface),
     appBarTheme: const AppBarTheme(
       backgroundColor: bg,
-      foregroundColor: Colors.white,
+      foregroundColor: onSurface,
       elevation: 0,
     ),
     cardTheme: CardThemeData(
@@ -158,6 +174,7 @@ ThemeData buildLightTheme() {
       surface: surface,
       onSurface: onSurface,
     ),
+    textTheme: _buildTextTheme(onSurface),
     appBarTheme: const AppBarTheme(
       backgroundColor: surface,
       foregroundColor: onSurface,

@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserProfile {
 
- String get pseudo; String get country; String? get marque; String? get modele; String? get version; String get fuel; double get conso; double get annualKm; double get cacheRadiusKm; ThemeMode get themeMode;
+ String get pseudo; String get country; String? get marque; String? get modele; String? get version; String? get activeVehicleId; String get fuel; double get conso; double get annualKm; double get cacheRadiusKm; ThemeMode get themeMode;
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $UserProfileCopyWith<UserProfile> get copyWith => _$UserProfileCopyWithImpl<User
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.country, country) || other.country == country)&&(identical(other.marque, marque) || other.marque == marque)&&(identical(other.modele, modele) || other.modele == modele)&&(identical(other.version, version) || other.version == version)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.conso, conso) || other.conso == conso)&&(identical(other.annualKm, annualKm) || other.annualKm == annualKm)&&(identical(other.cacheRadiusKm, cacheRadiusKm) || other.cacheRadiusKm == cacheRadiusKm)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.country, country) || other.country == country)&&(identical(other.marque, marque) || other.marque == marque)&&(identical(other.modele, modele) || other.modele == modele)&&(identical(other.version, version) || other.version == version)&&(identical(other.activeVehicleId, activeVehicleId) || other.activeVehicleId == activeVehicleId)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.conso, conso) || other.conso == conso)&&(identical(other.annualKm, annualKm) || other.annualKm == annualKm)&&(identical(other.cacheRadiusKm, cacheRadiusKm) || other.cacheRadiusKm == cacheRadiusKm)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,pseudo,country,marque,modele,version,fuel,conso,annualKm,cacheRadiusKm,themeMode);
+int get hashCode => Object.hash(runtimeType,pseudo,country,marque,modele,version,activeVehicleId,fuel,conso,annualKm,cacheRadiusKm,themeMode);
 
 @override
 String toString() {
-  return 'UserProfile(pseudo: $pseudo, country: $country, marque: $marque, modele: $modele, version: $version, fuel: $fuel, conso: $conso, annualKm: $annualKm, cacheRadiusKm: $cacheRadiusKm, themeMode: $themeMode)';
+  return 'UserProfile(pseudo: $pseudo, country: $country, marque: $marque, modele: $modele, version: $version, activeVehicleId: $activeVehicleId, fuel: $fuel, conso: $conso, annualKm: $annualKm, cacheRadiusKm: $cacheRadiusKm, themeMode: $themeMode)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $UserProfileCopyWith<$Res>  {
   factory $UserProfileCopyWith(UserProfile value, $Res Function(UserProfile) _then) = _$UserProfileCopyWithImpl;
 @useResult
 $Res call({
- String pseudo, String country, String? marque, String? modele, String? version, String fuel, double conso, double annualKm, double cacheRadiusKm, ThemeMode themeMode
+ String pseudo, String country, String? marque, String? modele, String? version, String? activeVehicleId, String fuel, double conso, double annualKm, double cacheRadiusKm, ThemeMode themeMode
 });
 
 
@@ -62,13 +62,14 @@ class _$UserProfileCopyWithImpl<$Res>
 
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? pseudo = null,Object? country = null,Object? marque = freezed,Object? modele = freezed,Object? version = freezed,Object? fuel = null,Object? conso = null,Object? annualKm = null,Object? cacheRadiusKm = null,Object? themeMode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? pseudo = null,Object? country = null,Object? marque = freezed,Object? modele = freezed,Object? version = freezed,Object? activeVehicleId = freezed,Object? fuel = null,Object? conso = null,Object? annualKm = null,Object? cacheRadiusKm = null,Object? themeMode = null,}) {
   return _then(_self.copyWith(
 pseudo: null == pseudo ? _self.pseudo : pseudo // ignore: cast_nullable_to_non_nullable
 as String,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
 as String,marque: freezed == marque ? _self.marque : marque // ignore: cast_nullable_to_non_nullable
 as String?,modele: freezed == modele ? _self.modele : modele // ignore: cast_nullable_to_non_nullable
 as String?,version: freezed == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as String?,activeVehicleId: freezed == activeVehicleId ? _self.activeVehicleId : activeVehicleId // ignore: cast_nullable_to_non_nullable
 as String?,fuel: null == fuel ? _self.fuel : fuel // ignore: cast_nullable_to_non_nullable
 as String,conso: null == conso ? _self.conso : conso // ignore: cast_nullable_to_non_nullable
 as double,annualKm: null == annualKm ? _self.annualKm : annualKm // ignore: cast_nullable_to_non_nullable
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String pseudo,  String country,  String? marque,  String? modele,  String? version,  String fuel,  double conso,  double annualKm,  double cacheRadiusKm,  ThemeMode themeMode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String pseudo,  String country,  String? marque,  String? modele,  String? version,  String? activeVehicleId,  String fuel,  double conso,  double annualKm,  double cacheRadiusKm,  ThemeMode themeMode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserProfile() when $default != null:
-return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.version,_that.fuel,_that.conso,_that.annualKm,_that.cacheRadiusKm,_that.themeMode);case _:
+return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.version,_that.activeVehicleId,_that.fuel,_that.conso,_that.annualKm,_that.cacheRadiusKm,_that.themeMode);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.versi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String pseudo,  String country,  String? marque,  String? modele,  String? version,  String fuel,  double conso,  double annualKm,  double cacheRadiusKm,  ThemeMode themeMode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String pseudo,  String country,  String? marque,  String? modele,  String? version,  String? activeVehicleId,  String fuel,  double conso,  double annualKm,  double cacheRadiusKm,  ThemeMode themeMode)  $default,) {final _that = this;
 switch (_that) {
 case _UserProfile():
-return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.version,_that.fuel,_that.conso,_that.annualKm,_that.cacheRadiusKm,_that.themeMode);case _:
+return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.version,_that.activeVehicleId,_that.fuel,_that.conso,_that.annualKm,_that.cacheRadiusKm,_that.themeMode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.versi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String pseudo,  String country,  String? marque,  String? modele,  String? version,  String fuel,  double conso,  double annualKm,  double cacheRadiusKm,  ThemeMode themeMode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String pseudo,  String country,  String? marque,  String? modele,  String? version,  String? activeVehicleId,  String fuel,  double conso,  double annualKm,  double cacheRadiusKm,  ThemeMode themeMode)?  $default,) {final _that = this;
 switch (_that) {
 case _UserProfile() when $default != null:
-return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.version,_that.fuel,_that.conso,_that.annualKm,_that.cacheRadiusKm,_that.themeMode);case _:
+return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.version,_that.activeVehicleId,_that.fuel,_that.conso,_that.annualKm,_that.cacheRadiusKm,_that.themeMode);case _:
   return null;
 
 }
@@ -215,7 +216,7 @@ return $default(_that.pseudo,_that.country,_that.marque,_that.modele,_that.versi
 
 
 class _UserProfile extends UserProfile {
-  const _UserProfile({required this.pseudo, required this.country, required this.marque, required this.modele, required this.version, required this.fuel, required this.conso, required this.annualKm, required this.cacheRadiusKm, required this.themeMode}): super._();
+  const _UserProfile({required this.pseudo, required this.country, required this.marque, required this.modele, required this.version, required this.activeVehicleId, required this.fuel, required this.conso, required this.annualKm, required this.cacheRadiusKm, required this.themeMode}): super._();
   
 
 @override final  String pseudo;
@@ -223,6 +224,7 @@ class _UserProfile extends UserProfile {
 @override final  String? marque;
 @override final  String? modele;
 @override final  String? version;
+@override final  String? activeVehicleId;
 @override final  String fuel;
 @override final  double conso;
 @override final  double annualKm;
@@ -239,16 +241,16 @@ _$UserProfileCopyWith<_UserProfile> get copyWith => __$UserProfileCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.country, country) || other.country == country)&&(identical(other.marque, marque) || other.marque == marque)&&(identical(other.modele, modele) || other.modele == modele)&&(identical(other.version, version) || other.version == version)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.conso, conso) || other.conso == conso)&&(identical(other.annualKm, annualKm) || other.annualKm == annualKm)&&(identical(other.cacheRadiusKm, cacheRadiusKm) || other.cacheRadiusKm == cacheRadiusKm)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.country, country) || other.country == country)&&(identical(other.marque, marque) || other.marque == marque)&&(identical(other.modele, modele) || other.modele == modele)&&(identical(other.version, version) || other.version == version)&&(identical(other.activeVehicleId, activeVehicleId) || other.activeVehicleId == activeVehicleId)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.conso, conso) || other.conso == conso)&&(identical(other.annualKm, annualKm) || other.annualKm == annualKm)&&(identical(other.cacheRadiusKm, cacheRadiusKm) || other.cacheRadiusKm == cacheRadiusKm)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,pseudo,country,marque,modele,version,fuel,conso,annualKm,cacheRadiusKm,themeMode);
+int get hashCode => Object.hash(runtimeType,pseudo,country,marque,modele,version,activeVehicleId,fuel,conso,annualKm,cacheRadiusKm,themeMode);
 
 @override
 String toString() {
-  return 'UserProfile(pseudo: $pseudo, country: $country, marque: $marque, modele: $modele, version: $version, fuel: $fuel, conso: $conso, annualKm: $annualKm, cacheRadiusKm: $cacheRadiusKm, themeMode: $themeMode)';
+  return 'UserProfile(pseudo: $pseudo, country: $country, marque: $marque, modele: $modele, version: $version, activeVehicleId: $activeVehicleId, fuel: $fuel, conso: $conso, annualKm: $annualKm, cacheRadiusKm: $cacheRadiusKm, themeMode: $themeMode)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$UserProfileCopyWith<$Res> implements $UserProfileCopyWith
   factory _$UserProfileCopyWith(_UserProfile value, $Res Function(_UserProfile) _then) = __$UserProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String pseudo, String country, String? marque, String? modele, String? version, String fuel, double conso, double annualKm, double cacheRadiusKm, ThemeMode themeMode
+ String pseudo, String country, String? marque, String? modele, String? version, String? activeVehicleId, String fuel, double conso, double annualKm, double cacheRadiusKm, ThemeMode themeMode
 });
 
 
@@ -276,13 +278,14 @@ class __$UserProfileCopyWithImpl<$Res>
 
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? pseudo = null,Object? country = null,Object? marque = freezed,Object? modele = freezed,Object? version = freezed,Object? fuel = null,Object? conso = null,Object? annualKm = null,Object? cacheRadiusKm = null,Object? themeMode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? pseudo = null,Object? country = null,Object? marque = freezed,Object? modele = freezed,Object? version = freezed,Object? activeVehicleId = freezed,Object? fuel = null,Object? conso = null,Object? annualKm = null,Object? cacheRadiusKm = null,Object? themeMode = null,}) {
   return _then(_UserProfile(
 pseudo: null == pseudo ? _self.pseudo : pseudo // ignore: cast_nullable_to_non_nullable
 as String,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
 as String,marque: freezed == marque ? _self.marque : marque // ignore: cast_nullable_to_non_nullable
 as String?,modele: freezed == modele ? _self.modele : modele // ignore: cast_nullable_to_non_nullable
 as String?,version: freezed == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as String?,activeVehicleId: freezed == activeVehicleId ? _self.activeVehicleId : activeVehicleId // ignore: cast_nullable_to_non_nullable
 as String?,fuel: null == fuel ? _self.fuel : fuel // ignore: cast_nullable_to_non_nullable
 as String,conso: null == conso ? _self.conso : conso // ignore: cast_nullable_to_non_nullable
 as double,annualKm: null == annualKm ? _self.annualKm : annualKm // ignore: cast_nullable_to_non_nullable

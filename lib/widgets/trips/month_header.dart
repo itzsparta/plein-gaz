@@ -20,6 +20,10 @@ class TripMonthHeader extends StatelessWidget {
     final cost = group.totalCost;
     final km = group.totalKm;
     final avgConso = group.avgConso;
+    final unit = group.trips.isNotEmpty &&
+            group.trips.every((t) => t.fuel == 'Electricite')
+        ? 'kWh/100'
+        : 'L/100';
 
     String? trendStr;
     Color? trendColor;
@@ -55,7 +59,7 @@ class TripMonthHeader extends StatelessWidget {
             Text('${km.toStringAsFixed(0)} km',
                 style: TextStyle(color: context.txtDim, fontSize: 11)),
             if (avgConso > 0)
-              Text('  ·  ${avgConso.toStringAsFixed(1)} L/100',
+              Text('  ·  ${avgConso.toStringAsFixed(1)} $unit',
                   style: TextStyle(color: context.txtFaint, fontSize: 11)),
             Text('  ·  ',
                 style: TextStyle(color: context.txtFaint, fontSize: 11)),

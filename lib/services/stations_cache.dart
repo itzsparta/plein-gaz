@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
 
 import '../models/station.dart';
-import 'app_prefs.dart';
 
 class CachedStations {
   final DateTime savedAt;
@@ -19,11 +21,16 @@ class CachedStations {
   });
 }
 
-/// Offline cache for the last successful `fetchStationsNearby` call.
+/// Offline cache for the last successful `fetchStationsInBbox` call.
 ///
-/// Stored in `shared_preferences` (JSON) so the app can show something useful
-/// without network (airplane mode, no signal at a gas station, etc).
+/// Stored as a JSON file in the app support directory — faster than
+/// SharedPreferences for large blobs and has no size limit.
 class StationsCache {
+  static Future<File> _file() async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}/stations_cache_v1.json');
+  }
+
   static Future<void> save({
     required double lat,
     required double lon,
@@ -38,7 +45,8 @@ class StationsCache {
         'radiusKm': radiusKm,
         'stations': stations.map((s) => s.toJson()).toList(),
       };
-      await AppPrefs.instance.writeStationsCacheRaw(jsonEncode(payload));
+      final file = await _file();
+      await file.writeAsString(jsonEncode(payload));
     } catch (_) {
       // Non-fatal: caching is best-effort.
     }
@@ -46,8 +54,10 @@ class StationsCache {
 
   static Future<CachedStations?> load() async {
     try {
-      final raw = await AppPrefs.instance.readStationsCacheRaw();
-      if (raw == null || raw.isEmpty) return null;
+      final file = await _file();
+      if (!file.existsSync()) return null;
+      final raw = await file.readAsString();
+      if (raw.isEmpty) return null;
       final j = jsonDecode(raw) as Map<String, dynamic>;
       final list = (j['stations'] as List? ?? const [])
           .cast<Map<String, dynamic>>()
@@ -68,7 +78,8 @@ class StationsCache {
 
   static Future<void> clear() async {
     try {
-      await AppPrefs.instance.clearStationsCache();
+      final file = await _file();
+      if (file.existsSync()) await file.delete();
     } catch (_) {}
   }
 }

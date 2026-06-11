@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../providers/auth_provider.dart';
@@ -66,10 +67,32 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
       }
       await ref.read(purchaseServiceProvider).purchase(package);
       if (mounted) Navigator.of(context).pop();
+    } on PlatformException catch (e) {
+      final code = PurchasesErrorHelper.getErrorCode(e);
+      // L'utilisateur a fermé la feuille de paiement : pas une erreur.
+      if (code == PurchasesErrorCode.purchaseCancelledError) return;
+      if (mounted) setState(() => _error = _messageFor(code));
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = 'Achat échoué : $e');
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _messageFor(PurchasesErrorCode code) {
+    switch (code) {
+      case PurchasesErrorCode.networkError:
+        return 'Pas de connexion. Réessaie plus tard.';
+      case PurchasesErrorCode.paymentPendingError:
+        return 'Paiement en attente de validation.';
+      case PurchasesErrorCode.productAlreadyPurchasedError:
+        return 'Déjà abonné. Utilise « Restaurer mes achats ».';
+      case PurchasesErrorCode.purchaseNotAllowedError:
+        return 'Achats non autorisés sur cet appareil.';
+      case PurchasesErrorCode.storeProblemError:
+        return 'Problème avec le store. Réessaie plus tard.';
+      default:
+        return 'Achat impossible. Réessaie plus tard.';
     }
   }
 
@@ -79,10 +102,16 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
       _error = null;
     });
     try {
-      await ref.read(purchaseServiceProvider).restorePurchases();
-      if (mounted) Navigator.of(context).pop();
+      final info = await ref.read(purchaseServiceProvider).restorePurchases();
+      final restored = info.entitlements.active.containsKey('pro');
+      if (!mounted) return;
+      if (restored) {
+        Navigator.of(context).pop();
+      } else {
+        setState(() => _error = 'Aucun achat à restaurer.');
+      }
     } catch (e) {
-      if (mounted) setState(() => _error = 'Restore échoué : $e');
+      if (mounted) setState(() => _error = 'Restauration échouée : $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -109,7 +138,6 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
           ...[
             (Icons.directions_car, 'Multi-véhicules illimité'),
             (Icons.file_download, 'Export CSV & PDF des trajets'),
-            (Icons.cloud, 'Sync multi-appareils'),
             (Icons.route, 'Trip Planner'),
             (Icons.block, 'Sans publicité'),
           ].map(

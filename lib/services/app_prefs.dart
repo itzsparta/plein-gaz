@@ -114,6 +114,14 @@ class AppPrefs {
 
   Future<void> writeOsmBrandsRaw(String json) async =>
       (await _prefs).setString(_Keys.osmBrandsV1, json);
+
+  // ── Simulator params (v1) ─────────────────────────────────────────────────
+
+  Future<String?> readSimulatorRaw() async =>
+      (await _prefs).getString(_Keys.simulatorV1);
+
+  Future<void> writeSimulatorRaw(String json) async =>
+      (await _prefs).setString(_Keys.simulatorV1, json);
 }
 
 /// Valeurs des anciennes clés `profile.*` (lecture seule — pour migration)
@@ -150,6 +158,7 @@ class _Keys {
   static const stationsCacheV1 = 'stations_cache_v1';
   static const priceHistoryV1 = 'station_price_history_v1';
   static const osmBrandsV1 = 'osm_brands_v1';
+  static const simulatorV1 = 'simulator_v1';
 
   static String fhaData(String country) =>
       'fha_v1_data_${country.toLowerCase()}';

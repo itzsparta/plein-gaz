@@ -31,12 +31,10 @@ Future<void> main() async {
 
   final uid = authService.currentUser?.uid;
   final purchaseService = PurchaseService();
-  if (uid != null) {
-    try {
-      await purchaseService.configure(uid).timeout(const Duration(seconds: 8));
-    } catch (_) {
-      // RevenueCat non configuré (clés manquantes ou réseau) — isPro = false
-    }
+  try {
+    await purchaseService.configure(uid).timeout(const Duration(seconds: 8));
+  } catch (_) {
+    // RevenueCat inaccessible — isPro = false
   }
 
   await bootstrapWithSentry(() {

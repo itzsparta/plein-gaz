@@ -17,7 +17,7 @@ import '../widgets/trips/sparkline_card.dart';
 import '../widgets/trips/vehicle_comparison_card.dart';
 import '../widgets/trips/trip_period.dart';
 import '../widgets/trips/trip_tile.dart';
-import '../widgets/trips/trips_summary_card.dart';
+import '../widgets/trips/trips_summary_carousel.dart';
 import '../widgets/paywall_sheet.dart';
 import '../widgets/vehicles_manager_sheet.dart';
 import '../providers/pro_status_provider.dart';
@@ -113,8 +113,10 @@ class _TripsPageState extends ConsumerState<TripsPage> {
               BorderRadius.vertical(top: Radius.circular(16))),
       builder: (_) => AddTripSheet(
         vehicles: vehicles,
+        defaultVehicleId:
+            ref.read(userProfileProvider).value?.activeVehicleId,
         defaultFuel:
-            ref.read(userProfileProvider).valueOrNull?.fuel ?? Fuels.gazole,
+            ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
       ),
     );
     if (result != null) {
@@ -139,7 +141,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         initialTrip: t,
         vehicles: vehicles,
         defaultFuel:
-            ref.read(userProfileProvider).valueOrNull?.fuel ?? Fuels.gazole,
+            ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
         onDelete: () async {
           await TripStore.remove(t.id);
           unawaited(_load());
@@ -224,7 +226,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final vehicles = ref.watch(vehiclesProvider).valueOrNull ?? [];
+    final vehicles = ref.watch(vehiclesProvider).value ?? [];
     final trips = _trips;
     final filtered = _filtered(vehicles);
 
@@ -384,7 +386,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
 
     return CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(child: TripsSummaryCard(trips: filtered)),
+        SliverToBoxAdapter(child: TripsSummaryCarousel(trips: filtered)),
         if (filtered.length >= 3)
           SliverToBoxAdapter(child: SparklineCard(trips: filtered)),
         if (vehicles.length >= 2)

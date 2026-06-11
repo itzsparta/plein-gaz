@@ -33,7 +33,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       (_, next) {
         next.whenData((_) {
           final newCountry =
-              ref.read(userProfileProvider).valueOrNull?.country ?? 'FR';
+              ref.read(userProfileProvider).value?.country ?? 'FR';
           if (newCountry != _loadedCountry) _load();
         });
       },
@@ -50,7 +50,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
 
-    final profile = ref.watch(userProfileProvider).valueOrNull;
+    final profile = ref.watch(userProfileProvider).value;
     final pseudo = profile?.pseudo.trim() ?? '';
 
     return DefaultTabController(
@@ -97,7 +97,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   Future<void> _load({bool forceRefresh = false}) async {
     if (!mounted) return;
     final country =
-        ref.read(userProfileProvider).valueOrNull?.country ?? 'FR';
+        ref.read(userProfileProvider).value?.country ?? 'FR';
     setState(() {
       _loadError = null;
       _dataNote = null;
@@ -150,7 +150,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       }
       final frData = await HistoryData.load();
       final country2 =
-          ref.read(userProfileProvider).valueOrNull?.country ?? 'FR';
+          ref.read(userProfileProvider).value?.country ?? 'FR';
       setState(() => _dataNote = _DataNote(
             icon: Icons.info_outline,
             message:

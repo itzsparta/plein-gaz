@@ -87,7 +87,25 @@ class SyncService {
     await batch.commit();
   }
 
-  /// Pull Firestore → local (appelé au démarrage si Pro).
+  /// Fusion bidirectionnelle à la connexion : pousse le local (merge par id)
+  /// vers Firestore, puis tire le cloud → local. Les deux côtés convergent.
+  Future<void> mergeOnSignIn(String uid) async {
+    final localVehicles = await VehicleStore.loadAll();
+    final localTrips = await TripStore.loadAll();
+    final localProfile = await UserProfile.load();
+
+    for (final v in localVehicles) {
+      await saveVehicle(uid, v);
+    }
+    for (final t in localTrips) {
+      await saveTrip(uid, t);
+    }
+    await saveProfile(uid, localProfile);
+
+    await pullAll(uid);
+  }
+
+  /// Pull Firestore → local.
   Future<void> pullAll(String uid) async {
     final vehicles = await fetchVehicles(uid);
     final trips = await fetchTrips(uid);

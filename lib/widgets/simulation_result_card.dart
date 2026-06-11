@@ -21,6 +21,8 @@ class SimulationResultCard extends StatelessWidget {
     required this.onSimRangeChanged,
     required this.visibleRetro,
     required this.onRetroToggled,
+    required this.trend,
+    required this.onTrendChanged,
     this.hideHero = false,
   });
 
@@ -34,11 +36,14 @@ class SimulationResultCard extends StatelessWidget {
   final ValueChanged<int?> onSimRangeChanged;
   final Set<String> visibleRetro;
   final ValueChanged<String> onRetroToggled;
+  final bool trend;
+  final ValueChanged<bool> onTrendChanged;
   final bool hideHero;
 
   @override
   Widget build(BuildContext context) {
     final isNeg = sim.months < 0;
+    final hasInvest = sim.netInvest > 0;
     final hasRetro = retro.weeks > 0 &&
         (retro.projection.isNotEmpty || retro.historique.isNotEmpty);
     final successBg = context.isDark
@@ -79,12 +84,12 @@ class SimulationResultCard extends StatelessWidget {
               style: TextStyle(color: context.txtMuted, fontSize: 13),
             ),
           ] else ...[
-            Text(newCost > 0 ? 'Investissement rentabilisé en' : 'Économies annuelles',
+            Text(hasInvest ? 'Investissement rentabilisé en' : 'Économies annuelles',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.txtMuted)),
             const SizedBox(height: 4),
             Text(
-              newCost > 0
+              hasInvest
                   ? '${(sim.months / 12).floor()} ans et ${(sim.months % 12).round()} mois'
                   : '${sim.savings.toStringAsFixed(0)} € / an',
               textAlign: TextAlign.center,
@@ -94,13 +99,13 @@ class SimulationResultCard extends StatelessWidget {
                   fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            if (newCost > 0)
+            if (hasInvest)
               Text(
-                'Budget actuel : ${sim.curAnnual.toStringAsFixed(0)} € vs cible : ${sim.newAnnual.toStringAsFixed(0)} € (${sim.savings.toStringAsFixed(0)} € / an d\'économie)',
+                'Coût total actuel : ${sim.curAnnualTotal.toStringAsFixed(0)} €/an vs cible : ${sim.newAnnualTotal.toStringAsFixed(0)} €/an (${sim.savings.toStringAsFixed(0)} € / an d\'économie)',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.txtMuted, fontSize: 12),
               ),
-            if (hasRetro && newCost > 0) ...[
+            if (hasRetro && hasInvest) ...[
               const SizedBox(height: 20),
               Text('Trajectoire de rentabilité',
                   textAlign: TextAlign.center,
@@ -134,12 +139,14 @@ class SimulationResultCard extends StatelessWidget {
                     _legendRow(
                       context,
                       const Color(0xFF10B981).withValues(alpha: 0.25),
-                      'Sensibilité ±10 %',
-                      'Enveloppe si les prix varient de ±10 % par rapport à aujourd\'hui.',
+                      'Sensibilité ±${(retro.volPct * 100).toStringAsFixed(0)} %',
+                      'Enveloppe fondée sur la volatilité réelle des prix observée sur l\'historique.',
                     ),
                   ],
                 ),
               ),
+              const SizedBox(height: 10),
+              _trendToggle(context),
               const SizedBox(height: 10),
               rangeButtons(
                 context: context,
@@ -168,11 +175,47 @@ class SimulationResultCard extends StatelessWidget {
     );
   }
 
+  Widget _trendToggle(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => onTrendChanged(!trend),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: context.field.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: context.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.show_chart,
+                size: 16,
+                color: trend ? const Color(0xFF10B981) : context.txtDim),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'Projeter selon la tendance des prix',
+                style: TextStyle(fontSize: 12, color: context.txt),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Switch.adaptive(
+              value: trend,
+              activeThumbColor: const Color(0xFF10B981),
+              onChanged: onTrendChanged,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _retroToggleChips(BuildContext context) {
     final entries = <(String, String, Color)>[
-      ('projection', 'Projection (prix actuels)', const Color(0xFF10B981)),
+      ('projection', trend ? 'Projection (tendance)' : 'Projection (prix actuels)', const Color(0xFF10B981)),
       ('historique', 'Historique (prix réels)', const Color(0xFF3B82F6)),
-      ('envelope', 'Sensibilité ±10 %', const Color(0xFF10B981)),
+      ('envelope', 'Sensibilité ±${(retro.volPct * 100).toStringAsFixed(0)} %', const Color(0xFF10B981)),
     ];
     return Wrap(
       spacing: 6,
@@ -249,9 +292,26 @@ class SimulationResultCard extends StatelessWidget {
             fmtEuro(retro.maxDivergence),
             const Color(0xFFF59E0B),
           ),
+        _kpiTile(
+          context,
+          'CO₂ évité / an',
+          fmtCo2(sim.co2Saved),
+          sim.co2Saved >= 0
+              ? const Color(0xFF10B981)
+              : const Color(0xFFEF4444),
+        ),
+        _kpiTile(
+          context,
+          'TCO $windowLabel',
+          '${fmtEuro(sim.curAnnualTotal * _windowYears)} → ${fmtEuro(sim.newAnnualTotal * _windowYears + sim.netInvest)}',
+          const Color(0xFF3B82F6),
+        ),
       ],
     );
   }
+
+  /// Durée de la fenêtre en années (pour le calcul du TCO cumulé).
+  double get _windowYears => retro.weeks / 52;
 }
 
 // ---------------------------------------------------------------------------

@@ -77,6 +77,7 @@ class VehicleComparisonCard extends StatelessWidget {
     final vehicle =
         vehicles.where((v) => v.id == vehicleId).firstOrNull;
     final name = vehicle?.name ?? vehicleId;
+    final unit = vehicle?.fuel == 'Electricite' ? 'kWh/100' : 'L/100';
     final conso = stat.conso;
     final ratio = maxConso > 0 ? conso / maxConso : 0.0;
 
@@ -108,7 +109,7 @@ class VehicleComparisonCard extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          '${conso.toStringAsFixed(1)} L/100',
+          '${conso.toStringAsFixed(1)} $unit',
           style: TextStyle(
               color: context.txtMuted,
               fontSize: 11,

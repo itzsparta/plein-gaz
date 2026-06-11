@@ -35,10 +35,19 @@ class _StationSheetState extends State<StationSheet> {
     _fuel = widget.station.prices.containsKey(widget.initialFuel)
         ? widget.initialFuel
         : widget.station.prices.keys.first;
-    StationPriceHistory.loadFor(widget.station.id).then((h) {
-      if (!mounted) return;
-      setState(() => _history = h);
-    });
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    final local = await StationPriceHistory.loadFor(widget.station.id);
+    final s = widget.station;
+    // Seed from the API's lastUpdate timestamp when no local history yet.
+    // Gives an immediate first data point without any extra network call.
+    final seeded = (local.isEmpty && s.lastUpdate != null)
+        ? [PriceSnapshot(s.lastUpdate!, Map.of(s.prices)), ...local]
+        : local;
+    if (!mounted) return;
+    setState(() => _history = seeded);
   }
 
   @override
@@ -268,8 +277,68 @@ class _StationSheetState extends State<StationSheet> {
         if (s.prices.containsKey(_fuel)) s
     ];
     if (pts.length < 2) {
+      final fuelC = Color(stationFuelColors[_fuel] ?? 0xFF3B82F6);
+      if (pts.length == 1) {
+        // Single point: show current price card with timestamp and context.
+        final snap = pts.first;
+        final price = snap.prices[_fuel]!;
+        String two(int n) => n.toString().padLeft(2, '0');
+        final l = snap.time.toLocal();
+        final label =
+            '${two(l.day)}/${two(l.month)}/${l.year} ${two(l.hour)}h${two(l.minute)}';
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: context.field,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: fuelC.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 4,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: fuelC,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${price.toStringAsFixed(3)} €',
+                      style: TextStyle(
+                        color: context.txt,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Relevé le $label',
+                      style:
+                          TextStyle(color: context.txtDim, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                'Historique en cours\nde construction',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  color: context.txtFaint,
+                  fontSize: 10,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       return Container(
-        height: 120,
+        height: 80,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: context.field,
@@ -277,10 +346,7 @@ class _StationSheetState extends State<StationSheet> {
           border: Border.all(color: context.border),
         ),
         child: Text(
-          pts.length == 1
-              ? 'Un seul relevé pour le moment — reviens après une prochaine actualisation.'
-              : "Pas encore d'historique pour $_fuel.",
-          textAlign: TextAlign.center,
+          'Pas encore de données pour $_fuel.',
           style: TextStyle(color: context.txtDim, fontSize: 12),
         ),
       );
@@ -358,6 +424,26 @@ class _StationSheetState extends State<StationSheet> {
                     sideTitles: SideTitles(showTitles: false)),
               ),
               borderData: FlBorderData(show: false),
+              extraLinesData: ExtraLinesData(
+                horizontalLines: [
+                  HorizontalLine(
+                    y: last,
+                    color: lineColor.withValues(alpha: 0.45),
+                    strokeWidth: 1,
+                    dashArray: [4, 4],
+                    label: HorizontalLineLabel(
+                      show: true,
+                      alignment: Alignment.topRight,
+                      labelResolver: (_) => last.toStringAsFixed(3),
+                      style: TextStyle(
+                        color: context.txtDim,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               lineTouchData: LineTouchData(
                 touchTooltipData: LineTouchTooltipData(
                   getTooltipItems: (items) => items.map((it) {

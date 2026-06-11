@@ -10,6 +10,7 @@ abstract final class Fuels {
   static const e10 = 'E10';
   static const sp98 = 'SP98';
   static const e85 = 'E85';
+  static const electricite = 'Electricite';
 }
 
 const fuels = [Fuels.gazole, Fuels.sp95, Fuels.e10, Fuels.sp98, Fuels.e85];
