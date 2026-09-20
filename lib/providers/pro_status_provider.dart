@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/purchase_service.dart';
 import '../services/sync_service.dart';
+import 'app_bootstrap_provider.dart';
 
 final purchaseServiceProvider = Provider<PurchaseService>(
   (_) => PurchaseService(),
@@ -20,12 +21,16 @@ final debugProOverrideProvider = NotifierProvider<DebugProOverride, bool>(
   DebugProOverride.new,
 );
 
-final proStatusProvider = StreamProvider<bool>((ref) {
+final proStatusProvider = StreamProvider<bool>((ref) async* {
   // En debug, si l'override est actif, court-circuite RevenueCat.
   if (kDebugMode && ref.watch(debugProOverrideProvider)) {
-    return Stream<bool>.value(true);
+    yield true;
+    return;
   }
-  return ref.watch(purchaseServiceProvider).proStatusStream;
+  // RevenueCat doit être configuré avant tout abonnement : sinon le SDK lève
+  // et le statut resterait bloqué à « non Pro ».
+  await ref.watch(appBootstrapProvider.future);
+  yield* ref.watch(purchaseServiceProvider).proStatusStream;
 });
 
 final syncServiceProvider = Provider<SyncService>((_) => SyncService());
