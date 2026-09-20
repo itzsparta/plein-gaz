@@ -31,8 +31,10 @@ class FuelChipsBar extends StatelessWidget {
               onTap: () => onFuelChanged(f),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: selected
                       ? color.withValues(alpha: 0.15)
@@ -62,8 +64,9 @@ class FuelChipsBar extends StatelessWidget {
                         minPrice.toStringAsFixed(3),
                         style: TextStyle(
                           color: selected
-                              ? context.readableOn(color, context.field)
-                                  .withValues(alpha: 0.75)
+                              ? context
+                                    .readableOn(color, context.field)
+                                    .withValues(alpha: 0.75)
                               : context.txtFaint,
                           fontSize: 10,
                         ),

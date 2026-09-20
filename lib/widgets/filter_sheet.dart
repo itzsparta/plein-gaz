@@ -33,7 +33,11 @@ class _FilterSheetState extends State<FilterSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          16, 12, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+        16,
+        12,
+        16,
+        16 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,27 +47,34 @@ class _FilterSheetState extends State<FilterSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                  color: context.border,
-                  borderRadius: BorderRadius.circular(2)),
+                color: context.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Text('FILTRES',
-              style: TextStyle(
-                  color: context.txtDim,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8)),
+          Text(
+            'FILTRES',
+            style: TextStyle(
+              color: context.txtDim,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+            ),
+          ),
           const SizedBox(height: 12),
           _fuelDropdown(context),
           if (widget.cheapest.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Text('MEILLEURS PRIX',
-                style: TextStyle(
-                    color: context.txtDim,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8)),
+            Text(
+              'MEILLEURS PRIX',
+              style: TextStyle(
+                color: context.txtDim,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+              ),
+            ),
             const SizedBox(height: 10),
             _cheapestGrid(context),
           ],
@@ -83,8 +94,10 @@ class _FilterSheetState extends State<FilterSheet> {
         filled: true,
         fillColor: context.field,
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 10,
+        ),
         border: OutlineInputBorder(
           borderRadius: const BorderRadius.all(Radius.circular(10)),
           borderSide: BorderSide(color: context.border),
@@ -96,10 +109,12 @@ class _FilterSheetState extends State<FilterSheet> {
       ),
       dropdownColor: context.card,
       items: stationFuelOrder
-          .map((f) => DropdownMenuItem(
-                value: f,
-                child: Text(f, style: TextStyle(color: context.txt)),
-              ))
+          .map(
+            (f) => DropdownMenuItem(
+              value: f,
+              child: Text(f, style: TextStyle(color: context.txt)),
+            ),
+          )
           .toList(),
       onChanged: (v) {
         if (v == null) return;
@@ -113,9 +128,7 @@ class _FilterSheetState extends State<FilterSheet> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: stationFuelOrder
-          .where(widget.cheapest.containsKey)
-          .map((f) {
+      children: stationFuelOrder.where(widget.cheapest.containsKey).map((f) {
         final selected = _sortFuel == f;
         final color = Color(stationFuelColors[f] ?? 0xFFFFFFFF);
         final priceColor = context.readableOn(color, context.field);
@@ -137,16 +150,22 @@ class _FilterSheetState extends State<FilterSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Min $f',
-                    style: TextStyle(
-                        color: context.txtDim,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500)),
-                Text('${widget.cheapest[f]!.toStringAsFixed(3)} €',
-                    style: TextStyle(
-                        color: priceColor,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold)),
+                Text(
+                  'Min $f',
+                  style: TextStyle(
+                    color: context.txtDim,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  '${widget.cheapest[f]!.toStringAsFixed(3)} €',
+                  style: TextStyle(
+                    color: priceColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
           ),

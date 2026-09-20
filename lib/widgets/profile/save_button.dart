@@ -22,10 +22,7 @@ class ProfileSaveButton extends StatelessWidget {
         key: ValueKey('loading'),
         width: 22,
         height: 22,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.5,
-          color: Colors.white,
-        ),
+        child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
       );
     } else if (saved) {
       child = const Row(

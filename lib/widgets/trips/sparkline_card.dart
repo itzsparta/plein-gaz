@@ -14,14 +14,17 @@ class SparklineCard extends StatefulWidget {
 class _SparklineCardState extends State<SparklineCard> {
   bool _showCost = false;
 
-  Widget _tab(BuildContext context, String label, bool active,
-      VoidCallback onTap) {
+  Widget _tab(
+    BuildContext context,
+    String label,
+    bool active,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding:
-            const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: active ? kBlue : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
@@ -40,8 +43,7 @@ class _SparklineCardState extends State<SparklineCard> {
 
   @override
   Widget build(BuildContext context) {
-    final sorted = [...widget.trips]
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final sorted = [...widget.trips]..sort((a, b) => a.date.compareTo(b.date));
 
     final useMonthly = sorted.length > 15;
 
@@ -50,15 +52,13 @@ class _SparklineCardState extends State<SparklineCard> {
     if (useMonthly) {
       final map = <String, List<Trip>>{};
       for (final t in sorted) {
-        final key =
-            '${t.date.year}-${t.date.month.toString().padLeft(2, '0')}';
+        final key = '${t.date.year}-${t.date.month.toString().padLeft(2, '0')}';
         (map[key] ??= []).add(t);
       }
       final keys = map.keys.toList()..sort();
       monthlyData = keys.map((k) {
         final ts = map[k]!;
-        final label =
-            '${k.split('-')[1]}/${k.split('-')[0].substring(2)}';
+        final label = '${k.split('-')[1]}/${k.split('-')[0].substring(2)}';
         // Prix moyen pondéré par le volume (cohérent avec TripsSummaryCard.
         // avgPrice = coût total / litres totaux), pas une moyenne simple.
         final monthLitres = ts.fold(0.0, (s, t) => s + t.litres);
@@ -88,9 +88,8 @@ class _SparklineCardState extends State<SparklineCard> {
         : 0.0;
     final trendUp = trendPct >= 0;
 
-    String fmt(double v) => _showCost
-        ? '${v.toStringAsFixed(2)} €'
-        : '${v.toStringAsFixed(3)} €';
+    String fmt(double v) =>
+        _showCost ? '${v.toStringAsFixed(2)} €' : '${v.toStringAsFixed(3)} €';
 
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
@@ -115,39 +114,45 @@ class _SparklineCardState extends State<SparklineCard> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _tab(context, 'Prix/L', !_showCost,
-                        () => setState(() => _showCost = false)),
-                    _tab(context, 'Coût', _showCost,
-                        () => setState(() => _showCost = true)),
+                    _tab(
+                      context,
+                      'Prix/L',
+                      !_showCost,
+                      () => setState(() => _showCost = false),
+                    ),
+                    _tab(
+                      context,
+                      'Coût',
+                      _showCost,
+                      () => setState(() => _showCost = true),
+                    ),
                   ],
                 ),
               ),
               const Spacer(),
               // ── Trend badge ──────────────────────────────────────────
               Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 7, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (trendUp ? kRed : kGreen)
-                      .withValues(alpha: 0.12),
+                  color: (trendUp ? kRed : kGreen).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                        trendUp
-                            ? Icons.trending_up
-                            : Icons.trending_down,
-                        size: 12,
-                        color: trendUp ? kRed : kGreen),
+                      trendUp ? Icons.trending_up : Icons.trending_down,
+                      size: 12,
+                      color: trendUp ? kRed : kGreen,
+                    ),
                     const SizedBox(width: 3),
                     Text(
                       '${trendUp ? '+' : ''}${trendPct.toStringAsFixed(1)} %',
                       style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: trendUp ? kRed : kGreen),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: trendUp ? kRed : kGreen,
+                      ),
                     ),
                   ],
                 ),
@@ -161,31 +166,35 @@ class _SparklineCardState extends State<SparklineCard> {
                 ? CustomPaint(
                     size: const Size(double.infinity, 52),
                     painter: MonthlyBarPainter(
-                        months: monthlyData, color: kBlue),
+                      months: monthlyData,
+                      color: kBlue,
+                    ),
                   )
                 : CustomPaint(
                     size: const Size(double.infinity, 52),
-                    painter:
-                        SparklinePainter(values: values, color: kBlue),
+                    painter: SparklinePainter(values: values, color: kBlue),
                   ),
           ),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('min ${fmt(minV)}',
-                  style: TextStyle(
-                      color: context.txtFaint, fontSize: 10)),
+              Text(
+                'min ${fmt(minV)}',
+                style: TextStyle(color: context.txtFaint, fontSize: 10),
+              ),
               Text(
                 'dernier ${fmt(last)}${_showCost ? '' : '/L'}',
                 style: const TextStyle(
-                    color: kBlue,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600),
+                  color: kBlue,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              Text('max ${fmt(maxV)}',
-                  style: TextStyle(
-                      color: context.txtFaint, fontSize: 10)),
+              Text(
+                'max ${fmt(maxV)}',
+                style: TextStyle(color: context.txtFaint, fontSize: 10),
+              ),
             ],
           ),
         ],
@@ -231,12 +240,8 @@ class SparklinePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0.28),
-            color.withValues(alpha: 0.0),
-          ],
-        ).createShader(
-            Rect.fromLTWH(0, 0, size.width, size.height)),
+          colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0.0)],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
     );
 
     final linePath = Path()..moveTo(x(0), y(values[0]));
@@ -308,10 +313,7 @@ class MonthlyBarPainter extends CustomPainter {
           topLeft: const Radius.circular(4),
           topRight: const Radius.circular(4),
         ),
-        Paint()
-          ..color = isLast
-              ? color
-              : color.withValues(alpha: 0.35),
+        Paint()..color = isLast ? color : color.withValues(alpha: 0.35),
       );
     }
   }

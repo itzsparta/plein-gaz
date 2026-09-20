@@ -34,11 +34,13 @@ class _TripsSummaryCarouselState extends State<TripsSummaryCarousel> {
     final present = widget.trips.map((t) => t.fuel).toSet();
     for (final fuel in stationFuelOrder) {
       if (!present.contains(fuel)) continue;
-      pages.add(_SummaryPage(
-        title: fuel.toUpperCase(),
-        color: Color(stationFuelColors[fuel] ?? 0xFF3B82F6),
-        trips: widget.trips.where((t) => t.fuel == fuel).toList(),
-      ));
+      pages.add(
+        _SummaryPage(
+          title: fuel.toUpperCase(),
+          color: Color(stationFuelColors[fuel] ?? 0xFF3B82F6),
+          trips: widget.trips.where((t) => t.fuel == fuel).toList(),
+        ),
+      );
     }
     return pages;
   }

@@ -40,7 +40,9 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
       final offerings = await ref.read(purchaseServiceProvider).getOfferings();
       if (mounted) setState(() => _offerings = offerings);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Impossible de charger les offres : $e');
+      if (mounted) {
+        setState(() => _error = 'Impossible de charger les offres : $e');
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -141,11 +143,8 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
             (Icons.route, 'Trip Planner'),
             (Icons.block, 'Sans publicité'),
           ].map(
-            (f) => ListTile(
-              leading: Icon(f.$1),
-              title: Text(f.$2),
-              dense: true,
-            ),
+            (f) =>
+                ListTile(leading: Icon(f.$1), title: Text(f.$2), dense: true),
           ),
           const SizedBox(height: 8),
           if (_error != null)
@@ -158,8 +157,7 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
           else if (current != null) ...[
             if (current.monthly != null)
               _SubscribeButton(
-                label:
-                    '${current.monthly!.storeProduct.priceString} / mois',
+                label: '${current.monthly!.storeProduct.priceString} / mois',
                 onTap: () => _subscribe(current.monthly!),
               ),
             const SizedBox(height: 8),
@@ -188,7 +186,7 @@ class _SubscribeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: double.infinity,
-        child: FilledButton(onPressed: onTap, child: Text(label)),
-      );
+    width: double.infinity,
+    child: FilledButton(onPressed: onTap, child: Text(label)),
+  );
 }

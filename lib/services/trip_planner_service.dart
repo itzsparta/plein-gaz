@@ -24,8 +24,7 @@ class TripPlannerService {
   static const _nominatim = 'https://nominatim.openstreetmap.org';
   final http.Client _client;
 
-  TripPlannerService({http.Client? client})
-      : _client = client ?? http.Client();
+  TripPlannerService({http.Client? client}) : _client = client ?? http.Client();
 
   /// Releases the underlying HTTP connection pool. Call from the provider's
   /// `onDispose` — never instantiate a service per request without disposing.
@@ -85,12 +84,14 @@ class TripPlannerService {
   }) async {
     final q = query.trim();
     if (q.isEmpty) return const [];
-    final uri = Uri.parse('$_nominatim/search').replace(queryParameters: {
-      'q': q,
-      'format': 'json',
-      'limit': '$limit',
-      'countrycodes': country.toLowerCase(),
-    });
+    final uri = Uri.parse('$_nominatim/search').replace(
+      queryParameters: {
+        'q': q,
+        'format': 'json',
+        'limit': '$limit',
+        'countrycodes': country.toLowerCase(),
+      },
+    );
     final res = await _getWithRetry(
       uri,
       headers: const {'User-Agent': 'com.pleingaz.app'},
@@ -122,8 +123,9 @@ class TripPlannerService {
     List<LatLng> waypoints = const [],
   }) async {
     final points = <LatLng>[from, ...waypoints, to];
-    final coordsParam =
-        points.map((p) => '${p.longitude},${p.latitude}').join(';');
+    final coordsParam = points
+        .map((p) => '${p.longitude},${p.latitude}')
+        .join(';');
     final url = Uri.parse(
       '$_osrmBase/$coordsParam?overview=full&geometries=geojson',
     );
@@ -137,13 +139,10 @@ class TripPlannerService {
       throw Exception('Aucun itinéraire trouvé entre ces deux points.');
     }
     final route = routes.first as Map<String, dynamic>;
-    final coords =
-        (route['geometry']['coordinates'] as List).cast<List<dynamic>>();
+    final coords = (route['geometry']['coordinates'] as List)
+        .cast<List<dynamic>>();
     final polyline = coords
-        .map((c) => LatLng(
-              (c[1] as num).toDouble(),
-              (c[0] as num).toDouble(),
-            ))
+        .map((c) => LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble()))
         .toList();
     final distanceKm = (route['distance'] as num).toDouble() / 1000;
     return RouteResult(polyline: polyline, distanceKm: distanceKm);
@@ -173,14 +172,19 @@ class TripPlannerService {
     if (polyline.isEmpty) return [];
     final route = _simplify(polyline, toleranceKm: 0.5);
     final cumKm = _cumulativeKm(route);
-    final bboxes =
-        _segmentBboxes(route, segmentKm: segmentKm, padKm: corridorKm);
+    final bboxes = _segmentBboxes(
+      route,
+      segmentKm: segmentKm,
+      padKm: corridorKm,
+    );
     final lists = await Future.wait(
-      bboxes.map((b) => fetchStationsInBbox(
-            bbox: b,
-            userLat: b.center.latitude,
-            userLon: b.center.longitude,
-          )),
+      bboxes.map(
+        (b) => fetchStationsInBbox(
+          bbox: b,
+          userLat: b.center.latitude,
+          userLon: b.center.longitude,
+        ),
+      ),
     );
 
     final seen = <String>{};
@@ -193,16 +197,19 @@ class TripPlannerService {
       if (proj.distanceKm > corridorKm) continue;
       final detourKm = double.parse((proj.distanceKm * 2).toStringAsFixed(1));
       final detourCost = detourKm / 100 * conso * price;
-      stops.add(TripStop(
-        station: s,
-        detourKm: detourKm,
-        pricePerL: price,
-        routeKm: double.parse(proj.alongKm.toStringAsFixed(1)),
-        detourCostEur: double.parse(detourCost.toStringAsFixed(2)),
-      ));
+      stops.add(
+        TripStop(
+          station: s,
+          detourKm: detourKm,
+          pricePerL: price,
+          routeKm: double.parse(proj.alongKm.toStringAsFixed(1)),
+          detourCostEur: double.parse(detourCost.toStringAsFixed(2)),
+        ),
+      );
     }
     stops.sort(
-        (a, b) => a.effectivePricePerL().compareTo(b.effectivePricePerL()));
+      (a, b) => a.effectivePricePerL().compareTo(b.effectivePricePerL()),
+    );
     return stops;
   }
 
@@ -242,13 +249,14 @@ class TripPlannerService {
     //    capped at tank capacity).
     final plan = <TripStop>[];
     for (var i = 0; i < picks.length; i++) {
-      final nextKm =
-          i + 1 < picks.length ? picks[i + 1].routeKm : distanceKm;
+      final nextKm = i + 1 < picks.length ? picks[i + 1].routeKm : distanceKm;
       final legKm = (nextKm - picks[i].routeKm).clamp(0, double.infinity);
       final litres = min(tankLiters, legKm / 100 * conso);
-      plan.add(picks[i].copyWith(
-        litersToFill: double.parse(litres.toStringAsFixed(0)),
-      ));
+      plan.add(
+        picks[i].copyWith(
+          litersToFill: double.parse(litres.toStringAsFixed(0)),
+        ),
+      );
     }
     return plan;
   }
@@ -264,8 +272,7 @@ class TripPlannerService {
   /// Samples [polyline] roughly every [intervalKm]. Carries the remainder
   /// forward (`accumulated -= intervalKm`) so spacing stays constant instead of
   /// drifting after each emitted point.
-  List<LatLng> samplePolyline(List<LatLng> polyline,
-      {double intervalKm = 20}) {
+  List<LatLng> samplePolyline(List<LatLng> polyline, {double intervalKm = 20}) {
     if (polyline.isEmpty) return [];
     final samples = [polyline.first];
     double accumulated = 0;
@@ -346,7 +353,11 @@ class TripPlannerService {
 
   /// Projects [p] onto [poly], returning both the shortest distance and the
   /// along-route distance of the projection (using precomputed [cumKm]).
-  _Projection _projectOntoRoute(LatLng p, List<LatLng> poly, List<double> cumKm) {
+  _Projection _projectOntoRoute(
+    LatLng p,
+    List<LatLng> poly,
+    List<double> cumKm,
+  ) {
     var bestDist = double.infinity;
     var bestAlong = 0.0;
     for (int i = 1; i < poly.length; i++) {
@@ -383,7 +394,8 @@ class TripPlannerService {
     const r = 6371.0;
     final dLat = _rad(b.latitude - a.latitude);
     final dLon = _rad(b.longitude - a.longitude);
-    final h = sin(dLat / 2) * sin(dLat / 2) +
+    final h =
+        sin(dLat / 2) * sin(dLat / 2) +
         cos(_rad(a.latitude)) *
             cos(_rad(b.latitude)) *
             sin(dLon / 2) *

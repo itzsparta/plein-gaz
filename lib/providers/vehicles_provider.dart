@@ -2,8 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/vehicles_store.dart';
 
-final vehiclesProvider =
-    AsyncNotifierProvider<VehiclesNotifier, List<Vehicle>>(
+final vehiclesProvider = AsyncNotifierProvider<VehiclesNotifier, List<Vehicle>>(
   VehiclesNotifier.new,
 );
 

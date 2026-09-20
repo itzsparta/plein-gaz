@@ -115,7 +115,8 @@ class ChargingStationCard extends StatelessWidget {
                           color: tierColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: tierColor.withValues(alpha: 0.35)),
+                            color: tierColor.withValues(alpha: 0.35),
+                          ),
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -132,7 +133,9 @@ class ChargingStationCard extends StatelessWidget {
                             Text(
                               'kW',
                               style: TextStyle(
-                                  color: context.txtDim, fontSize: 10),
+                                color: context.txtDim,
+                                fontSize: 10,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -154,8 +157,11 @@ class ChargingStationCard extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.electric_bolt,
-                                    size: 14, color: tierColor),
+                                Icon(
+                                  Icons.electric_bolt,
+                                  size: 14,
+                                  color: tierColor,
+                                ),
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
@@ -188,7 +194,9 @@ class ChargingStationCard extends StatelessWidget {
                             Text(
                               cs.ville,
                               style: TextStyle(
-                                  color: context.txtFaint, fontSize: 11),
+                                color: context.txtFaint,
+                                fontSize: 11,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -241,13 +249,15 @@ class ChargingStationCard extends StatelessWidget {
       child: Text(
         type,
         style: TextStyle(
-            color: color, fontSize: 10, fontWeight: FontWeight.w700),
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
 
-  Widget _tarifBadge(
-      BuildContext context, String tarification, bool accesFee) {
+  Widget _tarifBadge(BuildContext context, String tarification, bool accesFee) {
     final isGratuit = !accesFee;
     final color = isGratuit ? const Color(0xFF10B981) : context.txtMuted;
     final bg = isGratuit ? const Color(0x2210B981) : context.bg;
@@ -266,7 +276,10 @@ class ChargingStationCard extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-            color: color, fontSize: 10, fontWeight: FontWeight.w600),
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

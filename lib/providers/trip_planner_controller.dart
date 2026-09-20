@@ -9,8 +9,8 @@ import 'user_profile_provider.dart';
 
 final tripPlannerControllerProvider =
     NotifierProvider<TripPlannerController, TripPlanState>(
-  TripPlannerController.new,
-);
+      TripPlannerController.new,
+    );
 
 class TripPlannerController extends Notifier<TripPlanState> {
   late final TripPlannerService _service;
@@ -22,8 +22,7 @@ class TripPlannerController extends Notifier<TripPlanState> {
     return const TripPlanState();
   }
 
-  String get _country =>
-      ref.read(userProfileProvider).value?.country ?? 'FR';
+  String get _country => ref.read(userProfileProvider).value?.country ?? 'FR';
 
   void setDeparture(LatLng point, {String? label}) {
     state = state.copyWith(
@@ -57,8 +56,8 @@ class TripPlannerController extends Notifier<TripPlanState> {
 
   /// Toggles the selection: tapping the already-selected stop clears it.
   void selectStop(String? id) => state = state.copyWith(
-        selectedStopId: state.selectedStopId == id ? null : id,
-      );
+    selectedStopId: state.selectedStopId == id ? null : id,
+  );
 
   void setTankLiters(double liters) =>
       state = state.copyWith(tankLiters: liters.clamp(10, 200));
@@ -140,8 +139,11 @@ class TripPlannerController extends Notifier<TripPlanState> {
       var route = await _service.getRoute(dep, dest);
 
       state = state.copyWith(phase: TripPhase.stations);
-      final stops =
-          await _service.findStopsAlongRoute(route.polyline, fuel, conso);
+      final stops = await _service.findStopsAlongRoute(
+        route.polyline,
+        fuel,
+        conso,
+      );
 
       state = state.copyWith(phase: TripPhase.planning);
       final rangeKm = state.rangeKm(conso);
@@ -160,7 +162,9 @@ class TripPlannerController extends Notifier<TripPlanState> {
           route = await _service.getRoute(
             dep,
             dest,
-            waypoints: plan.map((s) => LatLng(s.station.lat, s.station.lon)).toList(),
+            waypoints: plan
+                .map((s) => LatLng(s.station.lat, s.station.lon))
+                .toList(),
           );
         } catch (_) {
           // Keep the direct route if the waypointed re-route fails.
@@ -190,10 +194,7 @@ class TripPlannerController extends Notifier<TripPlanState> {
   /// Logs a fill-up in the trips journal from [stop]. [legKm] is the distance
   /// covered for that leg and [litres] the amount filled (falls back to the
   /// stop's planned litres or the leg's consumption).
-  Future<void> saveTripFromStop(
-    TripStop stop, {
-    required double legKm,
-  }) async {
+  Future<void> saveTripFromStop(TripStop stop, {required double legKm}) async {
     final profile = await ref.read(userProfileProvider.future);
     final litres = stop.litersToFill ?? (legKm / 100 * profile.conso);
     final trip = Trip(

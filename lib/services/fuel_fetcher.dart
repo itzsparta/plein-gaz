@@ -25,7 +25,10 @@ const _fuelFields = <String, String>{
 /// Pre-compiled brand patterns — avoids rebuilding RegExp on every station.
 final _brandPatterns = <(RegExp, String)>[
   (RegExp(r'E\.?\s*LECLERC', caseSensitive: false), 'E.Leclerc'),
-  (RegExp(r'SYST[EÈ]ME\s*U|SUPER\s*U|HYPER\s*U', caseSensitive: false), 'Système U'),
+  (
+    RegExp(r'SYST[EÈ]ME\s*U|SUPER\s*U|HYPER\s*U', caseSensitive: false),
+    'Système U',
+  ),
   (RegExp(r'INTERMARCH[EÉ]', caseSensitive: false), 'Intermarché'),
   (RegExp(r'CARREFOUR\s*MARKET', caseSensitive: false), 'Carrefour Market'),
   (RegExp(r'CARREFOUR\s*CONTACT', caseSensitive: false), 'Carrefour Contact'),
@@ -34,7 +37,10 @@ final _brandPatterns = <(RegExp, String)>[
   (RegExp(r'CASINO', caseSensitive: false), 'Casino'),
   (RegExp(r'CORA', caseSensitive: false), 'Cora'),
   (RegExp(r'LIDL', caseSensitive: false), 'Lidl'),
-  (RegExp(r'TOTAL\s*ENERGIES|TOTALENERGIES', caseSensitive: false), 'TotalEnergies'),
+  (
+    RegExp(r'TOTAL\s*ENERGIES|TOTALENERGIES', caseSensitive: false),
+    'TotalEnergies',
+  ),
   (RegExp(r'TOTAL\s*ACCESS', caseSensitive: false), 'Total Access'),
   (RegExp(r'TOTAL', caseSensitive: false), 'Total'),
   (RegExp(r'ESSO\s*EXPRESS', caseSensitive: false), 'Esso Express'),
@@ -65,7 +71,8 @@ double _haversine(double lat1, double lon1, double lat2, double lon2) {
   const r = 6371.0;
   final dLat = (lat2 - lat1) * math.pi / 180;
   final dLon = (lon2 - lon1) * math.pi / 180;
-  final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+  final a =
+      math.sin(dLat / 2) * math.sin(dLat / 2) +
       math.cos(lat1 * math.pi / 180) *
           math.cos(lat2 * math.pi / 180) *
           math.sin(dLon / 2) *
@@ -81,12 +88,17 @@ const _selectFields =
     'gazole_maj,e10_maj,sp95_maj,sp98_maj,e85_maj,gplc_maj';
 
 Station? _recordToStation(
-    Map<String, dynamic> r, double userLat, double userLon) {
+  Map<String, dynamic> r,
+  double userLat,
+  double userLon,
+) {
   final geom = (r['geom'] as Map?) ?? const {};
-  final sLat = (geom['lat'] as num?)?.toDouble() ??
+  final sLat =
+      (geom['lat'] as num?)?.toDouble() ??
       double.tryParse('${r['latitude']}') ??
       double.nan;
-  final sLon = (geom['lon'] as num?)?.toDouble() ??
+  final sLon =
+      (geom['lon'] as num?)?.toDouble() ??
       double.tryParse('${r['longitude']}') ??
       double.nan;
   if (!sLat.isFinite || !sLon.isFinite) return null;
@@ -111,8 +123,10 @@ Station? _recordToStation(
 
   String asStr(dynamic v) => v == null ? '' : v.toString();
   final hours = asStr(r['horaires_jour']);
-  final automate24 =
-      RegExp(r'24\s*h.*24|24\/24|24\/7', caseSensitive: false).hasMatch(hours);
+  final automate24 = RegExp(
+    r'24\s*h.*24|24\/24|24\/7',
+    caseSensitive: false,
+  ).hasMatch(hours);
   final adresse = asStr(r['adresse']).trim();
   final services = asStr(r['services']);
 
@@ -129,7 +143,8 @@ Station? _recordToStation(
     lastUpdate: lastUpdate,
     amenities: parseAmenities(services),
     distanceKm: double.parse(
-        _haversine(userLat, userLon, sLat, sLon).toStringAsFixed(1)),
+      _haversine(userLat, userLon, sLat, sLon).toStringAsFixed(1),
+    ),
   );
 }
 
@@ -149,8 +164,10 @@ Future<List<Station>> _fetchStationsWhere({
   final selectEnc = Uri.encodeQueryComponent(_selectFields);
 
   Future<Map<String, dynamic>> fetchPage(int offset) async {
-    final uri = Uri.parse('$base?where=${Uri.encodeQueryComponent(where)}'
-        '&select=$selectEnc&limit=$pageSize&offset=$offset');
+    final uri = Uri.parse(
+      '$base?where=${Uri.encodeQueryComponent(where)}'
+      '&select=$selectEnc&limit=$pageSize&offset=$offset',
+    );
     final res = await httpGetRetry(uri);
     if (res.statusCode != 200) {
       throw Exception('Opendatasoft HTTP ${res.statusCode}');
@@ -170,12 +187,14 @@ Future<List<Station>> _fetchStationsWhere({
   }
 
   final firstData = await fetchPage(0);
-  final firstRecords =
-      (firstData['results'] as List? ?? []).cast<Map<String, dynamic>>();
+  final firstRecords = (firstData['results'] as List? ?? [])
+      .cast<Map<String, dynamic>>();
   final totalCount =
       (firstData['total_count'] as num?)?.toInt() ?? firstRecords.length;
-  final totalPagesNeeded =
-      math.min(maxPages, ((totalCount + pageSize - 1) / pageSize).ceil());
+  final totalPagesNeeded = math.min(
+    maxPages,
+    ((totalCount + pageSize - 1) / pageSize).ceil(),
+  );
 
   ingestPage(firstRecords);
   onProgress?.call(totalPagesNeeded <= 1 ? 1.0 : 1 / totalPagesNeeded);
@@ -184,13 +203,15 @@ Future<List<Station>> _fetchStationsWhere({
     var completed = 1;
     final futures = <Future<void>>[];
     for (int page = 1; page < totalPagesNeeded; page++) {
-      futures.add(fetchPage(page * pageSize).then((data) {
-        final records =
-            (data['results'] as List? ?? []).cast<Map<String, dynamic>>();
-        ingestPage(records);
-        completed++;
-        onProgress?.call(completed / totalPagesNeeded);
-      }));
+      futures.add(
+        fetchPage(page * pageSize).then((data) {
+          final records = (data['results'] as List? ?? [])
+              .cast<Map<String, dynamic>>();
+          ingestPage(records);
+          completed++;
+          onProgress?.call(completed / totalPagesNeeded);
+        }),
+      );
     }
     await Future.wait(futures);
   }
@@ -216,8 +237,7 @@ Future<List<Station>> fetchStationsNearby({
   void Function(double)? onProgress,
   void Function(List<Station>)? onPartial,
 }) async {
-  final where =
-      "within_distance(geom, geom'POINT($lon $lat)', ${radiusKm}km)";
+  final where = "within_distance(geom, geom'POINT($lon $lat)', ${radiusKm}km)";
   return _fetchStationsWhere(
     where: where,
     userLat: lat,
@@ -284,7 +304,11 @@ Future<void> _saveOsmBrandCache() async {
 /// resolved brands and only query Overpass for new stations. If all stations
 /// are cached, returns synchronously without hitting the network.
 Future<List<Station>> enrichStationsWithOsm(
-    List<Station> stations, double lat, double lon, double radiusKm) async {
+  List<Station> stations,
+  double lat,
+  double lon,
+  double radiusKm,
+) async {
   final cache = await _loadOsmBrandCache();
   final working = [...stations];
   var changed = false;
@@ -297,8 +321,7 @@ Future<List<Station>> enrichStationsWithOsm(
     }
   }
 
-  final uncachedCount =
-      working.where((s) => !cache.containsKey(s.id)).length;
+  final uncachedCount = working.where((s) => !cache.containsKey(s.id)).length;
   if (uncachedCount == 0) {
     return changed ? working : stations;
   }
@@ -329,7 +352,11 @@ class _OsmFuel {
 /// Queries Overpass API for `amenity=fuel` nodes within [radiusKm] and sets
 /// [Station.brand] on the closest match (< 200m). Free, no API key.
 Future<void> _enrichWithOsmBrands(
-    List<Station> stations, double lat, double lon, double radiusKm) async {
+  List<Station> stations,
+  double lat,
+  double lon,
+  double radiusKm,
+) async {
   final radiusM = (radiusKm * 1000).round();
   const query = '''[out:json][timeout:20];
 node["amenity"="fuel"](around:{R},{LAT},{LON});
@@ -363,8 +390,8 @@ out tags center 500;''';
   if (res == null || res.statusCode != 200) return;
 
   final data = jsonDecode(res.body) as Map<String, dynamic>;
-  final elements =
-      (data['elements'] as List? ?? []).cast<Map<String, dynamic>>();
+  final elements = (data['elements'] as List? ?? [])
+      .cast<Map<String, dynamic>>();
   final osm = <_OsmFuel>[];
 
   for (final el in elements) {

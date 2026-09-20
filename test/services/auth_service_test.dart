@@ -12,12 +12,15 @@ void main() {
       expect(mockAuth.currentUser!.isAnonymous, isTrue);
     });
 
-    test('signInAnonymously ne crée pas de second user si déjà connecté', () async {
-      final mockAuth = MockFirebaseAuth(signedIn: true);
-      final service = AuthService(auth: mockAuth);
-      final userBefore = mockAuth.currentUser;
-      await service.signInAnonymously();
-      expect(mockAuth.currentUser, equals(userBefore));
-    });
+    test(
+      'signInAnonymously ne crée pas de second user si déjà connecté',
+      () async {
+        final mockAuth = MockFirebaseAuth(signedIn: true);
+        final service = AuthService(auth: mockAuth);
+        final userBefore = mockAuth.currentUser;
+        await service.signInAnonymously();
+        expect(mockAuth.currentUser, equals(userBefore));
+      },
+    );
   });
 }

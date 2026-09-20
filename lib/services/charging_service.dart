@@ -24,7 +24,8 @@ class _CacheEntry {
   final List<ChargingStation> stations;
   final DateTime savedAt;
   _CacheEntry(this.stations) : savedAt = DateTime.now();
-  bool get isStale => DateTime.now().difference(savedAt) > const Duration(minutes: 30);
+  bool get isStale =>
+      DateTime.now().difference(savedAt) > const Duration(minutes: 30);
 }
 
 final _cache = <String, _CacheEntry>{};
@@ -58,7 +59,8 @@ double _haversine(double lat1, double lon1, double lat2, double lon2) {
   const r = 6371.0;
   final dLat = (lat2 - lat1) * math.pi / 180;
   final dLon = (lon2 - lon1) * math.pi / 180;
-  final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+  final a =
+      math.sin(dLat / 2) * math.sin(dLat / 2) +
       math.cos(lat1 * math.pi / 180) *
           math.cos(lat2 * math.pi / 180) *
           math.sin(dLon / 2) *
@@ -94,12 +96,14 @@ Future<List<ChargingStation>> fetchChargingInBbox({
       // onStale signals that returned data is from cache.
       // Caller must NOT call notifyListeners() here — stations aren't updated yet.
       onStale?.call();
-      unawaited(_fetchAndCacheBbox(
-        bbox: bbox,
-        cells: cells,
-        userLat: userLat,
-        userLon: userLon,
-      ));
+      unawaited(
+        _fetchAndCacheBbox(
+          bbox: bbox,
+          cells: cells,
+          userLat: userLat,
+          userLon: userLon,
+        ),
+      );
     }
     return merged;
   }
@@ -116,7 +120,10 @@ Future<List<ChargingStation>> fetchChargingInBbox({
 }
 
 List<ChargingStation> _mergeCells(
-    Set<String> cells, double userLat, double userLon) {
+  Set<String> cells,
+  double userLat,
+  double userLon,
+) {
   final seen = <String>{};
   final out = <ChargingStation>[];
   for (final key in cells) {
@@ -142,7 +149,8 @@ Future<List<ChargingStation>> _fetchAndCacheBbox({
   final e = bbox.east.toStringAsFixed(6);
   final s = bbox.south.toStringAsFixed(6);
   final n = bbox.north.toStringAsFixed(6);
-  final where = "consolidated_latitude >= $s "
+  final where =
+      "consolidated_latitude >= $s "
       "AND consolidated_latitude <= $n "
       "AND consolidated_longitude >= $w "
       "AND consolidated_longitude <= $e "
@@ -154,8 +162,9 @@ Future<List<ChargingStation>> _fetchAndCacheBbox({
 
   Future<Map<String, dynamic>> fetchPage(int offset) async {
     final uri = Uri.parse(
-        '$_kBase?where=${Uri.encodeQueryComponent(where)}'
-        '&select=$selectEnc&limit=$pageSize&offset=$offset');
+      '$_kBase?where=${Uri.encodeQueryComponent(where)}'
+      '&select=$selectEnc&limit=$pageSize&offset=$offset',
+    );
     final res = await http.get(uri).timeout(const Duration(seconds: 10));
     if (res.statusCode != 200) throw Exception('IRVE HTTP ${res.statusCode}');
     return jsonDecode(res.body) as Map<String, dynamic>;
@@ -177,8 +186,8 @@ Future<List<ChargingStation>> _fetchAndCacheBbox({
   }
 
   final firstData = await fetchPage(0);
-  final firstRecords =
-      (firstData['results'] as List? ?? []).cast<Map<String, dynamic>>();
+  final firstRecords = (firstData['results'] as List? ?? [])
+      .cast<Map<String, dynamic>>();
   final total =
       (firstData['total_count'] as num?)?.toInt() ?? firstRecords.length;
   final pages = math.min(10, ((total + pageSize - 1) / pageSize).ceil());
@@ -190,8 +199,8 @@ Future<List<ChargingStation>> _fetchAndCacheBbox({
   if (pages > 1 && firstRecords.length >= pageSize) {
     for (int p = 1; p < pages; p++) {
       final data = await fetchPage(p * pageSize);
-      final records =
-          (data['results'] as List? ?? []).cast<Map<String, dynamic>>();
+      final records = (data['results'] as List? ?? [])
+          .cast<Map<String, dynamic>>();
       ingest(records);
       onProgress?.call((p + 1) / pages);
       onPartial?.call(List.unmodifiable(accumulated));
@@ -206,11 +215,13 @@ Future<List<ChargingStation>> _fetchAndCacheBbox({
     final cellLat = int.parse(parts[0]) * 0.005;
     final cellLon = int.parse(parts[1]) * 0.005;
     final cellStations = result
-        .where((s) =>
-            s.lat >= cellLat &&
-            s.lat < cellLat + 0.005 &&
-            s.lon >= cellLon &&
-            s.lon < cellLon + 0.005)
+        .where(
+          (s) =>
+              s.lat >= cellLat &&
+              s.lat < cellLat + 0.005 &&
+              s.lon >= cellLon &&
+              s.lon < cellLon + 0.005,
+        )
         .toList();
     _cache[key] = _CacheEntry(cellStations);
   }

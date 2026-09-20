@@ -33,10 +33,7 @@ class PreferencesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Thème',
-            style: TextStyle(fontSize: 12, color: context.txtDim),
-          ),
+          Text('Thème', style: TextStyle(fontSize: 12, color: context.txtDim)),
           const SizedBox(height: 8),
           SizedBox(
             height: 84,
@@ -84,10 +81,12 @@ class PreferencesCard extends StatelessWidget {
                   isDense: true,
                   style: TextStyle(fontSize: 13, color: context.txt),
                   items: const [5, 10, 15, 25, 50]
-                      .map((r) => DropdownMenuItem<double>(
-                            value: r.toDouble(),
-                            child: Text('$r km'),
-                          ))
+                      .map(
+                        (r) => DropdownMenuItem<double>(
+                          value: r.toDouble(),
+                          child: Text('$r km'),
+                        ),
+                      )
                       .toList(),
                   onChanged: onRadiusChanged,
                 ),
@@ -123,8 +122,9 @@ class _ThemeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceBg =
-        isDark ? const Color(0xFF0E1630) : const Color(0xFFF1F5F9);
+    final surfaceBg = isDark
+        ? const Color(0xFF0E1630)
+        : const Color(0xFFF1F5F9);
 
     return Expanded(
       child: GestureDetector(
@@ -137,10 +137,7 @@ class _ThemeOption extends StatelessWidget {
                 ? LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      color,
-                      Color.lerp(color, Colors.black, 0.30)!,
-                    ],
+                    colors: [color, Color.lerp(color, Colors.black, 0.30)!],
                   )
                 : LinearGradient(colors: [surfaceBg, surfaceBg]),
             borderRadius: BorderRadius.circular(14),

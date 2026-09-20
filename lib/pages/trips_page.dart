@@ -71,7 +71,8 @@ class _TripsPageState extends ConsumerState<TripsPage> {
     if (_vehicleFilter != null &&
         !vehicles.any((v) => v.id == _vehicleFilter)) {
       WidgetsBinding.instance.addPostFrameCallback(
-          (_) => setState(() => _vehicleFilter = null));
+        (_) => setState(() => _vehicleFilter = null),
+      );
     }
 
     return all.where((t) {
@@ -86,8 +87,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
   List<TripMonthGroup> _buildGroups(List<Trip> trips) {
     final map = <String, List<Trip>>{};
     for (final t in trips) {
-      final key =
-          '${t.date.year}-${t.date.month.toString().padLeft(2, '0')}';
+      final key = '${t.date.year}-${t.date.month.toString().padLeft(2, '0')}';
       (map[key] ??= []).add(t);
     }
     final keys = map.keys.toList()..sort((a, b) => b.compareTo(a));
@@ -109,14 +109,12 @@ class _TripsPageState extends ConsumerState<TripsPage> {
       isScrollControlled: true,
       backgroundColor: context.card,
       shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(16))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (_) => AddTripSheet(
         vehicles: vehicles,
-        defaultVehicleId:
-            ref.read(userProfileProvider).value?.activeVehicleId,
-        defaultFuel:
-            ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
+        defaultVehicleId: ref.read(userProfileProvider).value?.activeVehicleId,
+        defaultFuel: ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
       ),
     );
     if (result != null) {
@@ -135,13 +133,12 @@ class _TripsPageState extends ConsumerState<TripsPage> {
       isScrollControlled: true,
       backgroundColor: context.card,
       shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(16))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (_) => AddTripSheet(
         initialTrip: t,
         vehicles: vehicles,
-        defaultFuel:
-            ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
+        defaultFuel: ref.read(userProfileProvider).value?.fuel ?? Fuels.gazole,
         onDelete: () async {
           await TripStore.remove(t.id);
           unawaited(_load());
@@ -161,12 +158,16 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         title: const Text('Supprimer ce trajet ?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Annuler')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Supprimer',
-                  style: TextStyle(color: Color(0xFFEF4444)))),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'Supprimer',
+              style: TextStyle(color: Color(0xFFEF4444)),
+            ),
+          ),
         ],
       ),
     );
@@ -182,8 +183,8 @@ class _TripsPageState extends ConsumerState<TripsPage> {
       isScrollControlled: true,
       backgroundColor: context.card,
       shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(16))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (_) => const VehiclesManagerSheet(),
     );
   }
@@ -238,56 +239,58 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         title: const Text('Mes trajets'),
         backgroundColor: context.bg,
         actions: [
-          Consumer(builder: (context, ref, _) {
-            return IconButton(
-              icon: const Icon(Icons.file_download_outlined),
-              tooltip: 'Exporter',
-              onPressed: () async {
-                final ctx = context;
-                final isPro = ref.read(proStatusProvider).value ?? false;
-                if (!isPro) {
+          Consumer(
+            builder: (context, ref, _) {
+              return IconButton(
+                icon: const Icon(Icons.file_download_outlined),
+                tooltip: 'Exporter',
+                onPressed: () async {
+                  final ctx = context;
+                  final isPro = ref.read(proStatusProvider).value ?? false;
+                  if (!isPro) {
+                    if (!ctx.mounted) return;
+                    // ignore: use_build_context_synchronously
+                    await PaywallSheet.show(ctx);
+                    return;
+                  }
+                  if (filtered.isEmpty) {
+                    if (!ctx.mounted) return;
+                    // ignore: use_build_context_synchronously
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(content: Text('Aucun trajet à exporter')),
+                    );
+                    return;
+                  }
                   if (!ctx.mounted) return;
                   // ignore: use_build_context_synchronously
-                  await PaywallSheet.show(ctx);
-                  return;
-                }
-                if (filtered.isEmpty) {
-                  if (!ctx.mounted) return;
-                  // ignore: use_build_context_synchronously
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Aucun trajet à exporter')),
+                  await showModalBottomSheet(
+                    context: ctx,
+                    builder: (_) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.table_chart),
+                          title: const Text('Export CSV'),
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            await ExportService().exportCsv(filtered);
+                          },
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.picture_as_pdf),
+                          title: const Text('Export PDF'),
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            await ExportService().exportPdf(filtered);
+                          },
+                        ),
+                      ],
+                    ),
                   );
-                  return;
-                }
-                if (!ctx.mounted) return;
-                // ignore: use_build_context_synchronously
-                await showModalBottomSheet(
-                  context: ctx,
-                  builder: (_) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.table_chart),
-                        title: const Text('Export CSV'),
-                        onTap: () async {
-                          Navigator.pop(ctx);
-                          await ExportService().exportCsv(filtered);
-                        },
-                      ),
-                      ListTile(
-                        leading: const Icon(Icons.picture_as_pdf),
-                        title: const Text('Export PDF'),
-                        onTap: () async {
-                          Navigator.pop(ctx);
-                          await ExportService().exportPdf(filtered);
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          }),
+                },
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.directions_car_outlined),
             tooltip: 'Gérer les véhicules',
@@ -303,17 +306,16 @@ class _TripsPageState extends ConsumerState<TripsPage> {
       ),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 350),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: child,
-        ),
+        transitionBuilder: (child, animation) =>
+            FadeTransition(opacity: animation, child: child),
         child: trips == null
             ? Column(
                 key: const ValueKey('loading'),
                 children: [
                   LinearProgressIndicator(
-                      color: const Color(0xFF3B82F6),
-                      backgroundColor: context.field),
+                    color: const Color(0xFF3B82F6),
+                    backgroundColor: context.field,
+                  ),
                   const Spacer(),
                 ],
               )
@@ -322,15 +324,13 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                 children: [
                   CombinedFilterBar(
                     selectedPeriod: _period,
-                    onPeriodChanged: (p) =>
-                        setState(() => _period = p),
+                    onPeriodChanged: (p) => setState(() => _period = p),
                     vehicles: vehicles,
                     selectedVehicle: _vehicleFilter,
                     onVehicleChanged: (id) =>
                         setState(() => _vehicleFilter = id),
                   ),
-                  Expanded(
-                      child: _body(trips, filtered, vehicles)),
+                  Expanded(child: _body(trips, filtered, vehicles)),
                 ],
               ),
       ),
@@ -338,7 +338,10 @@ class _TripsPageState extends ConsumerState<TripsPage> {
   }
 
   Widget _body(
-      List<Trip> allTrips, List<Trip> filtered, List<Vehicle> vehicles) {
+    List<Trip> allTrips,
+    List<Trip> filtered,
+    List<Vehicle> vehicles,
+  ) {
     if (filtered.isEmpty) {
       return Center(
         child: Padding(
@@ -352,16 +355,14 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                 allTrips.isEmpty
                     ? 'Aucun trajet enregistré'
                     : 'Aucun trajet sur cette période',
-                style:
-                    TextStyle(color: context.txtMuted, fontSize: 15),
+                style: TextStyle(color: context.txtMuted, fontSize: 15),
               ),
               const SizedBox(height: 6),
               if (allTrips.isEmpty) ...[
                 Text(
                   'Ajoute tes pleins et déplacements\npour suivre tes dépenses carburant.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: context.txtDim, fontSize: 12),
+                  style: TextStyle(color: context.txtDim, fontSize: 12),
                 ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
@@ -372,7 +373,9 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                     backgroundColor: kBlue,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 12),
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                   ),
                 ),
               ],
@@ -391,10 +394,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
           SliverToBoxAdapter(child: SparklineCard(trips: filtered)),
         if (vehicles.length >= 2)
           SliverToBoxAdapter(
-            child: VehicleComparisonCard(
-              trips: filtered,
-              vehicles: vehicles,
-            ),
+            child: VehicleComparisonCard(trips: filtered, vehicles: vehicles),
           ),
         for (int gi = 0; gi < groups.length; gi++) ...[
           SliverToBoxAdapter(

@@ -34,8 +34,11 @@ class OfflineBannerOverlay extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.cloud_off,
-                          size: 14, color: Colors.white),
+                      const Icon(
+                        Icons.cloud_off,
+                        size: 14,
+                        color: Colors.white,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         l10n.offlineBanner,

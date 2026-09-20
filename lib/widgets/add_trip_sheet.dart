@@ -54,16 +54,15 @@ class _AddTripSheetState extends State<AddTripSheet> {
       _fuel = t.fuel;
       _vehicleId = t.vehicleId;
       _kmCtrl = TextEditingController(
-          text: t.km > 0 ? t.km.toStringAsFixed(0) : '');
-      _litresCtrl =
-          TextEditingController(text: t.litres.toStringAsFixed(2));
-      _priceCtrl =
-          TextEditingController(text: t.priceLitre.toStringAsFixed(3));
-      _stationCtrl =
-          TextEditingController(text: t.stationName ?? '');
+        text: t.km > 0 ? t.km.toStringAsFixed(0) : '',
+      );
+      _litresCtrl = TextEditingController(text: t.litres.toStringAsFixed(2));
+      _priceCtrl = TextEditingController(text: t.priceLitre.toStringAsFixed(3));
+      _stationCtrl = TextEditingController(text: t.stationName ?? '');
       _noteCtrl = TextEditingController(text: t.note ?? '');
       _odometerCtrl = TextEditingController(
-          text: t.odometer != null ? t.odometer!.toStringAsFixed(0) : '');
+        text: t.odometer != null ? t.odometer!.toStringAsFixed(0) : '',
+      );
       _fullTank = t.fullTank;
     } else {
       // New trip — pick defaults from profile / single vehicle
@@ -72,8 +71,7 @@ class _AddTripSheetState extends State<AddTripSheet> {
           : Fuels.gazole;
       // Pré-sélection : véhicule actif du profil, sinon unique véhicule.
       final defaultId = widget.defaultVehicleId;
-      final matches =
-          widget.vehicles.where((v) => v.id == defaultId).toList();
+      final matches = widget.vehicles.where((v) => v.id == defaultId).toList();
       final Vehicle? preselect = matches.isNotEmpty
           ? matches.first
           : (widget.vehicles.length == 1 ? widget.vehicles.first : null);
@@ -109,10 +107,8 @@ class _AddTripSheetState extends State<AddTripSheet> {
   }
 
   double get _liveCost {
-    final l =
-        double.tryParse(_litresCtrl.text.replaceAll(',', '.')) ?? 0;
-    final p =
-        double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
+    final l = double.tryParse(_litresCtrl.text.replaceAll(',', '.')) ?? 0;
+    final p = double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
     return l * p;
   }
 
@@ -165,8 +161,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer',
-                style: TextStyle(color: Color(0xFFEF4444))),
+            child: const Text(
+              'Supprimer',
+              style: TextStyle(color: Color(0xFFEF4444)),
+            ),
           ),
         ],
       ),
@@ -178,19 +176,20 @@ class _AddTripSheetState extends State<AddTripSheet> {
   }
 
   void _submit() {
-    final km =
-        double.tryParse(_kmCtrl.text.replaceAll(',', '.')) ?? 0;
-    final litres =
-        double.tryParse(_litresCtrl.text.replaceAll(',', '.')) ?? 0;
-    final price =
-        double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
+    final km = double.tryParse(_kmCtrl.text.replaceAll(',', '.')) ?? 0;
+    final litres = double.tryParse(_litresCtrl.text.replaceAll(',', '.')) ?? 0;
+    final price = double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
 
     if (litres <= 0 || price <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_isElectric
-            ? 'Remplis au moins les kWh et le prix par kWh'
-            : 'Remplis au moins les litres et le prix par litre'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isElectric
+                ? 'Remplis au moins les kWh et le prix par kWh'
+                : 'Remplis au moins les litres et le prix par litre',
+          ),
+        ),
+      );
       return;
     }
 
@@ -198,8 +197,7 @@ class _AddTripSheetState extends State<AddTripSheet> {
     Navigator.pop(
       context,
       Trip(
-        id: orig?.id ??
-            DateTime.now().millisecondsSinceEpoch.toString(),
+        id: orig?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
         date: _date,
         km: km,
         litres: litres,
@@ -209,10 +207,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
         stationName: _stationCtrl.text.trim().isEmpty
             ? null
             : _stationCtrl.text.trim(),
-        note: _noteCtrl.text.trim().isEmpty
-            ? null
-            : _noteCtrl.text.trim(),
-        odometer: double.tryParse(_odometerCtrl.text.replaceAll(',', '.').replaceAll(' ', '')),
+        note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+        odometer: double.tryParse(
+          _odometerCtrl.text.replaceAll(',', '.').replaceAll(' ', ''),
+        ),
         fullTank: _fullTank,
       ),
     );
@@ -223,7 +221,11 @@ class _AddTripSheetState extends State<AddTripSheet> {
     final cost = _liveCost;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+        16,
+        16,
+        16,
+        MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -238,9 +240,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
                         ? (_isEdit ? 'Modifier la charge' : 'Nouvelle charge')
                         : (_isEdit ? 'Modifier le plein' : 'Nouveau plein'),
                     style: TextStyle(
-                        color: context.txt,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold),
+                      color: context.txt,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 // Live total cost badge
@@ -250,7 +253,9 @@ class _AddTripSheetState extends State<AddTripSheet> {
                       ? Container(
                           key: const ValueKey('badge'),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: kBlue.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(20),
@@ -258,9 +263,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
                           child: Text(
                             '= ${cost.toStringAsFixed(2)} €',
                             style: const TextStyle(
-                                color: kBlue,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14),
+                              color: kBlue,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
                           ),
                         )
                       : const SizedBox.shrink(key: ValueKey('empty')),
@@ -281,17 +287,17 @@ class _AddTripSheetState extends State<AddTripSheet> {
                 isExpanded: true,
                 items: [
                   const DropdownMenuItem(
-                      value: null, child: Text('Non assigné')),
-                  ...widget.vehicles.map((v) => DropdownMenuItem(
-                        value: v.id,
-                        child: Text(v.name),
-                      )),
+                    value: null,
+                    child: Text('Non assigné'),
+                  ),
+                  ...widget.vehicles.map(
+                    (v) => DropdownMenuItem(value: v.id, child: Text(v.name)),
+                  ),
                 ],
                 onChanged: (id) => setState(() {
                   _vehicleId = id;
                   if (id != null) {
-                    final v =
-                        widget.vehicles.firstWhere((v) => v.id == id);
+                    final v = widget.vehicles.firstWhere((v) => v.id == id);
                     _fuel = v.fuel;
                   }
                 }),
@@ -305,12 +311,12 @@ class _AddTripSheetState extends State<AddTripSheet> {
                   ? _fuel
                   : stationFuelOrder.first,
               decoration: const InputDecoration(
-                  labelText: 'Carburant',
-                  border: OutlineInputBorder()),
+                labelText: 'Carburant',
+                border: OutlineInputBorder(),
+              ),
               isExpanded: true,
               items: stationFuelOrder
-                  .map((f) =>
-                      DropdownMenuItem(value: f, child: Text(f)))
+                  .map((f) => DropdownMenuItem(value: f, child: Text(f)))
                   .toList(),
               onChanged: (v) {
                 if (v != null) setState(() => _fuel = v);
@@ -325,11 +331,13 @@ class _AddTripSheetState extends State<AddTripSheet> {
                   child: TextField(
                     controller: _litresCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true),
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
-                        labelText: _isElectric ? 'kWh' : 'Litres',
-                        suffixText: _isElectric ? 'kWh' : 'L',
-                        border: const OutlineInputBorder()),
+                      labelText: _isElectric ? 'kWh' : 'Litres',
+                      suffixText: _isElectric ? 'kWh' : 'L',
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -337,11 +345,13 @@ class _AddTripSheetState extends State<AddTripSheet> {
                   child: TextField(
                     controller: _priceCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true),
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
-                        labelText: _isElectric ? 'Prix / kWh' : 'Prix / L',
-                        suffixText: '€',
-                        border: const OutlineInputBorder()),
+                      labelText: _isElectric ? 'Prix / kWh' : 'Prix / L',
+                      suffixText: '€',
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                 ),
               ],
@@ -353,9 +363,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
               controller: _kmCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                  labelText: 'Kilomètres parcourus (optionnel)',
-                  suffixText: 'km',
-                  border: OutlineInputBorder()),
+                labelText: 'Kilomètres parcourus (optionnel)',
+                suffixText: 'km',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -364,9 +375,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
               controller: _odometerCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                  labelText: 'Kilométrage compteur (optionnel)',
-                  suffixText: 'km',
-                  border: OutlineInputBorder()),
+                labelText: 'Kilométrage compteur (optionnel)',
+                suffixText: 'km',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -374,7 +386,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
             GestureDetector(
               onTap: () => setState(() => _fullTank = !_fullTank),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(color: context.border),
                   borderRadius: BorderRadius.circular(4),
@@ -387,11 +402,11 @@ class _AddTripSheetState extends State<AddTripSheet> {
                     Icon(
                       _isElectric
                           ? (_fullTank
-                              ? Icons.ev_station
-                              : Icons.ev_station_outlined)
+                                ? Icons.ev_station
+                                : Icons.ev_station_outlined)
                           : (_fullTank
-                              ? Icons.local_gas_station
-                              : Icons.local_gas_station_outlined),
+                                ? Icons.local_gas_station
+                                : Icons.local_gas_station_outlined),
                       size: 18,
                       color: _fullTank ? kBlue : context.txtMuted,
                     ),
@@ -421,9 +436,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
             TextField(
               controller: _stationCtrl,
               decoration: const InputDecoration(
-                  labelText: 'Station (optionnel)',
-                  prefixIcon: Icon(Icons.local_gas_station),
-                  border: OutlineInputBorder()),
+                labelText: 'Station (optionnel)',
+                prefixIcon: Icon(Icons.local_gas_station),
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -431,9 +447,10 @@ class _AddTripSheetState extends State<AddTripSheet> {
             TextField(
               controller: _noteCtrl,
               decoration: const InputDecoration(
-                  labelText: 'Note (optionnel)',
-                  prefixIcon: Icon(Icons.note_outlined),
-                  border: OutlineInputBorder()),
+                labelText: 'Note (optionnel)',
+                prefixIcon: Icon(Icons.note_outlined),
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -443,25 +460,32 @@ class _AddTripSheetState extends State<AddTripSheet> {
               borderRadius: BorderRadius.circular(4),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 13),
+                  horizontal: 14,
+                  vertical: 13,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(color: context.border),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.calendar_today_outlined,
-                        size: 18, color: context.txtMuted),
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: 18,
+                      color: context.txtMuted,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         _dateLabel(),
-                        style:
-                            TextStyle(color: context.txt, fontSize: 14),
+                        style: TextStyle(color: context.txt, fontSize: 14),
                       ),
                     ),
-                    Icon(Icons.edit_outlined,
-                        size: 14, color: context.txtFaint),
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 14,
+                      color: context.txtFaint,
+                    ),
                   ],
                 ),
               ),
@@ -478,8 +502,7 @@ class _AddTripSheetState extends State<AddTripSheet> {
                 style: FilledButton.styleFrom(
                   backgroundColor: kBlue,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
             ),
@@ -489,10 +512,14 @@ class _AddTripSheetState extends State<AddTripSheet> {
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   onPressed: _confirmDelete,
-                  icon: const Icon(Icons.delete_outline,
-                      color: Color(0xFFEF4444)),
-                  label: const Text('Supprimer ce plein',
-                      style: TextStyle(color: Color(0xFFEF4444))),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Color(0xFFEF4444),
+                  ),
+                  label: const Text(
+                    'Supprimer ce plein',
+                    style: TextStyle(color: Color(0xFFEF4444)),
+                  ),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFFEF4444)),
                     padding: const EdgeInsets.symmetric(vertical: 14),

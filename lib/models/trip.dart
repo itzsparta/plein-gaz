@@ -56,18 +56,18 @@ abstract class Trip with _$Trip {
   double get consoL100 => km > 0 ? litres / km * 100 : 0;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'km': km,
-        'litres': litres,
-        'priceLitre': priceLitre,
-        'fuel': fuel,
-        if (vehicleId != null) 'vehicleId': vehicleId,
-        'stationName': stationName,
-        'note': note,
-        if (odometer != null) 'odometer': odometer,
-        'fullTank': fullTank,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'km': km,
+    'litres': litres,
+    'priceLitre': priceLitre,
+    'fuel': fuel,
+    if (vehicleId != null) 'vehicleId': vehicleId,
+    'stationName': stationName,
+    'note': note,
+    if (odometer != null) 'odometer': odometer,
+    'fullTank': fullTank,
+  };
 }
 
 class TripStore {

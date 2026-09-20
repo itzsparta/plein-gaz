@@ -140,9 +140,15 @@ class _IdentityRow extends StatelessWidget {
                   ),
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
-                  suffixIcon: Icon(Icons.edit, size: 13, color: context.txtFaint),
-                  suffixIconConstraints:
-                      const BoxConstraints(minWidth: 22, minHeight: 22),
+                  suffixIcon: Icon(
+                    Icons.edit,
+                    size: 13,
+                    color: context.txtFaint,
+                  ),
+                  suffixIconConstraints: const BoxConstraints(
+                    minWidth: 22,
+                    minHeight: 22,
+                  ),
                 ),
               ),
               if (userEmail != null) ...[

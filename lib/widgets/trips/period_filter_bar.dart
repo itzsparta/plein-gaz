@@ -20,25 +20,29 @@ class PeriodFilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         children: TripPeriod.values
-            .map((p) => Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    label: Text(p.label,
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: selected == p
-                                ? Colors.white
-                                : context.txtMuted)),
-                    selected: selected == p,
-                    onSelected: (_) => onChanged(p),
-                    selectedColor: kBlue,
-                    backgroundColor: context.field,
-                    side: BorderSide(
-                        color: selected == p ? kBlue : context.border),
-                    visualDensity: VisualDensity.compact,
-                    showCheckmark: false,
+            .map(
+              (p) => Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  label: Text(
+                    p.label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: selected == p ? Colors.white : context.txtMuted,
+                    ),
                   ),
-                ))
+                  selected: selected == p,
+                  onSelected: (_) => onChanged(p),
+                  selectedColor: kBlue,
+                  backgroundColor: context.field,
+                  side: BorderSide(
+                    color: selected == p ? kBlue : context.border,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  showCheckmark: false,
+                ),
+              ),
+            )
             .toList(),
       ),
     );

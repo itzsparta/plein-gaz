@@ -52,9 +52,7 @@ Future<void> main() async {
   await bootstrapWithSentry(() {
     runApp(
       ProviderScope(
-        overrides: [
-          purchaseServiceProvider.overrideWithValue(purchaseService),
-        ],
+        overrides: [purchaseServiceProvider.overrideWithValue(purchaseService)],
         child: const CarbuSimulApp(),
       ),
     );

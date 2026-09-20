@@ -7,20 +7,19 @@ Station _makeStation({
   String ville = '',
   Map<String, double> prices = const {'Gazole': 1.8},
   double distanceKm = 0,
-}) =>
-    Station(
-      id: id,
-      lat: 48.85,
-      lon: 2.35,
-      cp: '75001',
-      adresse: '',
-      ville: ville,
-      brand: brand,
-      prices: prices,
-      automate24: false,
-      lastUpdate: null,
-      distanceKm: distanceKm,
-    );
+}) => Station(
+  id: id,
+  lat: 48.85,
+  lon: 2.35,
+  cp: '75001',
+  adresse: '',
+  ville: ville,
+  brand: brand,
+  prices: prices,
+  automate24: false,
+  lastUpdate: null,
+  distanceKm: distanceKm,
+);
 
 void main() {
   // ────────────────────────────────────────────────────────────
@@ -138,10 +137,7 @@ void main() {
     });
 
     test('brand a priorité sur ville', () {
-      expect(
-        _makeStation(brand: 'Shell', ville: 'Lyon').displayName,
-        'Shell',
-      );
+      expect(_makeStation(brand: 'Shell', ville: 'Lyon').displayName, 'Shell');
     });
   });
 
@@ -177,15 +173,14 @@ void main() {
       double km = 100,
       double litres = 7,
       double priceLitre = 1.8,
-    }) =>
-        Trip(
-          id: '1',
-          date: DateTime(2024),
-          km: km,
-          litres: litres,
-          priceLitre: priceLitre,
-          fuel: 'Gazole',
-        );
+    }) => Trip(
+      id: '1',
+      date: DateTime(2024),
+      km: km,
+      litres: litres,
+      priceLitre: priceLitre,
+      fuel: 'Gazole',
+    );
 
     test('cost = litres * priceLitre', () {
       expect(makeTrip(litres: 7, priceLitre: 1.8).cost, closeTo(12.6, 0.001));
@@ -213,7 +208,11 @@ void main() {
     });
 
     test('fromJson tolère des champs manquants', () {
-      final t = Trip.fromJson({'id': '42', 'fuel': 'SP95', 'date': '2024-01-01T00:00:00.000'});
+      final t = Trip.fromJson({
+        'id': '42',
+        'fuel': 'SP95',
+        'date': '2024-01-01T00:00:00.000',
+      });
       expect(t.km, 0);
       expect(t.litres, 0);
       expect(t.priceLitre, 0);

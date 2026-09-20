@@ -11,6 +11,7 @@ abstract class GeocodedAddress with _$GeocodedAddress {
     required double lat,
     required double lon,
     required String label,
+
     /// ISO-3166-1 alpha-2 country code (e.g. "fr", "be").
     required String countryCode,
     @Default('') String subtitle,

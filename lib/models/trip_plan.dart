@@ -8,13 +8,7 @@ part 'trip_plan.freezed.dart';
 
 /// Distinct phases of a trip computation, surfaced to the UI so the loading
 /// indicator can name what is currently running instead of a generic spinner.
-enum TripPhase {
-  idle,
-  geocoding,
-  routing,
-  stations,
-  planning,
-}
+enum TripPhase { idle, geocoding, routing, stations, planning }
 
 /// A fuel station candidate along a planned route, with the off-route detour
 /// already factored in.

@@ -12,7 +12,9 @@ class PurchaseService {
   /// Configure RevenueCat. [userId] is optional — omit for anonymous session.
   /// Must be called once at app startup, before any other Purchases calls.
   Future<void> configure(String? userId) async {
-    final apiKey = (!kIsWeb && Platform.isIOS) ? Secrets.revenueCatIos : Secrets.revenueCatAndroid;
+    final apiKey = (!kIsWeb && Platform.isIOS)
+        ? Secrets.revenueCatIos
+        : Secrets.revenueCatAndroid;
     final config = PurchasesConfiguration(apiKey);
     if (userId != null) config.appUserID = userId;
     await Purchases.configure(config);

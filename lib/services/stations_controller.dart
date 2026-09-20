@@ -37,7 +37,7 @@ class StationsController extends ChangeNotifier {
   double _cacheRadiusKm;
 
   StationsController(UserProfile profile)
-      : _cacheRadiusKm = profile.cacheRadiusKm {
+    : _cacheRadiusKm = profile.cacheRadiusKm {
     _sortFuel = _validFuel(profile.fuel);
   }
 
@@ -93,7 +93,8 @@ class StationsController extends ChangeNotifier {
     final local = d.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
     final now = DateTime.now();
-    final isToday = local.year == now.year &&
+    final isToday =
+        local.year == now.year &&
         local.month == now.month &&
         local.day == now.day;
     final y = DateTime(now.year, now.month, now.day - 1);
@@ -196,12 +197,14 @@ class StationsController extends ChangeNotifier {
       _cacheSavedAt = DateTime.now();
       notifyListeners();
       final radiusKm = _bboxRadiusKm(bbox);
-      unawaited(StationsCache.save(
-        lat: center.latitude,
-        lon: center.longitude,
-        radiusKm: radiusKm,
-        stations: res,
-      ));
+      unawaited(
+        StationsCache.save(
+          lat: center.latitude,
+          lon: center.longitude,
+          radiusKm: radiusKm,
+          stations: res,
+        ),
+      );
       unawaited(_enrichInBackground(center, radiusKm, res, gen));
     } catch (e) {
       if (_bboxGeneration != gen) return;
@@ -218,22 +221,32 @@ class StationsController extends ChangeNotifier {
   }
 
   Future<void> _enrichInBackground(
-      LatLng center, double radiusKm, List<Station> baseline, int gen) async {
+    LatLng center,
+    double radiusKm,
+    List<Station> baseline,
+    int gen,
+  ) async {
     try {
       final enriched = await enrichStationsWithOsm(
-          baseline, center.latitude, center.longitude, radiusKm);
+        baseline,
+        center.latitude,
+        center.longitude,
+        radiusKm,
+      );
       if (_bboxGeneration != gen) return;
       // Generation check above already guards concurrent fetches; identical()
       // is a secondary safety net in case _stations was replaced mid-enrichment.
       if (!identical(_stations, baseline)) return;
       _stations = enriched;
       notifyListeners();
-      unawaited(StationsCache.save(
-        lat: center.latitude,
-        lon: center.longitude,
-        radiusKm: radiusKm,
-        stations: enriched,
-      ));
+      unawaited(
+        StationsCache.save(
+          lat: center.latitude,
+          lon: center.longitude,
+          radiusKm: radiusKm,
+          stations: enriched,
+        ),
+      );
     } catch (_) {
       // best-effort
     }
@@ -253,7 +266,8 @@ class StationsController extends ChangeNotifier {
   static double _bboxRadiusKm(LatLngBounds bbox) {
     final c = bbox.center;
     final dlat = (bbox.north - c.latitude) * 111.0;
-    final dlon = (bbox.east - c.longitude) *
+    final dlon =
+        (bbox.east - c.longitude) *
         111.0 *
         math.cos(c.latitude * math.pi / 180);
     return math.sqrt(dlat * dlat + dlon * dlon);
