@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import '../l10n/app_localizations.dart';
 import '../models/vehicles_store.dart';
 import '../services/stations_service.dart';
 import 'vehicle_form/info_section.dart';
@@ -34,8 +35,9 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     _nameCtrl = TextEditingController(text: v?.name ?? '');
     _marqueCtrl = TextEditingController(text: v?.marque ?? '');
     _modeleCtrl = TextEditingController(text: v?.modele ?? '');
-    _consoCtrl =
-        TextEditingController(text: v?.conso?.toStringAsFixed(1) ?? '');
+    _consoCtrl = TextEditingController(
+      text: v?.conso?.toStringAsFixed(1) ?? '',
+    );
     _fuel = v?.fuel ?? stationFuelOrder.first;
     _vehicleType = v?.vehicleType ?? VehicleType.voiture;
   }
@@ -55,7 +57,7 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Le nom est obligatoire')),
+        SnackBar(content: Text(AppL10n.of(context).vehicleNameRequired)),
       );
       return;
     }
@@ -65,7 +67,8 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     Navigator.pop(
       context,
       Vehicle(
-        id: widget.vehicle?.id ??
+        id:
+            widget.vehicle?.id ??
             DateTime.now().millisecondsSinceEpoch.toString(),
         name: name,
         fuel: _fuel,
@@ -92,18 +95,21 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
   @override
   Widget build(BuildContext context) {
     final typeColor = _vehicleType.color;
+    final l10n = AppL10n.of(context);
 
     return Dialog(
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
-      insetPadding:
-          const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(vehicleType: _vehicleType, isEdit: widget.vehicle != null),
+          _Header(
+            vehicleType: _vehicleType,
+            isEdit: widget.vehicle != null,
+            l10n: l10n,
+          ),
           ConstrainedBox(
             constraints: BoxConstraints(
               maxHeight: MediaQuery.of(context).size.height * 0.65,
@@ -132,10 +138,7 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
               ),
             ),
           ),
-          _Actions(
-            typeColor: typeColor,
-            onSubmit: _submit,
-          ),
+          _Actions(typeColor: typeColor, onSubmit: _submit, l10n: l10n),
         ],
       ),
     );
@@ -145,8 +148,13 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
 class _Header extends StatelessWidget {
   final VehicleType vehicleType;
   final bool isEdit;
+  final AppL10n l10n;
 
-  const _Header({required this.vehicleType, required this.isEdit});
+  const _Header({
+    required this.vehicleType,
+    required this.isEdit,
+    required this.l10n,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +190,7 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isEdit ? 'Modifier le véhicule' : 'Nouveau véhicule',
+                  isEdit ? l10n.vehicleEdit : l10n.vehicleAdd,
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -192,7 +200,7 @@ class _Header extends StatelessWidget {
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
                   child: Text(
-                    vehicleType.label,
+                    vehicleType.localizedLabel(l10n),
                     key: ValueKey(vehicleType),
                     style: TextStyle(
                       fontSize: 12,
@@ -213,10 +221,12 @@ class _Header extends StatelessWidget {
 class _Actions extends StatelessWidget {
   final Color typeColor;
   final VoidCallback onSubmit;
+  final AppL10n l10n;
 
   const _Actions({
     required this.typeColor,
     required this.onSubmit,
+    required this.l10n,
   });
 
   @override
@@ -231,19 +241,16 @@ class _Actions extends StatelessWidget {
         children: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           const SizedBox(width: 8),
           FilledButton.icon(
             onPressed: onSubmit,
             icon: const Icon(Icons.check, size: 18),
-            label: const Text('Enregistrer'),
+            label: Text(l10n.save),
             style: FilledButton.styleFrom(
               backgroundColor: typeColor,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
           ),
         ],

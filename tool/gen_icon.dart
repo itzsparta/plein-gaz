@@ -80,8 +80,15 @@ void _drawPump(img.Image c) {
   const scrH = 100.0;
   const scrL = bodyL + (bodyW - scrW) / 2;
   const scrT = bodyT + 60;
-  _fillRoundedRect(c, scrL, scrT, scrW, scrH, 16,
-      img.ColorRgba8(255, 255, 255, 110));
+  _fillRoundedRect(
+    c,
+    scrL,
+    scrT,
+    scrW,
+    scrH,
+    16,
+    img.ColorRgba8(255, 255, 255, 110),
+  );
 
   // Pistolet (poignée latérale droite) — petit rectangle.
   const gripW = 60.0;
@@ -105,8 +112,15 @@ void _drawPump(img.Image c) {
   _fillRoundedRect(c, baseL, baseT, baseW, baseH, 16, white);
 }
 
-void _fillRoundedRect(img.Image c, double x, double y, double w, double h,
-    double r, img.Color color) {
+void _fillRoundedRect(
+  img.Image c,
+  double x,
+  double y,
+  double w,
+  double h,
+  double r,
+  img.Color color,
+) {
   final x0 = x.floor(), y0 = y.floor();
   final x1 = (x + w).ceil(), y1 = (y + h).ceil();
   for (var py = y0; py < y1; py++) {
@@ -120,7 +134,14 @@ void _fillRoundedRect(img.Image c, double x, double y, double w, double h,
 }
 
 bool _insideRoundedRect(
-    double px, double py, double x, double y, double w, double h, double r) {
+  double px,
+  double py,
+  double x,
+  double y,
+  double w,
+  double h,
+  double r,
+) {
   if (px < x || py < y || px > x + w || py > y + h) return false;
   final cx = math.max(x + r, math.min(px, x + w - r));
   final cy = math.max(y + r, math.min(py, y + h - r));
@@ -129,8 +150,15 @@ bool _insideRoundedRect(
 }
 
 /// Arc de cercle simple approximé par segments de ligne épais.
-void _drawArc(img.Image c, double x0, double y0, double x1, double y1,
-    double thickness, img.Color color) {
+void _drawArc(
+  img.Image c,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
+  double thickness,
+  img.Color color,
+) {
   // Paramétrisation : courbe quadratique, contrôle à mi-chemin surélevé.
   final cx = (x0 + x1) / 2 + 60;
   final cy = math.min(y0, y1) - 60;
@@ -145,7 +173,14 @@ void _drawArc(img.Image c, double x0, double y0, double x1, double y1,
 }
 
 ({double dx, double dy}) _quadratic(
-    double x0, double y0, double cx, double cy, double x1, double y1, double t) {
+  double x0,
+  double y0,
+  double cx,
+  double cy,
+  double x1,
+  double y1,
+  double t,
+) {
   final u = 1 - t;
   return (
     dx: u * u * x0 + 2 * u * t * cx + t * t * x1,
@@ -153,8 +188,15 @@ void _drawArc(img.Image c, double x0, double y0, double x1, double y1,
   );
 }
 
-void _drawThickLine(img.Image c, double x0, double y0, double x1, double y1,
-    double thickness, img.Color color) {
+void _drawThickLine(
+  img.Image c,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
+  double thickness,
+  img.Color color,
+) {
   final r = thickness / 2;
   final minX = math.min(x0, x1) - r, maxX = math.max(x0, x1) + r;
   final minY = math.min(y0, y1) - r, maxY = math.max(y0, y1) + r;
@@ -169,10 +211,18 @@ void _drawThickLine(img.Image c, double x0, double y0, double x1, double y1,
 }
 
 double _distToSegment(
-    double px, double py, double x0, double y0, double x1, double y1) {
+  double px,
+  double py,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
+) {
   final dx = x1 - x0, dy = y1 - y0;
   final len2 = dx * dx + dy * dy;
-  if (len2 == 0) return math.sqrt((px - x0) * (px - x0) + (py - y0) * (py - y0));
+  if (len2 == 0) {
+    return math.sqrt((px - x0) * (px - x0) + (py - y0) * (py - y0));
+  }
   final t = (((px - x0) * dx + (py - y0) * dy) / len2).clamp(0.0, 1.0);
   final cx = x0 + t * dx, cy = y0 + t * dy;
   return math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));

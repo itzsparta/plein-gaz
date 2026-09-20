@@ -31,14 +31,22 @@ void main() {
 
     test('Rapide filtre ≥50 kW', () {
       expect(
-        applyChargingFilters(all, puissanceFilters: {'Rapide'}, priseFilters: {}),
+        applyChargingFilters(
+          all,
+          puissanceFilters: {'Rapide'},
+          priseFilters: {},
+        ),
         [rapide],
       );
     });
 
     test('Normal filtre 11–49 kW', () {
       expect(
-        applyChargingFilters(all, puissanceFilters: {'Normal'}, priseFilters: {}),
+        applyChargingFilters(
+          all,
+          puissanceFilters: {'Normal'},
+          priseFilters: {},
+        ),
         [normal],
       );
     });
@@ -52,8 +60,11 @@ void main() {
 
     test('OR intra-groupe puissance : Rapide+Lent retourne rapide et lent', () {
       expect(
-        applyChargingFilters(all,
-            puissanceFilters: {'Rapide', 'Lent'}, priseFilters: {}),
+        applyChargingFilters(
+          all,
+          puissanceFilters: {'Rapide', 'Lent'},
+          priseFilters: {},
+        ),
         [rapide, lent],
       );
     });
@@ -67,16 +78,22 @@ void main() {
 
     test('AND inter-groupes : Rapide+T2 — aucun résultat', () {
       expect(
-        applyChargingFilters(all,
-            puissanceFilters: {'Rapide'}, priseFilters: {'T2'}),
+        applyChargingFilters(
+          all,
+          puissanceFilters: {'Rapide'},
+          priseFilters: {'T2'},
+        ),
         isEmpty,
       );
     });
 
     test('AND inter-groupes : Rapide+CCS — retourne rapide', () {
       expect(
-        applyChargingFilters(all,
-            puissanceFilters: {'Rapide'}, priseFilters: {'CCS'}),
+        applyChargingFilters(
+          all,
+          puissanceFilters: {'Rapide'},
+          priseFilters: {'CCS'},
+        ),
         [rapide],
       );
     });

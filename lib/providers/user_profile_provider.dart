@@ -5,12 +5,11 @@ import '../models/user_profile.dart';
 
 final userProfileProvider =
     AsyncNotifierProvider<UserProfileNotifier, UserProfile>(
-  UserProfileNotifier.new,
-);
+      UserProfileNotifier.new,
+    );
 
 final themeModeProvider = Provider<ThemeMode>((ref) {
-  return ref.watch(userProfileProvider).value?.themeMode ??
-      ThemeMode.dark;
+  return ref.watch(userProfileProvider).value?.themeMode ?? ThemeMode.dark;
 });
 
 class UserProfileNotifier extends AsyncNotifier<UserProfile> {

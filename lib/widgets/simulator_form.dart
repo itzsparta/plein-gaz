@@ -115,8 +115,9 @@ class SimulatorForm extends StatelessWidget {
             'Prix électricité (€/kWh)',
             TextField(
               controller: elecCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _fieldDec(context),
               onChanged: (s) {
                 final n = double.tryParse(s.replaceAll(',', '.'));
@@ -148,8 +149,10 @@ class SimulatorForm extends StatelessWidget {
         const SizedBox(height: 16),
         _CarCard(
           title: 'Voiture cible',
-          titleColor:
-              context.readableOn(const Color(0xFF10B981), context.field),
+          titleColor: context.readableOn(
+            const Color(0xFF10B981),
+            context.field,
+          ),
           catalog: catalog,
           vehicle: newVehicle,
           onVehicleChanged: onNewVehicleChanged,
@@ -258,8 +261,7 @@ class _CarCardState extends State<_CarCard> {
   void _onVersion(String? v) {
     setState(() => _selVersion = v);
     if (v != null && _selMarque != null && _selModele != null) {
-      final entry =
-          widget.catalog.data[_selMarque]?[_selModele]?[v];
+      final entry = widget.catalog.data[_selMarque]?[_selModele]?[v];
       final conso = entry?.conso;
       final fuelFromCatalog = entry?.fuel ?? widget.fuel;
       final veh = Vehicle(
@@ -281,12 +283,17 @@ class _CarCardState extends State<_CarCard> {
     final conso =
         double.tryParse(widget.consoCtrl.text.replaceAll(',', '.')) ?? 0;
     final marques = widget.catalog.data.keys.toList()..sort();
-    final modeles = _selMarque == null
-        ? <String>[]
-        : (widget.catalog.data[_selMarque]?.keys.toList() ?? [])..sort();
-    final versions = (_selMarque == null || _selModele == null)
-        ? <String>[]
-        : (widget.catalog.data[_selMarque]?[_selModele]?.keys.toList() ?? [])..sort();
+    final modeles =
+        _selMarque == null
+              ? <String>[]
+              : (widget.catalog.data[_selMarque]?.keys.toList() ?? [])
+          ..sort();
+    final versions =
+        (_selMarque == null || _selModele == null)
+              ? <String>[]
+              : (widget.catalog.data[_selMarque]?[_selModele]?.keys.toList() ??
+                    [])
+          ..sort();
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -301,32 +308,40 @@ class _CarCardState extends State<_CarCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(widget.title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: widget.titleColor)),
+              Text(
+                widget.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: widget.titleColor,
+                ),
+              ),
               if (widget.fromProfile) ...[
                 const SizedBox(width: 6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text('profil',
-                      style: TextStyle(
-                          fontSize: 10, color: Color(0xFF3B82F6))),
+                  child: const Text(
+                    'profil',
+                    style: TextStyle(fontSize: 10, color: Color(0xFF3B82F6)),
+                  ),
                 ),
               ],
             ],
           ),
           Divider(color: context.border),
-          Text('Recherche (base ADEME)',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: context.txtDim)),
+          Text(
+            'Recherche (base ADEME)',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, color: context.txtDim),
+          ),
           const SizedBox(height: 8),
           _dropdown<String>(
             context: context,
@@ -375,8 +390,9 @@ class _CarCardState extends State<_CarCard> {
                   isEv ? 'Conso (kWh/100)' : 'Conso (L/100)',
                   TextField(
                     controller: widget.consoCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: _fieldDec(context),
                     onChanged: (s) {
                       final n = double.tryParse(s.replaceAll(',', '.'));
@@ -397,9 +413,10 @@ class _CarCardState extends State<_CarCard> {
           ),
           if (!isEv) ...[
             const SizedBox(height: 6),
-            Text(ecoLabel(conso, widget.catalog.fleetAverage),
-                style:
-                    TextStyle(fontSize: 12, color: _ecoColor(context, conso))),
+            Text(
+              ecoLabel(conso, widget.catalog.fleetAverage),
+              style: TextStyle(fontSize: 12, color: _ecoColor(context, conso)),
+            ),
           ],
           const SizedBox(height: 12),
           Row(
@@ -536,23 +553,23 @@ class _SyncSliderState extends State<_SyncSlider> {
 // ---------------------------------------------------------------------------
 
 InputDecoration _fieldDec(BuildContext context) => InputDecoration(
-      filled: true,
-      fillColor: context.bg,
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        borderSide: BorderSide(color: context.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        borderSide: BorderSide(color: context.border),
-      ),
-      focusedBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
-        borderSide: BorderSide(color: Color(0xFF3B82F6)),
-      ),
-    );
+  filled: true,
+  fillColor: context.bg,
+  isDense: true,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+  border: OutlineInputBorder(
+    borderRadius: const BorderRadius.all(Radius.circular(10)),
+    borderSide: BorderSide(color: context.border),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: const BorderRadius.all(Radius.circular(10)),
+    borderSide: BorderSide(color: context.border),
+  ),
+  focusedBorder: const OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(10)),
+    borderSide: BorderSide(color: Color(0xFF3B82F6)),
+  ),
+);
 
 Widget _labeledField(BuildContext context, String label, Widget child) =>
     Column(
@@ -594,12 +611,16 @@ Widget _dropdown<T>({
       isDense: true,
     ),
     items: items
-        .map((e) => DropdownMenuItem<T>(
-              value: e,
-              child: Text(e.toString(),
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: context.txt)),
-            ))
+        .map(
+          (e) => DropdownMenuItem<T>(
+            value: e,
+            child: Text(
+              e.toString(),
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: context.txt),
+            ),
+          ),
+        )
         .toList(),
     onChanged: cb == null
         ? null

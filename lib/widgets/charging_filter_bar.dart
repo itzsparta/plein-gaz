@@ -26,14 +26,14 @@ class ChargingFilterBar extends StatelessWidget {
   static const _puissanceChips = [
     (kTierRapide, Color(0xFF22C55E)),
     (kTierNormal, Color(0xFF3B82F6)),
-    (kTierLent,   Color(0xFF94A3B8)),
+    (kTierLent, Color(0xFF94A3B8)),
   ];
 
   static const _priseChips = [
-    ('T2',      Color(0xFF3B82F6)),
-    ('CCS',     Color(0xFFF97316)),
+    ('T2', Color(0xFF3B82F6)),
+    ('CCS', Color(0xFFF97316)),
     ('CHAdeMO', Color(0xFF8B5CF6)),
-    ('EF',      Color(0xFF94A3B8)),
+    ('EF', Color(0xFF94A3B8)),
   ];
 
   @override
@@ -46,49 +46,50 @@ class ChargingFilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         children: [
-          ..._puissanceChips.map((e) => _chip(
-            context,
-            label: e.$1,
-            color: e.$2,
-            icon: Icons.electric_bolt,
-            active: puissanceFilters.contains(e.$1),
-            onTap: () {
-              final next = Set<String>.from(puissanceFilters);
-              if (next.contains(e.$1)) {
-                next.remove(e.$1);
-              } else {
-                next.add(e.$1);
-              }
-              onPuissanceChanged(next);
-            },
-          )),
+          ..._puissanceChips.map(
+            (e) => _chip(
+              context,
+              label: e.$1,
+              color: e.$2,
+              icon: Icons.electric_bolt,
+              active: puissanceFilters.contains(e.$1),
+              onTap: () {
+                final next = Set<String>.from(puissanceFilters);
+                if (next.contains(e.$1)) {
+                  next.remove(e.$1);
+                } else {
+                  next.add(e.$1);
+                }
+                onPuissanceChanged(next);
+              },
+            ),
+          ),
           _separator(context),
-          ..._priseChips.map((e) => _chip(
-            context,
-            label: e.$1,
-            color: e.$2,
-            icon: Icons.cable,
-            active: priseFilters.contains(e.$1),
-            onTap: () {
-              final next = Set<String>.from(priseFilters);
-              if (next.contains(e.$1)) {
-                next.remove(e.$1);
-              } else {
-                next.add(e.$1);
-              }
-              onPriseChanged(next);
-            },
-          )),
+          ..._priseChips.map(
+            (e) => _chip(
+              context,
+              label: e.$1,
+              color: e.$2,
+              icon: Icons.cable,
+              active: priseFilters.contains(e.$1),
+              onTap: () {
+                final next = Set<String>.from(priseFilters);
+                if (next.contains(e.$1)) {
+                  next.remove(e.$1);
+                } else {
+                  next.add(e.$1);
+                }
+                onPriseChanged(next);
+              },
+            ),
+          ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 150),
             child: hasAny
                 ? Row(
                     key: const ValueKey('reset'),
                     mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(width: 6),
-                      _resetChip(context),
-                    ],
+                    children: [const SizedBox(width: 6), _resetChip(context)],
                   )
                 : const SizedBox.shrink(key: ValueKey('no-reset')),
           ),

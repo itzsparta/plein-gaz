@@ -1,5 +1,6 @@
 // lib/pages/profile_page.dart
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,7 +85,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       if (p == null) return;
       final updated = p.copyWith(
         pseudo: _pseudoCtrl?.text.trim() ?? '',
-        conso: double.tryParse(_consoCtrl?.text.replaceAll(',', '.') ?? '') ?? p.conso,
+        conso:
+            double.tryParse(_consoCtrl?.text.replaceAll(',', '.') ?? '') ??
+            p.conso,
         annualKm: double.tryParse(_kmCtrl?.text ?? '') ?? p.annualKm,
       );
       if (updated == _p) return;
@@ -121,11 +124,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   void _adjustConso(double delta) {
     final p = _p;
     if (p == null) return;
-    final v = double.tryParse(_consoCtrl?.text.replaceAll(',', '.') ?? '') ??
-        p.conso;
+    final v =
+        double.tryParse(_consoCtrl?.text.replaceAll(',', '.') ?? '') ?? p.conso;
     setState(
-      () =>
-          _consoCtrl?.text = (v + delta).clamp(2.0, 30.0).toStringAsFixed(1),
+      () => _consoCtrl?.text = (v + delta).clamp(2.0, 30.0).toStringAsFixed(1),
     );
     _onFieldChanged();
   }
@@ -135,8 +137,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     if (p == null) return;
     final v = double.tryParse(_kmCtrl?.text ?? '') ?? p.annualKm;
     setState(
-      () => _kmCtrl?.text =
-          (v + delta).clamp(1000.0, 200000.0).toStringAsFixed(0),
+      () => _kmCtrl?.text = (v + delta)
+          .clamp(1000.0, 200000.0)
+          .toStringAsFixed(0),
     );
     _onFieldChanged();
   }
@@ -175,10 +178,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Se déconnecter',
-              style: TextStyle(color: kRed),
-            ),
+            child: const Text('Se déconnecter', style: TextStyle(color: kRed)),
           ),
         ],
       ),
@@ -207,8 +207,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       return profileAsync.when(
         loading: () =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (e, _) =>
-            Scaffold(body: Center(child: Text('Erreur : $e'))),
+        error: (e, _) => Scaffold(body: Center(child: Text('Erreur : $e'))),
         data: (profile) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && _p == null) {
@@ -227,156 +226,160 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     return Scaffold(
       appBar: AppBar(title: const Text('Mon profil')),
       body: Consumer(
-              builder: (context, ref, _) {
-                final isPro =
-                    ref.watch(proStatusProvider).value ?? false;
-                final user = ref.watch(authStateProvider).value;
-                final isAnonymous =
-                    user == null || user.isAnonymous;
-                final userEmail = isAnonymous
-                    ? null
-                    : (user.email ?? user.displayName);
-                final vehicles =
-                    ref.watch(vehiclesProvider).value ?? [];
-                return Column(
+        builder: (context, ref, _) {
+          final isPro = ref.watch(proStatusProvider).value ?? false;
+          final user = ref.watch(authStateProvider).value;
+          final isAnonymous = user == null || user.isAnonymous;
+          final userEmail = isAnonymous
+              ? null
+              : (user.email ?? user.displayName);
+          final vehicles = ref.watch(vehiclesProvider).value ?? [];
+          return Column(
+            children: [
+              ProfileHeroHeader(
+                pseudoCtrl: _pseudoCtrl!,
+                profile: p,
+                isAnonymous: isAnonymous,
+                userEmail: userEmail,
+                isPro: isPro,
+                onUpgradeTap: () => PaywallSheet.show(context),
+                onSignInTap: () => SignInSheet.show(context),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    MediaQuery.of(context).viewPadding.bottom + 74 + 32,
+                  ),
                   children: [
-                    ProfileHeroHeader(
-                      pseudoCtrl: _pseudoCtrl!,
-                      profile: p,
-                      isAnonymous: isAnonymous,
-                      userEmail: userEmail,
-                      isPro: isPro,
-                      onUpgradeTap: () => PaywallSheet.show(context),
-                      onSignInTap: () => SignInSheet.show(context),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        padding: EdgeInsets.fromLTRB(
-                          16, 16, 16,
-                          MediaQuery.of(context).viewPadding.bottom + 74 + 32,
-                        ),
-                        children: [
-                          _animated(
-                            VehicleFuelCard(
-                              vehicles: vehicles,
-                              activeVehicleId: p.activeVehicleId,
-                              selectedFuel: p.fuel,
-                              consoCtrl: _consoCtrl!,
-                              kmCtrl: _kmCtrl!,
-                              onSelectVehicle: _applyFromVehicle,
-                              onAddVehicle: _addVehicle,
-                              onFuelChanged: (f) {
-                                setState(() => _p = p.copyWith(fuel: f));
-                                _saveProfile();
-                              },
-                              onConsoDecrement: () => _adjustConso(-0.1),
-                              onConsoIncrement: () => _adjustConso(0.1),
-                              onKmDecrement: () => _adjustKm(-1000),
-                              onKmIncrement: () => _adjustKm(1000),
-                            ),
-                            0,
-                          ),
-                          const SizedBox(height: 12),
-                          _animated(
-                            PreferencesCard(
-                              themeMode: p.themeMode,
-                              onThemeChanged: (s) {
-                                setState(
-                                  () => _p =
-                                      p.copyWith(themeMode: s.first),
-                                );
-                                _saveProfile();
-                              },
-                              cacheRadiusKm: p.cacheRadiusKm,
-                              onRadiusChanged: (v) {
-                                if (v != null) {
-                                  setState(
-                                    () => _p =
-                                        p.copyWith(cacheRadiusKm: v),
-                                  );
-                                  _saveProfile();
-                                }
-                              },
-                            ),
-                            1,
-                          ),
-                          if (isPro) ...[
-                            const SizedBox(height: 12),
-                            _animated(
-                              SectionCard(
-                                icon: Icons.star_rounded,
-                                title: 'Abonnement Pro',
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        'Actif · Plein Gaz Pro',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: context.txt,
-                                        ),
-                                      ),
-                                    ),
-                                    TextButton(
-                                      onPressed: () async {
-                                        await ref
-                                            .read(purchaseServiceProvider)
-                                            .restorePurchases();
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content:
-                                                  Text('Achats restaurés'),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                      child: const Text('Restaurer les achats'),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              2,
-                            ),
-                          ],
-                          if (!isAnonymous) ...[
-                            const SizedBox(height: 16),
-                            OutlinedButton.icon(
-                              onPressed: _signOut,
-                              icon: const Icon(Icons.logout, size: 18),
-                              label: const Text('Se déconnecter'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: kRed,
-                                side: BorderSide(
-                                  color: kRed.withValues(alpha: 0.4),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 24),
-                          Text(
-                            isAnonymous
-                                ? 'Données sauvegardées localement'
-                                : 'Données synchronisées',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: context.txtDim,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
+                    _animated(
+                      VehicleFuelCard(
+                        vehicles: vehicles,
+                        activeVehicleId: p.activeVehicleId,
+                        selectedFuel: p.fuel,
+                        consoCtrl: _consoCtrl!,
+                        kmCtrl: _kmCtrl!,
+                        onSelectVehicle: _applyFromVehicle,
+                        onAddVehicle: _addVehicle,
+                        onFuelChanged: (f) {
+                          setState(() => _p = p.copyWith(fuel: f));
+                          _saveProfile();
+                        },
+                        onConsoDecrement: () => _adjustConso(-0.1),
+                        onConsoIncrement: () => _adjustConso(0.1),
+                        onKmDecrement: () => _adjustKm(-1000),
+                        onKmIncrement: () => _adjustKm(1000),
                       ),
+                      0,
+                    ),
+                    const SizedBox(height: 12),
+                    _animated(
+                      PreferencesCard(
+                        themeMode: p.themeMode,
+                        onThemeChanged: (s) {
+                          setState(() => _p = p.copyWith(themeMode: s.first));
+                          _saveProfile();
+                        },
+                        cacheRadiusKm: p.cacheRadiusKm,
+                        onRadiusChanged: (v) {
+                          if (v != null) {
+                            setState(() => _p = p.copyWith(cacheRadiusKm: v));
+                            _saveProfile();
+                          }
+                        },
+                      ),
+                      1,
+                    ),
+                    if (isPro) ...[
+                      const SizedBox(height: 12),
+                      _animated(
+                        SectionCard(
+                          icon: Icons.star_rounded,
+                          title: 'Abonnement Pro',
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Actif · Plein Gaz Pro',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.txt,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  await ref
+                                      .read(purchaseServiceProvider)
+                                      .restorePurchases();
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Achats restaurés'),
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: const Text('Restaurer les achats'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        2,
+                      ),
+                    ],
+                    if (!isAnonymous) ...[
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        onPressed: _signOut,
+                        icon: const Icon(Icons.logout, size: 18),
+                        label: const Text('Se déconnecter'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: kRed,
+                          side: BorderSide(color: kRed.withValues(alpha: 0.4)),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ],
+                    if (kDebugMode) ...[
+                      const SizedBox(height: 12),
+                      SectionCard(
+                        icon: Icons.bug_report_rounded,
+                        title: 'Debug',
+                        child: SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Simuler achat Pro'),
+                          subtitle: Text(
+                            'Force le statut Pro (debug uniquement)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.txtDim,
+                            ),
+                          ),
+                          value: ref.watch(debugProOverrideProvider),
+                          onChanged: (v) => ref
+                              .read(debugProOverrideProvider.notifier)
+                              .set(v),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    Text(
+                      isAnonymous
+                          ? 'Données sauvegardées localement'
+                          : 'Données synchronisées',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: context.txtDim, fontSize: 12),
                     ),
                   ],
-                );
-              },
-            ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
-

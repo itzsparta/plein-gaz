@@ -68,8 +68,7 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
     final price = double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
     if (litres <= 0 || price <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Remplis au moins les litres et le prix')),
+        const SnackBar(content: Text('Remplis au moins les litres et le prix')),
       );
       return;
     }
@@ -86,14 +85,15 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
           : _stationCtrl.text.trim(),
       note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
       odometer: double.tryParse(
-          _odometerCtrl.text.replaceAll(',', '.').replaceAll(' ', '')),
+        _odometerCtrl.text.replaceAll(',', '.').replaceAll(' ', ''),
+      ),
       fullTank: _fullTank,
     );
     await TripStore.add(trip);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Trajet enregistré !')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Trajet enregistré !')));
     Navigator.pop(context);
   }
 
@@ -117,12 +117,10 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
               ),
               isExpanded: true,
               items: [
-                const DropdownMenuItem(
-                    value: null, child: Text('Non assigné')),
-                ..._vehicles.map((v) => DropdownMenuItem(
-                      value: v.id,
-                      child: Text(v.name),
-                    )),
+                const DropdownMenuItem(value: null, child: Text('Non assigné')),
+                ..._vehicles.map(
+                  (v) => DropdownMenuItem(value: v.id, child: Text(v.name)),
+                ),
               ],
               onChanged: (id) => setState(() {
                 _vehicleId = id;
@@ -155,8 +153,9 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
               Expanded(
                 child: TextField(
                   controller: _litresCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Litres',
                     suffixText: 'L',
@@ -168,8 +167,9 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
               Expanded(
                 child: TextField(
                   controller: _priceCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Prix / L',
                     suffixText: '€',
@@ -223,7 +223,9 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                border: Border.all(color: Theme.of(context).colorScheme.outline),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
                 borderRadius: BorderRadius.circular(4),
                 color: _fullTank
                     ? const Color(0xFF3B82F6).withValues(alpha: 0.08)
@@ -256,8 +258,9 @@ class _PrefilledTripPageState extends State<PrefilledTripPage> {
                     value: _fullTank,
                     onChanged: (v) => setState(() => _fullTank = v),
                     activeThumbColor: const Color(0xFF3B82F6),
-                    activeTrackColor:
-                        const Color(0xFF3B82F6).withValues(alpha: 0.4),
+                    activeTrackColor: const Color(
+                      0xFF3B82F6,
+                    ).withValues(alpha: 0.4),
                   ),
                 ],
               ),

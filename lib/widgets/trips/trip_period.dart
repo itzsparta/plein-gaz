@@ -22,8 +22,11 @@ class TripMonthGroup {
   final int month;
   final List<Trip> trips;
 
-  const TripMonthGroup(
-      {required this.year, required this.month, required this.trips});
+  const TripMonthGroup({
+    required this.year,
+    required this.month,
+    required this.trips,
+  });
 
   double get totalCost => trips.fold(0.0, (s, t) => s + t.cost);
   double get totalKm => trips.fold(0.0, (s, t) => s + t.km);

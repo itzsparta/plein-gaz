@@ -16,6 +16,8 @@
   "errorGeneric": "Une erreur est survenue",
 
   "tabStations": "Stations",
+  "tabMap": "Carte",
+  "tabList": "Liste",
   "tabTrips": "Trajets",
   "tabSimulator": "Simulateur",
   "tabProfile": "Profil",

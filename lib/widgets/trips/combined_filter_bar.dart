@@ -31,14 +31,19 @@ class CombinedFilterBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 6),
       child: ChoiceChip(
-        label: Text(label,
-            style: TextStyle(
-                fontSize: 12,
-                color: selected ? Colors.white : context.txtMuted)),
+        label: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: selected ? Colors.white : context.txtMuted,
+          ),
+        ),
         avatar: icon != null
-            ? Icon(icon,
+            ? Icon(
+                icon,
                 size: 14,
-                color: selected ? Colors.white : context.txtMuted)
+                color: selected ? Colors.white : context.txtMuted,
+              )
             : null,
         selected: selected,
         onSelected: (_) => onTap(),
@@ -61,12 +66,14 @@ class CombinedFilterBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         children: [
           // ── Period chips ────────────────────────────────────────────
-          ...TripPeriod.values.map((p) => _chip(
-                context: context,
-                selected: selectedPeriod == p,
-                label: p.label,
-                onTap: () => onPeriodChanged(p),
-              )),
+          ...TripPeriod.values.map(
+            (p) => _chip(
+              context: context,
+              selected: selectedPeriod == p,
+              label: p.label,
+              onTap: () => onPeriodChanged(p),
+            ),
+          ),
 
           // ── Separator + vehicle chips (only when vehicles exist) ────
           if (vehicles.isNotEmpty) ...[
@@ -86,13 +93,15 @@ class CombinedFilterBar extends StatelessWidget {
               icon: Icons.all_inclusive,
               onTap: () => onVehicleChanged(null),
             ),
-            ...vehicles.map((v) => _chip(
-                  context: context,
-                  selected: selectedVehicle == v.id,
-                  label: v.name,
-                  icon: Icons.directions_car,
-                  onTap: () => onVehicleChanged(v.id),
-                )),
+            ...vehicles.map(
+              (v) => _chip(
+                context: context,
+                selected: selectedVehicle == v.id,
+                label: v.name,
+                icon: Icons.directions_car,
+                onTap: () => onVehicleChanged(v.id),
+              ),
+            ),
           ],
         ],
       ),

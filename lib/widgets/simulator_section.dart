@@ -72,10 +72,12 @@ class _SimulatorSectionWidgetState
     _newConsoCtrl = TextEditingController(text: _newConso.toStringAsFixed(1));
     _newCostCtrl = TextEditingController(text: _newCost.toStringAsFixed(0));
     _kmCtrl = TextEditingController(text: _annualKm.toStringAsFixed(0));
-    _curServicingCtrl =
-        TextEditingController(text: _curServicing.toStringAsFixed(0));
-    _newServicingCtrl =
-        TextEditingController(text: _newServicing.toStringAsFixed(0));
+    _curServicingCtrl = TextEditingController(
+      text: _curServicing.toStringAsFixed(0),
+    );
+    _newServicingCtrl = TextEditingController(
+      text: _newServicing.toStringAsFixed(0),
+    );
     _feesCtrl = TextEditingController(text: _fees.toStringAsFixed(0));
     _resaleCtrl = TextEditingController(text: _resale.toStringAsFixed(0));
     _elecCtrl = TextEditingController(text: _elecPrice.toStringAsFixed(2));
@@ -98,13 +100,13 @@ class _SimulatorSectionWidgetState
   }
 
   SimExtras get _extras => (
-        curServicingPerYear: _curServicing,
-        newServicingPerYear: _newServicing,
-        oneShotCosts: _fees,
-        resaleValue: _resale,
-        elecPrice: _elecPrice,
-        trend: _trend,
-      );
+    curServicingPerYear: _curServicing,
+    newServicingPerYear: _newServicing,
+    oneShotCosts: _fees,
+    resaleValue: _resale,
+    elecPrice: _elecPrice,
+    trend: _trend,
+  );
 
   // ── Persistence ───────────────────────────────────────────────────────────
 
@@ -171,7 +173,8 @@ class _SimulatorSectionWidgetState
           v.fuel != Fuels.e85 &&
           const [Fuels.sp95, Fuels.sp98, Fuels.e10].contains(v.fuel)) {
         _newConso = double.parse(
-            ((v.conso ?? 6.0) * kE85OverconsumptionFactor).toStringAsFixed(1));
+          ((v.conso ?? 6.0) * kE85OverconsumptionFactor).toStringAsFixed(1),
+        );
       } else {
         _newFuel = v.fuel;
         if (v.conso != null) _newConso = v.conso!;
@@ -190,8 +193,9 @@ class _SimulatorSectionWidgetState
     if (vehicles.isNotEmpty) {
       if (profile.modele != null) {
         try {
-          matchedVehicle =
-              vehicles.firstWhere((v) => v.modele == profile.modele);
+          matchedVehicle = vehicles.firstWhere(
+            (v) => v.modele == profile.modele,
+          );
         } catch (_) {}
       }
       matchedVehicle ??= vehicles.first;
@@ -206,27 +210,27 @@ class _SimulatorSectionWidgetState
   }
 
   SimResult? _computeSim() => computeSim(
-        hist: widget.hist,
-        curFuel: _curFuel,
-        newFuel: _newFuel,
-        curConso: _curConso,
-        newConso: _newConso,
-        annualKm: _annualKm,
-        newCost: _newCost,
-        extras: _extras,
-      );
+    hist: widget.hist,
+    curFuel: _curFuel,
+    newFuel: _newFuel,
+    curConso: _curConso,
+    newConso: _newConso,
+    annualKm: _annualKm,
+    newCost: _newCost,
+    extras: _extras,
+  );
 
   RetroResult _retroSeries() => computeRetroSeries(
-        hist: widget.hist,
-        simRangeWeeks: _simRangeWeeks,
-        curFuel: _curFuel,
-        newFuel: _newFuel,
-        curConso: _curConso,
-        newConso: _newConso,
-        annualKm: _annualKm,
-        newCost: _newCost,
-        extras: _extras,
-      );
+    hist: widget.hist,
+    simRangeWeeks: _simRangeWeeks,
+    curFuel: _curFuel,
+    newFuel: _newFuel,
+    curConso: _curConso,
+    newConso: _newConso,
+    annualKm: _annualKm,
+    newCost: _newCost,
+    extras: _extras,
+  );
 
   void _share(SimResult sim) {
     final rentable = sim.months >= 0;
@@ -261,8 +265,7 @@ class _SimulatorSectionWidgetState
     });
 
     final sim = _computeSim();
-    final profileUsed =
-        ref.watch(userProfileProvider).value?.marque != null;
+    final profileUsed = ref.watch(userProfileProvider).value?.marque != null;
 
     return Card(
       child: Padding(
@@ -284,7 +287,11 @@ class _SimulatorSectionWidgetState
                     alignment: Alignment.centerRight,
                     child: IconButton(
                       tooltip: 'Partager le résultat',
-                      icon: Icon(Icons.ios_share, size: 20, color: context.txtDim),
+                      icon: Icon(
+                        Icons.ios_share,
+                        size: 20,
+                        color: context.txtDim,
+                      ),
                       onPressed: sim == null ? null : () => _share(sim),
                     ),
                   ),
@@ -321,16 +328,16 @@ class _SimulatorSectionWidgetState
             const SizedBox(height: 12),
 
             Theme(
-              data: Theme.of(context)
-                  .copyWith(dividerColor: Colors.transparent),
+              data: Theme.of(
+                context,
+              ).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 initiallyExpanded: true,
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: EdgeInsets.zero,
                 shape: const RoundedRectangleBorder(),
                 collapsedShape: const RoundedRectangleBorder(),
-                leading:
-                    Icon(Icons.tune, color: context.txtDim, size: 20),
+                leading: Icon(Icons.tune, color: context.txtDim, size: 20),
                 title: Text(
                   'Paramètres de simulation',
                   style: TextStyle(
@@ -480,18 +487,14 @@ class _SimHeroCard extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isNeg
-              ? const Color(0x55EF4444)
-              : const Color(0x5510B981),
+          color: isNeg ? const Color(0x55EF4444) : const Color(0x5510B981),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
-            isNeg
-                ? Icons.trending_down_rounded
-                : Icons.trending_up_rounded,
+            isNeg ? Icons.trending_down_rounded : Icons.trending_up_rounded,
             color: isNeg ? dangerAccent : successAccent,
             size: 32,
           ),
@@ -522,7 +525,7 @@ class _SimHeroCard extends StatelessWidget {
             Text(
               hasInvest
                   ? '${(sim.months / 12).floor()} ans '
-                      '${(sim.months % 12).round()} mois'
+                        '${(sim.months % 12).round()} mois'
                   : '${sim.savings.toStringAsFixed(0)} €/an',
               textAlign: TextAlign.center,
               style: TextStyle(

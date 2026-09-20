@@ -6,13 +6,12 @@ import 'package:logging/logging.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'app_logger.dart';
+import 'secrets.dart';
 
-/// DSN Sentry du projet. **À renseigner** dans la console Sentry
-/// (Settings → Projects → Client Keys).
-///
-/// Laisser vide désactive complètement Sentry — l'app tournera normalement
-/// sans reporting. Pratique pour les builds dev / contributeurs externes.
-const String kSentryDsn = '';
+/// DSN Sentry, fourni par `lib/services/secrets.dart` (gitignoré ; voir
+/// `secrets.dart.example`). Vide = Sentry entièrement désactivé, l'app
+/// tourne normalement sans reporting — cas des builds CI et contributeurs.
+const String kSentryDsn = Secrets.sentryDsn;
 
 /// Initialise Sentry et lance l'app. Remplace `runApp(...)` dans `main()`.
 ///
@@ -49,22 +48,26 @@ Future<void> bootstrapWithSentry(FutureOr<void> Function() appRunner) async {
 void _bridgeAppLogToSentry() {
   appLog.onRecord.listen((rec) {
     if (rec.level < Level.WARNING) {
-      Sentry.addBreadcrumb(Breadcrumb(
-        message: rec.message,
-        level: SentryLevel.info,
-        category: rec.loggerName,
-        timestamp: rec.time,
-      ));
+      Sentry.addBreadcrumb(
+        Breadcrumb(
+          message: rec.message,
+          level: SentryLevel.info,
+          category: rec.loggerName,
+          timestamp: rec.time,
+        ),
+      );
       return;
     }
 
     if (rec.level < Level.SEVERE) {
-      Sentry.addBreadcrumb(Breadcrumb(
-        message: rec.message,
-        level: SentryLevel.warning,
-        category: rec.loggerName,
-        timestamp: rec.time,
-      ));
+      Sentry.addBreadcrumb(
+        Breadcrumb(
+          message: rec.message,
+          level: SentryLevel.warning,
+          category: rec.loggerName,
+          timestamp: rec.time,
+        ),
+      );
       return;
     }
 

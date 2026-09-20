@@ -23,26 +23,31 @@ class VehicleFilterBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
         children: [
           _chip(context, null, 'Tous', Icons.all_inclusive),
-          ...vehicles.map((v) =>
-              _chip(context, v.id, v.name, Icons.directions_car)),
+          ...vehicles.map(
+            (v) => _chip(context, v.id, v.name, Icons.directions_car),
+          ),
         ],
       ),
     );
   }
 
-  Widget _chip(
-      BuildContext context, String? id, String label, IconData icon) {
+  Widget _chip(BuildContext context, String? id, String label, IconData icon) {
     final sel = selected == id;
     return Padding(
       padding: const EdgeInsets.only(right: 6),
       child: ChoiceChip(
-        label: Text(label,
-            style: TextStyle(
-                fontSize: 12,
-                color: sel ? Colors.white : context.txtMuted)),
-        avatar: Icon(icon,
-            size: 14,
-            color: sel ? Colors.white : context.txtMuted),
+        label: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: sel ? Colors.white : context.txtMuted,
+          ),
+        ),
+        avatar: Icon(
+          icon,
+          size: 14,
+          color: sel ? Colors.white : context.txtMuted,
+        ),
         selected: sel,
         onSelected: (_) => onChanged(id),
         selectedColor: kBlue,

@@ -88,10 +88,12 @@ class StationPriceHistory {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       final entries = (decoded[stationId] as List?) ?? const [];
       return entries.cast<Map<String, dynamic>>().map((e) {
-        final t = DateTime.tryParse(e['t']?.toString() ?? '') ??
+        final t =
+            DateTime.tryParse(e['t']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0);
-        final p = ((e['p'] as Map?) ?? const {})
-            .map((k, v) => MapEntry(k.toString(), (v as num).toDouble()));
+        final p = ((e['p'] as Map?) ?? const {}).map(
+          (k, v) => MapEntry(k.toString(), (v as num).toDouble()),
+        );
         return PriceSnapshot(t, p);
       }).toList();
     } catch (_) {

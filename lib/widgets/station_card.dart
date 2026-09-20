@@ -59,9 +59,7 @@ class StationCard extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isCheapest
-                  ? const Color(0x8810B981)
-                  : context.border,
+              color: isCheapest ? const Color(0x8810B981) : context.border,
               width: isCheapest ? 1.5 : 1,
             ),
             boxShadow: const [
@@ -92,9 +90,10 @@ class StationCard extends StatelessWidget {
                       child: Text(
                         '$rank',
                         style: TextStyle(
-                            color: context.txtMuted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold),
+                          color: context.txtMuted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -105,12 +104,19 @@ class StationCard extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (isCheapest)
-                            _chip(context, '★ MOINS CHER',
-                                const Color(0xFF10B981),
-                                filled: true),
+                            _chip(
+                              context,
+                              '★ MOINS CHER',
+                              const Color(0xFF10B981),
+                              filled: true,
+                            ),
                           if (s.automate24)
-                            _chip(context, '24/24', const Color(0xFF3B82F6),
-                                icon: Icons.access_time),
+                            _chip(
+                              context,
+                              '24/24',
+                              const Color(0xFF3B82F6),
+                              icon: Icons.access_time,
+                            ),
                         ],
                       ),
                     ),
@@ -120,9 +126,10 @@ class StationCard extends StatelessWidget {
                     Text(
                       '${s.distanceKm} km',
                       style: TextStyle(
-                          color: accentOnCard,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700),
+                        color: accentOnCard,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -150,10 +157,11 @@ class StationCard extends StatelessWidget {
                             Text(
                               sortFuel,
                               style: TextStyle(
-                                  color: accent,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5),
+                                color: accent,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -161,23 +169,27 @@ class StationCard extends StatelessWidget {
                                   ? sortPrice.toStringAsFixed(3)
                                   : '—',
                               style: TextStyle(
-                                  color: context.txt,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.1),
+                                color: context.txt,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1,
+                              ),
                             ),
                             Text(
                               '€ / L',
                               style: TextStyle(
-                                  color: context.txtDim,
-                                  fontSize: 10),
+                                color: context.txtDim,
+                                fontSize: 10,
+                              ),
                             ),
                             if (s.lastUpdate != null)
                               Text(
                                 _freshnessLabel(s.lastUpdate!),
                                 style: TextStyle(
                                   color: _freshnessColor(
-                                      context, s.lastUpdate!),
+                                    context,
+                                    s.lastUpdate!,
+                                  ),
                                   fontSize: 8,
                                   height: 1.4,
                                 ),
@@ -195,17 +207,21 @@ class StationCard extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.local_gas_station,
-                                    size: 14, color: accentOnCard),
+                                Icon(
+                                  Icons.local_gas_station,
+                                  size: 14,
+                                  color: accentOnCard,
+                                ),
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
                                     s.displayName,
                                     style: TextStyle(
-                                        color: context.txt,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.2),
+                                      color: context.txt,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.2,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -218,16 +234,19 @@ class StationCard extends StatelessWidget {
                                   ? 'Adresse inconnue'
                                   : s.adresse,
                               style: TextStyle(
-                                  color: context.txtMuted,
-                                  fontSize: 12,
-                                  height: 1.25),
+                                color: context.txtMuted,
+                                fontSize: 12,
+                                height: 1.25,
+                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               '${s.cp} ${s.ville}',
                               style: TextStyle(
-                                  color: context.txtFaint, fontSize: 11),
+                                color: context.txtFaint,
+                                fontSize: 11,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -250,79 +269,89 @@ class StationCard extends StatelessWidget {
                         spacing: 6,
                         runSpacing: 6,
                         children: stationFuelOrder
-                            .where((f) =>
-                                f != sortFuel && s.prices.containsKey(f))
+                            .where(
+                              (f) => f != sortFuel && s.prices.containsKey(f),
+                            )
                             .map((f) {
-                          final p = s.prices[f]!;
-                          final lowest = p == cheapest[f];
-                          final c = Color(
-                              stationFuelColors[f] ?? 0xFFFFFFFF);
-                          final lowBg = lowest
-                              ? const Color(0x2210B981)
-                              : context.bg;
-                          final lowBgSolid = lowest
-                              ? context.composite(lowBg, context.card)
-                              : lowBg;
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: lowBg,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: lowest
-                                    ? const Color(0x7710B981)
-                                    : context.border,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                      color: c, shape: BoxShape.circle),
+                              final p = s.prices[f]!;
+                              final lowest = p == cheapest[f];
+                              final c = Color(
+                                stationFuelColors[f] ?? 0xFFFFFFFF,
+                              );
+                              final lowBg = lowest
+                                  ? const Color(0x2210B981)
+                                  : context.bg;
+                              final lowBgSolid = lowest
+                                  ? context.composite(lowBg, context.card)
+                                  : lowBg;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
                                 ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  f,
-                                  style: TextStyle(
-                                      color: context.txtMuted,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  p.toStringAsFixed(3),
-                                  style: TextStyle(
-                                      color: lowest
-                                          ? context.readableOn(
-                                              const Color(0xFF10B981),
-                                              lowBgSolid)
-                                          : context.txt,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700),
-                                ),
-                                if (cheapest.containsKey(f)) ...[
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    lowest
-                                        ? '★'
-                                        : '+${(p - cheapest[f]!).toStringAsFixed(3)}',
-                                    style: TextStyle(
-                                      color: lowest
-                                          ? const Color(0xFF10B981)
-                                          : const Color(0xFFEF4444),
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                decoration: BoxDecoration(
+                                  color: lowBg,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: lowest
+                                        ? const Color(0x7710B981)
+                                        : context.border,
                                   ),
-                                ],
-                              ],
-                            ),
-                          );
-                        }).toList(),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                        color: c,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      f,
+                                      style: TextStyle(
+                                        color: context.txtMuted,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      p.toStringAsFixed(3),
+                                      style: TextStyle(
+                                        color: lowest
+                                            ? context.readableOn(
+                                                const Color(0xFF10B981),
+                                                lowBgSolid,
+                                              )
+                                            : context.txt,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    if (cheapest.containsKey(f)) ...[
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        lowest
+                                            ? '★'
+                                            : '+${(p - cheapest[f]!).toStringAsFixed(3)}',
+                                        style: TextStyle(
+                                          color: lowest
+                                              ? const Color(0xFF10B981)
+                                              : const Color(0xFFEF4444),
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            })
+                            .toList(),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -358,8 +387,17 @@ class StationCard extends StatelessWidget {
   }
 
   static const _amenityPriority = [
-    'cb', 'wash', 'air', 'shop', 'restaurant',
-    'wc', 'atm', 'wifi', 'service', 'truck', 'shower',
+    'cb',
+    'wash',
+    'air',
+    'shop',
+    'restaurant',
+    'wc',
+    'atm',
+    'wifi',
+    'service',
+    'truck',
+    'shower',
   ];
 
   static const _amenityIconMap = <String, IconData>{
@@ -398,20 +436,27 @@ class StationCard extends StatelessWidget {
     return Wrap(
       spacing: 10,
       children: toShow
-          .map((k) => Tooltip(
-                message: _amenityLabels[k] ?? k,
-                child: Icon(
-                  _amenityIconMap[k] ?? Icons.check_circle_outline,
-                  size: 14,
-                  color: context.txtMuted,
-                ),
-              ))
+          .map(
+            (k) => Tooltip(
+              message: _amenityLabels[k] ?? k,
+              child: Icon(
+                _amenityIconMap[k] ?? Icons.check_circle_outline,
+                size: 14,
+                color: context.txtMuted,
+              ),
+            ),
+          )
           .toList(),
     );
   }
 
-  Widget _chip(BuildContext context, String label, Color color,
-      {bool filled = false, IconData? icon}) {
+  Widget _chip(
+    BuildContext context,
+    String label,
+    Color color, {
+    bool filled = false,
+    IconData? icon,
+  }) {
     final bg = filled ? color : color.withValues(alpha: 0.18);
     final fg = filled ? context.onColor(bg) : context.readableOn(color, bg);
     return Container(
@@ -428,12 +473,15 @@ class StationCard extends StatelessWidget {
             Icon(icon, size: 10, color: fg),
             const SizedBox(width: 3),
           ],
-          Text(label,
-              style: TextStyle(
-                  color: fg,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.3)),
+          Text(
+            label,
+            style: TextStyle(
+              color: fg,
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
+          ),
         ],
       ),
     );
@@ -467,11 +515,14 @@ class StationCard extends StatelessWidget {
             children: [
               Icon(Icons.navigation, size: 14, color: itineraryFg),
               const SizedBox(width: 4),
-              Text('Y aller',
-                  style: TextStyle(
-                      color: itineraryFg,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700)),
+              Text(
+                'Y aller',
+                style: TextStyle(
+                  color: itineraryFg,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),

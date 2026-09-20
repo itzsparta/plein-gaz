@@ -3,5 +3,6 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../services/charging_controller.dart';
 
-final chargingControllerProvider =
-    ChangeNotifierProvider<ChargingController>((_) => ChargingController());
+final chargingControllerProvider = ChangeNotifierProvider<ChargingController>(
+  (_) => ChargingController(),
+);

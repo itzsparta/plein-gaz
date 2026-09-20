@@ -30,18 +30,18 @@ abstract class UserProfile with _$UserProfile {
   }) = _UserProfile;
 
   factory UserProfile.defaults() => const UserProfile(
-        pseudo: '',
-        country: 'FR',
-        marque: null,
-        modele: null,
-        version: null,
-        activeVehicleId: null,
-        fuel: Fuels.gazole,
-        conso: 6.5,
-        annualKm: 15000,
-        cacheRadiusKm: 5,
-        themeMode: ThemeMode.dark,
-      );
+    pseudo: '',
+    country: 'FR',
+    marque: null,
+    modele: null,
+    version: null,
+    activeVehicleId: null,
+    fuel: Fuels.gazole,
+    conso: 6.5,
+    annualKm: 15000,
+    cacheRadiusKm: 5,
+    themeMode: ThemeMode.dark,
+  );
 
   factory UserProfile.fromMap(Map<String, dynamic> json) {
     return UserProfile(
@@ -60,18 +60,18 @@ abstract class UserProfile with _$UserProfile {
   }
 
   Map<String, dynamic> toJson() => {
-        'pseudo': pseudo,
-        'country': country,
-        'marque': marque,
-        'modele': modele,
-        'version': version,
-        'activeVehicleId': activeVehicleId,
-        'fuel': fuel,
-        'conso': conso,
-        'annualKm': annualKm,
-        'cacheRadiusKm': cacheRadiusKm,
-        'theme': _themeToString(themeMode),
-      };
+    'pseudo': pseudo,
+    'country': country,
+    'marque': marque,
+    'modele': modele,
+    'version': version,
+    'activeVehicleId': activeVehicleId,
+    'fuel': fuel,
+    'conso': conso,
+    'annualKm': annualKm,
+    'cacheRadiusKm': cacheRadiusKm,
+    'theme': _themeToString(themeMode),
+  };
 
   /// Loads the profile from SharedPreferences (via [AppPrefs]).
   static Future<UserProfile> load() async {
@@ -101,18 +101,18 @@ abstract class UserProfile with _$UserProfile {
   }
 
   static UserProfile _fromLegacy(LegacyProfileRead l) => UserProfile(
-        pseudo: l.pseudo ?? '',
-        country: l.country ?? 'FR',
-        marque: l.marque,
-        modele: l.modele,
-        version: l.version,
-        activeVehicleId: null,
-        fuel: l.fuel ?? Fuels.gazole,
-        conso: l.conso ?? 6.5,
-        annualKm: l.annualKm ?? 15000,
-        cacheRadiusKm: l.cacheRadiusKm ?? 5,
-        themeMode: _themeFromString(l.theme),
-      );
+    pseudo: l.pseudo ?? '',
+    country: l.country ?? 'FR',
+    marque: l.marque,
+    modele: l.modele,
+    version: l.version,
+    activeVehicleId: null,
+    fuel: l.fuel ?? Fuels.gazole,
+    conso: l.conso ?? 6.5,
+    annualKm: l.annualKm ?? 15000,
+    cacheRadiusKm: l.cacheRadiusKm ?? 5,
+    themeMode: _themeFromString(l.theme),
+  );
 }
 
 ThemeMode _themeFromString(String? s) {

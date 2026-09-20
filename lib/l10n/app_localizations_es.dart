@@ -51,6 +51,12 @@ class AppL10nEs extends AppL10n {
   String get tabStations => 'Estaciones';
 
   @override
+  String get tabMap => 'Mapa';
+
+  @override
+  String get tabList => 'Lista';
+
+  @override
   String get tabTrips => 'Viajes';
 
   @override

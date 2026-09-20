@@ -63,8 +63,7 @@ class VehicleFuelCard extends StatelessWidget {
             label: 'Consommation',
             controller: consoCtrl,
             unit: _isElectric ? 'kWh/100' : 'L/100',
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onDecrement: onConsoDecrement,
             onIncrement: onConsoIncrement,
           ),
@@ -224,9 +223,7 @@ class _StepBtn extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.zero,
           side: BorderSide(color: context.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Icon(icon, size: 15),
       ),

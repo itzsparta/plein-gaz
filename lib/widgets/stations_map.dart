@@ -165,23 +165,21 @@ class _StationsMapState extends State<StationsMap> {
               tileProvider: CachedMapTileProvider(),
             ),
             if (hasLocation)
-              CircleLayer(circles: [
-                CircleMarker(
-                  point: widget.userPos!,
-                  color: const Color(0x553B82F6),
-                  borderColor: const Color(0xFF3B82F6),
-                  borderStrokeWidth: 2,
-                  radius: 10,
-                  useRadiusInMeter: false,
-                ),
-              ]),
-            RepaintBoundary(
-              child: MarkerLayer(markers: _stationMarkers),
-            ),
-            if (_chargingMarkers.isNotEmpty)
-              RepaintBoundary(
-                child: MarkerLayer(markers: _chargingMarkers),
+              CircleLayer(
+                circles: [
+                  CircleMarker(
+                    point: widget.userPos!,
+                    color: const Color(0x553B82F6),
+                    borderColor: const Color(0xFF3B82F6),
+                    borderStrokeWidth: 2,
+                    radius: 10,
+                    useRadiusInMeter: false,
+                  ),
+                ],
               ),
+            RepaintBoundary(child: MarkerLayer(markers: _stationMarkers)),
+            if (_chargingMarkers.isNotEmpty)
+              RepaintBoundary(child: MarkerLayer(markers: _chargingMarkers)),
             const SimpleAttributionWidget(
               source: Text(
                 '© OpenStreetMap contributors © CARTO',
@@ -279,8 +277,10 @@ class _StationsMapState extends State<StationsMap> {
               child: Center(
                 child: Container(
                   margin: EdgeInsets.only(top: widget.topPadding),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: widget.mapDark
                         ? const Color(0xCC1e1e2e)
@@ -288,19 +288,20 @@ class _StationsMapState extends State<StationsMap> {
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: const [
                       BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 8,
-                          offset: Offset(0, 2))
+                        color: Color(0x33000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
                     ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.zoom_in_rounded,
-                          size: 16,
-                          color: widget.mapDark
-                              ? Colors.white70
-                              : Colors.black54),
+                      Icon(
+                        Icons.zoom_in_rounded,
+                        size: 16,
+                        color: widget.mapDark ? Colors.white70 : Colors.black54,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Zoomez pour voir les stations',
@@ -321,4 +322,3 @@ class _StationsMapState extends State<StationsMap> {
     );
   }
 }
-

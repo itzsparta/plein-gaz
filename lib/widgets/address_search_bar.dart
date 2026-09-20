@@ -154,16 +154,19 @@ class _AddressSearchBarState extends State<AddressSearchBar> {
           isDense: true,
           filled: true,
           fillColor: context.field.withValues(alpha: 0.92),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 4,
+            vertical: 14,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide(color: context.border),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide:
-                BorderSide(color: context.border.withValues(alpha: 0.6)),
+            borderSide: BorderSide(
+              color: context.border.withValues(alpha: 0.6),
+            ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),

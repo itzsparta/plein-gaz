@@ -8,8 +8,7 @@ import 'http_retry.dart';
 
 /// URL de base du Cloudflare Worker (voir scripts/fuel_proxy/).
 /// Remplacer par l'URL obtenue après `wrangler deploy`.
-const kFuelHistoryWorkerUrl =
-    'https://fuel-history.example.workers.dev';
+const kFuelHistoryWorkerUrl = 'https://fuel-history.example.workers.dev';
 
 /// Durée de vie du cache local — l'EU Oil Bulletin est hebdomadaire.
 const _kCacheTtl = Duration(days: 7);
@@ -19,8 +18,10 @@ const _kCacheTtl = Duration(days: 7);
 enum FuelHistorySource {
   /// Données fraîches du réseau (< 7 jours).
   network,
+
   /// Données lues depuis le cache local (< 7 jours).
   cache,
+
   /// Cache périmé utilisé en fallback réseau indisponible.
   staleCache,
 }
@@ -122,7 +123,9 @@ class FuelHistoryApi {
     try {
       json = jsonDecode(response.body) as Map<String, dynamic>;
     } catch (_) {
-      throw const FuelHistoryApiException('Réponse serveur invalide (JSON malformé).');
+      throw const FuelHistoryApiException(
+        'Réponse serveur invalide (JSON malformé).',
+      );
     }
 
     final data = HistoryData.fromJson(json);

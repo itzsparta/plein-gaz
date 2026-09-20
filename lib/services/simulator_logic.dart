@@ -346,10 +346,10 @@ RetroResult computeRetroSeries({
     }
   }
 
-  final cumulEnd =
-      historique.isNotEmpty ? historique.last.y : projection.last.y;
-  final monthlyAvg =
-      weeks >= 4 ? (cumulEnd + netInvest) / (weeks / 4.33) : 0.0;
+  final cumulEnd = historique.isNotEmpty
+      ? historique.last.y
+      : projection.last.y;
+  final monthlyAvg = weeks >= 4 ? (cumulEnd + netInvest) / (weeks / 4.33) : 0.0;
 
   return (
     projection: projection,

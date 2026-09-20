@@ -27,8 +27,9 @@ class _HistorySectionWidgetState extends State<HistorySectionWidget> {
     final h = widget.hist;
     final slice = _rangeWeeks == null
         ? h.history
-        : h.history
-            .sublist(h.history.length - _rangeWeeks!.clamp(0, h.history.length));
+        : h.history.sublist(
+            h.history.length - _rangeWeeks!.clamp(0, h.history.length),
+          );
 
     return Card(
       child: Padding(
@@ -63,7 +64,11 @@ class _HistorySectionWidgetState extends State<HistorySectionWidget> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Icon(Icons.touch_app_outlined, size: 12, color: context.txtFaint),
+                Icon(
+                  Icons.touch_app_outlined,
+                  size: 12,
+                  color: context.txtFaint,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   'Appuyer pour filtrer',
@@ -75,9 +80,14 @@ class _HistorySectionWidgetState extends State<HistorySectionWidget> {
             _currentPricesGrid(h.currentPrices),
             const SizedBox(height: 12),
             SizedBox(
-              height:
-                  (MediaQuery.of(context).size.height * 0.42).clamp(280, 520),
-              child: FuelHistoryChart(slice: slice, visibleFuels: _visibleFuels),
+              height: (MediaQuery.of(context).size.height * 0.42).clamp(
+                280,
+                520,
+              ),
+              child: FuelHistoryChart(
+                slice: slice,
+                visibleFuels: _visibleFuels,
+              ),
             ),
           ],
         ),
@@ -93,10 +103,10 @@ class _HistorySectionWidgetState extends State<HistorySectionWidget> {
       children: fuels.where(cur.containsKey).map((f) {
         final color = Color(fuelColors[f]!);
         final selected = _visibleFuels.contains(f);
-        final tileBg =
-            selected ? color.withValues(alpha: 0.12) : context.field;
-        final tileBgSolid =
-            selected ? context.composite(tileBg, context.card) : tileBg;
+        final tileBg = selected ? color.withValues(alpha: 0.12) : context.field;
+        final tileBgSolid = selected
+            ? context.composite(tileBg, context.card)
+            : tileBg;
         final readableFuel = context.readableOn(color, tileBgSolid);
         return InkWell(
           borderRadius: BorderRadius.circular(10),

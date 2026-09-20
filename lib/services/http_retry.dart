@@ -27,9 +27,7 @@ http.Client setHttpClient(http.Client client) {
 }
 
 bool _isTransient(Object e) =>
-    e is SocketException ||
-    e is TimeoutException ||
-    e is http.ClientException;
+    e is SocketException || e is TimeoutException || e is http.ClientException;
 
 bool _retryableStatus(int code) => code == 408 || code == 429 || code >= 500;
 

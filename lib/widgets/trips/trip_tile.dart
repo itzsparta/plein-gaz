@@ -11,8 +11,18 @@ String _relativeDate(DateTime d) {
   final dDay = DateTime(d.year, d.month, d.day);
   final diff = today.difference(dDay).inDays;
   const months = [
-    'jan.', 'fév.', 'mar.', 'avr.', 'mai', 'juin',
-    'juil.', 'août', 'sep.', 'oct.', 'nov.', 'déc.'
+    'jan.',
+    'fév.',
+    'mar.',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sep.',
+    'oct.',
+    'nov.',
+    'déc.',
   ];
   if (diff == 0) return "Aujourd'hui";
   if (diff == 1) return 'Hier';
@@ -59,8 +69,7 @@ class TripTile extends StatelessWidget {
           color: kBlue,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.edit_outlined,
-            color: Colors.white, size: 22),
+        child: const Icon(Icons.edit_outlined, color: Colors.white, size: 22),
       ),
       secondaryBackground: Container(
         alignment: Alignment.centerRight,
@@ -69,8 +78,7 @@ class TripTile extends StatelessWidget {
           color: kRed,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.delete_outline,
-            color: Colors.white, size: 22),
+        child: const Icon(Icons.delete_outline, color: Colors.white, size: 22),
       ),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd) {
@@ -87,9 +95,7 @@ class TripTile extends StatelessWidget {
           curve: Curves.easeOut,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isNew
-                ? kBlue.withValues(alpha: 0.08)
-                : context.card,
+            color: isNew ? kBlue.withValues(alpha: 0.08) : context.card,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isNew ? kBlue.withValues(alpha: 0.4) : context.border,
@@ -105,9 +111,10 @@ class TripTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
-                    isElectric ? Icons.ev_station : Icons.local_gas_station,
-                    size: 18,
-                    color: context.readableOn(fuelColor, context.card)),
+                  isElectric ? Icons.ev_station : Icons.local_gas_station,
+                  size: 18,
+                  color: context.readableOn(fuelColor, context.card),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -119,22 +126,27 @@ class TripTile extends StatelessWidget {
                         Text(
                           '${t.litres.toStringAsFixed(1)} $unit ${t.fuel}',
                           style: TextStyle(
-                              color: context.txt,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700),
+                            color: context.txt,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         if (t.stationName != null &&
                             t.stationName!.isNotEmpty) ...[
-                          Text(' · ',
-                              style: TextStyle(
-                                  color: context.txtFaint,
-                                  fontSize: 12)),
+                          Text(
+                            ' · ',
+                            style: TextStyle(
+                              color: context.txtFaint,
+                              fontSize: 12,
+                            ),
+                          ),
                           Expanded(
                             child: Text(
                               t.stationName!,
                               style: TextStyle(
-                                  color: context.txtMuted,
-                                  fontSize: 12),
+                                color: context.txtMuted,
+                                fontSize: 12,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -153,15 +165,16 @@ class TripTile extends StatelessWidget {
                         if (!t.fullTank) 'partiel',
                         dateStr,
                       ].join(' · '),
-                      style: TextStyle(
-                          color: context.txtDim, fontSize: 11),
+                      style: TextStyle(color: context.txtDim, fontSize: 11),
                     ),
                     if (vehicle != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: kBlue.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
@@ -169,24 +182,33 @@ class TripTile extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.directions_car,
-                                  size: 10, color: kBlue),
+                              const Icon(
+                                Icons.directions_car,
+                                size: 10,
+                                color: kBlue,
+                              ),
                               const SizedBox(width: 3),
-                              Text(vehicle.name,
-                                  style: const TextStyle(
-                                      color: kBlue,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600)),
+                              Text(
+                                vehicle.name,
+                                style: const TextStyle(
+                                  color: kBlue,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ),
                     if (t.note != null && t.note!.isNotEmpty)
-                      Text(t.note!,
-                          style: TextStyle(
-                              color: context.txtFaint,
-                              fontSize: 11,
-                              fontStyle: FontStyle.italic)),
+                      Text(
+                        t.note!,
+                        style: TextStyle(
+                          color: context.txtFaint,
+                          fontSize: 11,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -197,15 +219,15 @@ class TripTile extends StatelessWidget {
                   Text(
                     '${t.cost.toStringAsFixed(2)} €',
                     style: TextStyle(
-                        color: context.txt,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800),
+                      color: context.txt,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   if (t.km > 0)
                     Text(
                       '${t.consoL100.toStringAsFixed(1)} $unit/100',
-                      style: TextStyle(
-                          color: context.txtDim, fontSize: 10),
+                      style: TextStyle(color: context.txtDim, fontSize: 10),
                     ),
                 ],
               ),

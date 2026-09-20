@@ -9,11 +9,7 @@ import '../app_theme.dart';
 ///   ErrorBanner(message: _error!, onRetry: _reload);
 /// ```
 class ErrorBanner extends StatelessWidget {
-  const ErrorBanner({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const ErrorBanner({super.key, required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;

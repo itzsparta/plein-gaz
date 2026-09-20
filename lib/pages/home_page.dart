@@ -28,16 +28,15 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void initState() {
     super.initState();
-    _profileSub = ref.listenManual<AsyncValue<dynamic>>(
-      userProfileProvider,
-      (_, next) {
-        next.whenData((_) {
-          final newCountry =
-              ref.read(userProfileProvider).value?.country ?? 'FR';
-          if (newCountry != _loadedCountry) _load();
-        });
-      },
-    );
+    _profileSub = ref.listenManual<AsyncValue<dynamic>>(userProfileProvider, (
+      _,
+      next,
+    ) {
+      next.whenData((_) {
+        final newCountry = ref.read(userProfileProvider).value?.country ?? 'FR';
+        if (newCountry != _loadedCountry) _load();
+      });
+    });
     _load();
   }
 
@@ -49,7 +48,6 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-
     final profile = ref.watch(userProfileProvider).value;
     final pseudo = profile?.pseudo.trim() ?? '';
 
@@ -96,8 +94,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Future<void> _load({bool forceRefresh = false}) async {
     if (!mounted) return;
-    final country =
-        ref.read(userProfileProvider).value?.country ?? 'FR';
+    final country = ref.read(userProfileProvider).value?.country ?? 'FR';
     setState(() {
       _loadError = null;
       _dataNote = null;
@@ -137,11 +134,13 @@ class _HomePageState extends ConsumerState<HomePage> {
 
       if (result.isStale && result.cacheDate != null) {
         final d = result.cacheDate!;
-        setState(() => _dataNote = _DataNote(
-              icon: Icons.cloud_off_outlined,
-              message:
-                  'Réseau indisponible — données du ${_fmtDate(d)} (cache local).',
-            ));
+        setState(
+          () => _dataNote = _DataNote(
+            icon: Icons.cloud_off_outlined,
+            message:
+                'Réseau indisponible — données du ${_fmtDate(d)} (cache local).',
+          ),
+        );
       }
       return result.data;
     } on FuelHistoryApiException catch (e) {
@@ -149,14 +148,15 @@ class _HomePageState extends ConsumerState<HomePage> {
         return HistoryData.load();
       }
       final frData = await HistoryData.load();
-      final country2 =
-          ref.read(userProfileProvider).value?.country ?? 'FR';
-      setState(() => _dataNote = _DataNote(
-            icon: Icons.info_outline,
-            message:
-                'Données indisponibles pour ${countries[country2] ?? country2}'
-                ' ($e). Affichage France.',
-          ));
+      final country2 = ref.read(userProfileProvider).value?.country ?? 'FR';
+      setState(
+        () => _dataNote = _DataNote(
+          icon: Icons.info_outline,
+          message:
+              'Données indisponibles pour ${countries[country2] ?? country2}'
+              ' ($e). Affichage France.',
+        ),
+      );
       return frData;
     }
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/vehicles_store.dart';
 import '../../services/stations_service.dart';
 import 'vehicle_type_ui.dart';
@@ -51,14 +52,14 @@ class VehicleInfoSection extends StatelessWidget {
         borderSide: BorderSide(color: typeColor, width: 2),
       ),
       isDense: true,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final showMarqueModele = marqueCtrl != null && modeleCtrl != null;
+    final l10n = AppL10n.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -71,7 +72,7 @@ class VehicleInfoSection extends StatelessWidget {
                   textCapitalization: TextCapitalization.words,
                   decoration: _decoration(
                     context,
-                    label: 'Marque',
+                    label: l10n.brand,
                     hint: 'Renault',
                   ),
                 ),
@@ -83,7 +84,7 @@ class VehicleInfoSection extends StatelessWidget {
                   textCapitalization: TextCapitalization.words,
                   decoration: _decoration(
                     context,
-                    label: 'Modèle',
+                    label: l10n.model,
                     hint: 'Clio',
                   ),
                 ),
@@ -97,12 +98,10 @@ class VehicleInfoSection extends StatelessWidget {
           autofocus: false,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
           decoration: InputDecoration(
-            labelText: 'Nom du véhicule',
-            hintText: vehicleType.namePlaceholder,
+            labelText: l10n.vehicleName,
+            hintText: vehicleType.localizedNamePlaceholder(l10n),
             prefixIcon: Icon(vehicleType.icon, size: 20, color: typeColor),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: context.border),
@@ -130,7 +129,7 @@ class VehicleInfoSection extends StatelessWidget {
                     : stationFuelOrder.first,
                 isDense: true,
                 decoration: InputDecoration(
-                  labelText: 'Carburant',
+                  labelText: l10n.vehicleFuel,
                   prefixIcon: const Icon(
                     Icons.local_gas_station_outlined,
                     size: 18,
@@ -153,10 +152,7 @@ class VehicleInfoSection extends StatelessWidget {
                     .map(
                       (f) => DropdownMenuItem<String>(
                         value: f,
-                        child: Text(
-                          f,
-                          style: const TextStyle(fontSize: 13),
-                        ),
+                        child: Text(f, style: const TextStyle(fontSize: 13)),
                       ),
                     )
                     .toList(),
@@ -174,7 +170,7 @@ class VehicleInfoSection extends StatelessWidget {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText: 'Conso',
+                  labelText: l10n.vehicleConsumption,
                   hintText: fuel == 'Electricite' ? 'kWh/100' : 'L/100',
                   suffixText: fuel == 'Electricite' ? 'kWh' : 'L',
                   border: OutlineInputBorder(
