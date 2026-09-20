@@ -1,5 +1,6 @@
 // lib/pages/profile_page.dart
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -355,6 +356,28 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),
+                              ),
+                            ),
+                          ],
+                          if (kDebugMode) ...[
+                            const SizedBox(height: 12),
+                            SectionCard(
+                              icon: Icons.bug_report_rounded,
+                              title: 'Debug',
+                              child: SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text('Simuler achat Pro'),
+                                subtitle: Text(
+                                  'Force le statut Pro (debug uniquement)',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.txtDim,
+                                  ),
+                                ),
+                                value: ref.watch(debugProOverrideProvider),
+                                onChanged: (v) => ref
+                                    .read(debugProOverrideProvider.notifier)
+                                    .set(v),
                               ),
                             ),
                           ],

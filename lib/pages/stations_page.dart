@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_theme.dart';
+import '../l10n/app_localizations.dart';
 import '../models/station.dart';
 import '../providers/auth_provider.dart';
 import '../providers/pro_status_provider.dart';
@@ -445,29 +446,30 @@ class _StationsPageState extends ConsumerState<StationsPage>
   }
 
   Widget _buildBottomNav() {
+    final l10n = AppL10n.of(context);
     return AppBottomNav(
       selectedIndex: _navIndex,
       onDestinationSelected: _navigateTo,
-      items: const [
+      items: [
         AppBottomNavItem(
           icon: Icons.map_outlined,
           selectedIcon: Icons.map_rounded,
-          label: 'Carte',
+          label: l10n.tabMap,
         ),
         AppBottomNavItem(
           icon: Icons.view_list_outlined,
           selectedIcon: Icons.view_list_rounded,
-          label: 'Liste',
+          label: l10n.tabList,
         ),
         AppBottomNavItem(
           icon: Icons.route_outlined,
           selectedIcon: Icons.route_rounded,
-          label: 'Trajets',
+          label: l10n.tabTrips,
         ),
         AppBottomNavItem(
           icon: Icons.person_outline_rounded,
           selectedIcon: Icons.person_rounded,
-          label: 'Profil',
+          label: l10n.tabProfile,
         ),
       ],
     );

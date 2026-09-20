@@ -17,6 +17,18 @@ import 'services/purchase_service.dart';
 import 'services/sentry_config.dart';
 import 'widgets/offline_banner.dart';
 
+const Locale _fallbackLocale = Locale('fr');
+
+Locale resolveAppLocale(Locale? locale) {
+  if (locale == null) return _fallbackLocale;
+  for (final supported in AppL10n.supportedLocales) {
+    if (supported.languageCode == locale.languageCode) {
+      return supported;
+    }
+  }
+  return _fallbackLocale;
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -56,7 +68,7 @@ class CarbuSimulApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
-      title: 'PleinGaz',
+      onGenerateTitle: (context) => AppL10n.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       theme: buildLightTheme(),
@@ -68,6 +80,7 @@ class CarbuSimulApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppL10n.supportedLocales,
+      localeResolutionCallback: (locale, _) => resolveAppLocale(locale),
       builder: (context, child) =>
           OfflineBannerOverlay(child: child ?? const SizedBox.shrink()),
       home: const StationsPage(),

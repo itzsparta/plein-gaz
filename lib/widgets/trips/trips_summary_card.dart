@@ -20,37 +20,57 @@ class TripsSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Coût / distance / volume : agrégés sur tous les trajets (argent et
+    // kilomètres restent additionnables quel que soit le carburant).
     final totalCost =
         trips.fold<double>(0, (s, t) => s + t.cost);
     final totalKm =
         trips.fold<double>(0, (s, t) => s + t.km);
-    final totalLitres =
-        trips.fold<double>(0, (s, t) => s + t.litres);
-    final avgConso =
-        totalKm > 0 ? (totalLitres / totalKm * 100) : 0.0;
-    final avgPrice =
-        totalLitres > 0 ? (totalCost / totalLitres) : 0.0;
     final costPer100km =
         totalKm > 0 ? (totalCost / totalKm * 100) : 0.0;
     final count = trips.length;
 
-    // Si tous les trajets sont électriques, on bascule les unités en kWh.
+    // Unité : kWh si 100 % électrique, sinon L.
     final allElectric =
         trips.isNotEmpty && trips.every((t) => t.fuel == 'Electricite');
     final unit = allElectric ? 'kWh/100' : 'L/100';
     final priceUnit = allElectric ? '€/kWh' : '€/L';
     final countLabel = allElectric ? 'Charges' : 'Pleins';
 
-    // Records
-    final validConsoTrips =
-        trips.where((t) => t.km > 0 && t.fullTank).toList();
-    final bestConsoTrip = validConsoTrips.isEmpty
+    // Prix moyen / conso : exprimés dans une seule unité. Sur une page
+    // mixte (TOTAL avec thermique + électrique), on restreint aux trajets
+    // thermiques pour rester cohérent avec l'unité L / €/L affichée
+    // (additionner litres et kWh n'a pas de sens).
+    final priceBasis = allElectric
+        ? trips
+        : trips.where((t) => t.fuel != 'Electricite').toList();
+    final basisCost =
+        priceBasis.fold<double>(0, (s, t) => s + t.cost);
+    final basisLitres =
+        priceBasis.fold<double>(0, (s, t) => s + t.litres);
+    final avgPrice =
+        basisLitres > 0 ? (basisCost / basisLitres) : 0.0;
+
+    // Conso moyenne : méthode fill-to-fill valide uniquement sur pleins
+    // complets (sinon les litres ne couvrent pas la distance parcourue).
+    // Même filtre que TripMonthGroup.avgConso et VehicleComparisonCard.
+    final consoTrips =
+        priceBasis.where((t) => t.km > 0 && t.fullTank).toList();
+    final consoKm =
+        consoTrips.fold<double>(0, (s, t) => s + t.km);
+    final consoLitres =
+        consoTrips.fold<double>(0, (s, t) => s + t.litres);
+    final avgConso =
+        consoKm > 0 ? (consoLitres / consoKm * 100) : 0.0;
+
+    // Records (sur la même base que le prix moyen).
+    final bestConsoTrip = consoTrips.isEmpty
         ? null
-        : validConsoTrips.reduce(
+        : consoTrips.reduce(
             (a, b) => a.consoL100 < b.consoL100 ? a : b);
-    final bestPriceTrip = trips.isEmpty
+    final bestPriceTrip = priceBasis.isEmpty
         ? null
-        : trips.reduce(
+        : priceBasis.reduce(
             (a, b) => a.priceLitre < b.priceLitre ? a : b);
 
     // Coût / semaine
