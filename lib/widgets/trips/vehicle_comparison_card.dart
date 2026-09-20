@@ -22,8 +22,7 @@ class VehicleComparisonCard extends StatelessWidget {
     final stats = <String, _VehicleStat>{};
     for (final t in trips) {
       if (t.vehicleId == null || !t.fullTank || t.km <= 0) continue;
-      final s = stats.putIfAbsent(
-          t.vehicleId!, () => _VehicleStat());
+      final s = stats.putIfAbsent(t.vehicleId!, () => _VehicleStat());
       s.totalKm += t.km;
       s.totalLitres += t.litres;
       s.totalCost += t.cost;
@@ -32,15 +31,12 @@ class VehicleComparisonCard extends StatelessWidget {
 
     if (stats.length < 2) return const SizedBox.shrink();
 
-    final entries = stats.entries
-        .where((e) => e.value.totalKm > 0)
-        .toList()
+    final entries = stats.entries.where((e) => e.value.totalKm > 0).toList()
       ..sort((a, b) => a.value.conso.compareTo(b.value.conso));
 
     if (entries.length < 2) return const SizedBox.shrink();
 
-    final maxConso =
-        entries.map((e) => e.value.conso).reduce(math.max);
+    final maxConso = entries.map((e) => e.value.conso).reduce(math.max);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
@@ -72,10 +68,13 @@ class VehicleComparisonCard extends StatelessWidget {
     );
   }
 
-  Widget _vehicleRow(BuildContext context, String vehicleId,
-      _VehicleStat stat, double maxConso) {
-    final vehicle =
-        vehicles.where((v) => v.id == vehicleId).firstOrNull;
+  Widget _vehicleRow(
+    BuildContext context,
+    String vehicleId,
+    _VehicleStat stat,
+    double maxConso,
+  ) {
+    final vehicle = vehicles.where((v) => v.id == vehicleId).firstOrNull;
     final name = vehicle?.name ?? vehicleId;
     final unit = vehicle?.fuel == 'Electricite' ? 'kWh/100' : 'L/100';
     final conso = stat.conso;
@@ -88,9 +87,10 @@ class VehicleComparisonCard extends StatelessWidget {
           child: Text(
             name,
             style: TextStyle(
-                color: context.txt,
-                fontSize: 11,
-                fontWeight: FontWeight.w600),
+              color: context.txt,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -111,9 +111,10 @@ class VehicleComparisonCard extends StatelessWidget {
         Text(
           '${conso.toStringAsFixed(1)} $unit',
           style: TextStyle(
-              color: context.txtMuted,
-              fontSize: 11,
-              fontWeight: FontWeight.w600),
+            color: context.txtMuted,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );

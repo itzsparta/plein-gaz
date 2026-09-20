@@ -49,11 +49,14 @@ class _TripPlannerPageState extends ConsumerState<TripPlannerPage> {
   Future<void> _setGpsAsDeparture() async {
     try {
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings:
-            const LocationSettings(accuracy: LocationAccuracy.medium),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
       );
-      _ctrl.setDeparture(LatLng(pos.latitude, pos.longitude),
-          label: 'Position actuelle');
+      _ctrl.setDeparture(
+        LatLng(pos.latitude, pos.longitude),
+        label: 'Position actuelle',
+      );
     } catch (_) {}
   }
 
@@ -132,7 +135,9 @@ class _TripPlannerPageState extends ConsumerState<TripPlannerPage> {
     await _ctrl.saveTripFromStop(stop, legKm: legKm);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Plein enregistré : ${stop.station.displayName}')),
+        SnackBar(
+          content: Text('Plein enregistré : ${stop.station.displayName}'),
+        ),
       );
     }
   }
@@ -180,13 +185,15 @@ class _TripPlannerPageState extends ConsumerState<TripPlannerPage> {
                 tileProvider: CachedMapTileProvider(),
               ),
               if (state.polyline.isNotEmpty)
-                PolylineLayer(polylines: [
-                  Polyline(
-                    points: state.polyline,
-                    color: kBlue,
-                    strokeWidth: 4,
-                  ),
-                ]),
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: state.polyline,
+                      color: kBlue,
+                      strokeWidth: 4,
+                    ),
+                  ],
+                ),
               MarkerLayer(markers: _buildMarkers(state, best, selected)),
             ],
           ),
@@ -272,9 +279,11 @@ class _TripPlannerPageState extends ConsumerState<TripPlannerPage> {
         markers.add(_stopMarker(group.first, best, selected, refuelIds));
       } else {
         final lat =
-            group.map((s) => s.station.lat).reduce((a, b) => a + b) / group.length;
+            group.map((s) => s.station.lat).reduce((a, b) => a + b) /
+            group.length;
         final lon =
-            group.map((s) => s.station.lon).reduce((a, b) => a + b) / group.length;
+            group.map((s) => s.station.lon).reduce((a, b) => a + b) /
+            group.length;
         markers.add(_clusterMarker(LatLng(lat, lon), group.length));
       }
     }
@@ -302,7 +311,10 @@ class _TripPlannerPageState extends ConsumerState<TripPlannerPage> {
           child: Text(
             '$count',
             style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
           ),
         ),
       ),
@@ -331,8 +343,8 @@ class _TripPlannerPageState extends ConsumerState<TripPlannerPage> {
           color: isBest
               ? kGreen
               : (isSelected
-                  ? kAmber
-                  : (isRefuel ? kBlue : Colors.green.shade700)),
+                    ? kAmber
+                    : (isRefuel ? kBlue : Colors.green.shade700)),
           size: size,
         ),
       ),
@@ -372,8 +384,9 @@ class _SearchBarState extends ConsumerState<_SearchBar> {
     _debounce?.cancel();
     // Nominatim allows ~1 req/s — debounce 700 ms.
     _debounce = Timer(const Duration(milliseconds: 700), () async {
-      final results =
-          await ref.read(tripPlannerControllerProvider.notifier).suggest(value);
+      final results = await ref
+          .read(tripPlannerControllerProvider.notifier)
+          .suggest(value);
       if (!mounted) return;
       setState(() {
         _suggestions = results;
@@ -504,8 +517,9 @@ class _Panel extends ConsumerWidget {
         ? (state.avgPriceCorridor! - best.pricePerL) * 100
         : null;
 
-    final visibleStops =
-        showAllStops ? state.stops : state.stops.take(3).toList();
+    final visibleStops = showAllStops
+        ? state.stops
+        : state.stops.take(3).toList();
 
     return Container(
       decoration: BoxDecoration(
@@ -537,7 +551,8 @@ class _Panel extends ConsumerWidget {
             _PointRow(
               icon: Icons.my_location,
               color: Colors.blue,
-              label: state.departureLabel ??
+              label:
+                  state.departureLabel ??
                   _coords(state.departure) ??
                   'Tap carte ou recherche pour le départ',
             ),
@@ -545,7 +560,8 @@ class _Panel extends ConsumerWidget {
             _PointRow(
               icon: Icons.location_on,
               color: Colors.red,
-              label: state.destinationLabel ??
+              label:
+                  state.destinationLabel ??
                   _coords(state.destination) ??
                   'Tap carte ou recherche pour l\'arrivée',
             ),
@@ -569,15 +585,19 @@ class _Panel extends ConsumerWidget {
                   icon: const Icon(Icons.add_circle_outline, size: 20),
                   onPressed: () => onTankChanged(state.tankLiters + 5),
                 ),
-                Text('· ~${rangeKm.toStringAsFixed(0)} km',
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  '· ~${rangeKm.toStringAsFixed(0)} km',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
 
             if (state.error != null) ...[
               const SizedBox(height: 8),
-              Text(state.error!,
-                  style: const TextStyle(color: Colors.red, fontSize: 12)),
+              Text(
+                state.error!,
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+              ),
             ],
 
             if (distance != null) ...[
@@ -589,8 +609,10 @@ class _Panel extends ConsumerWidget {
               ),
               Row(
                 children: [
-                  Text('${state.stops.length} stations sur le trajet',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    '${state.stops.length} stations sur le trajet',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                   if (savingsCtPerL != null && savingsCtPerL > 0.1) ...[
                     const SizedBox(width: 6),
                     Text(
@@ -612,16 +634,20 @@ class _Panel extends ConsumerWidget {
                   Text(
                     'Plan de pleins (${state.refuelPlan.length})',
                     style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.bold),
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
-              ...state.refuelPlan.asMap().entries.map((e) => _RefuelTile(
-                    index: e.key + 1,
-                    stop: e.value,
-                    onTap: () => onSelectStop(e.value.station.id),
-                  )),
+              ...state.refuelPlan.asMap().entries.map(
+                (e) => _RefuelTile(
+                  index: e.key + 1,
+                  stop: e.value,
+                  onTap: () => onSelectStop(e.value.station.id),
+                ),
+              ),
             ] else if (needsRefuel) ...[
               const SizedBox(height: 8),
               Row(
@@ -644,9 +670,10 @@ class _Panel extends ConsumerWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Text('Stations les moins chères',
-                      style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Stations les moins chères',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                  ),
                   const Spacer(),
                   if (state.stops.length > 3)
                     TextButton(
@@ -655,15 +682,18 @@ class _Panel extends ConsumerWidget {
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
-                      child: Text(showAllStops
-                          ? 'Réduire'
-                          : 'Voir les ${state.stops.length}'),
+                      child: Text(
+                        showAllStops
+                            ? 'Réduire'
+                            : 'Voir les ${state.stops.length}',
+                      ),
                     ),
                 ],
               ),
               const SizedBox(height: 4),
               ...visibleStops.map((stop) {
-                final isSel = stop.station.id ==
+                final isSel =
+                    stop.station.id ==
                     (selected?.station.id ?? best?.station.id);
                 return _StopTile(
                   stop: stop,
@@ -686,8 +716,7 @@ class _Panel extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () =>
-                            onSave(selected, distance ?? 0),
+                        onPressed: () => onSave(selected, distance ?? 0),
                         icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                         label: const Text('Enregistrer'),
                       ),
@@ -703,8 +732,10 @@ class _Panel extends ConsumerWidget {
                       children: [
                         const CircularProgressIndicator(),
                         const SizedBox(height: 8),
-                        Text(_phaseLabel(state.phase),
-                            style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          _phaseLabel(state.phase),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   )
@@ -766,19 +797,25 @@ class _RefuelTile extends StatelessWidget {
             CircleAvatar(
               radius: 11,
               backgroundColor: kBlue,
-              child: Text('$index',
-                  style: const TextStyle(color: Colors.white, fontSize: 12)),
+              child: Text(
+                '$index',
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text(
+                    s.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   Text(
                     'km ${stop.routeKm.toStringAsFixed(0)}'
                     '${stop.litersToFill != null ? ' · ~${stop.litersToFill!.toStringAsFixed(0)} L' : ''}',
@@ -787,9 +824,10 @@ class _RefuelTile extends StatelessWidget {
                 ],
               ),
             ),
-            Text('${stop.pricePerL.toStringAsFixed(3)} €',
-                style: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.bold)),
+            Text(
+              '${stop.pricePerL.toStringAsFixed(3)} €',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -820,9 +858,7 @@ class _StopTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isSelected ? kBlue : Colors.transparent,
-          ),
+          border: Border.all(color: isSelected ? kBlue : Colors.transparent),
         ),
         child: Row(
           children: [
@@ -841,7 +877,9 @@ class _StopTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   Text(
                     'Détour ${stop.detourKm.toStringAsFixed(1)} km'
@@ -882,17 +920,17 @@ class _PointRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-        ],
-      );
+    children: [
+      Icon(icon, size: 16, color: color),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+    ],
+  );
 }

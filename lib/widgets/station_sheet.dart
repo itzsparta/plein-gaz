@@ -67,15 +67,21 @@ class _StationSheetState extends State<StationSheet> {
           children: [
             Row(
               children: [
-                const Icon(Icons.local_gas_station,
-                    size: 18, color: Color(0xFF10B981)),
+                const Icon(
+                  Icons.local_gas_station,
+                  size: 18,
+                  color: Color(0xFF10B981),
+                ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(s.displayName,
-                      style: TextStyle(
-                          color: context.txt,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold)),
+                  child: Text(
+                    s.displayName,
+                    style: TextStyle(
+                      color: context.txt,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -84,26 +90,27 @@ class _StationSheetState extends State<StationSheet> {
               s.adresse.isEmpty ? '${s.cp} ${s.ville}' : s.adresse,
               style: TextStyle(color: context.txtMuted, fontSize: 13),
             ),
-            Text('${s.cp} ${s.ville} • ${s.distanceKm} km',
-                style: TextStyle(color: context.txtDim, fontSize: 12)),
+            Text(
+              '${s.cp} ${s.ville} • ${s.distanceKm} km',
+              style: TextStyle(color: context.txtDim, fontSize: 12),
+            ),
             const SizedBox(height: 14),
 
             // ── Prices (tap to switch the history chart) ───────────────
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: stationFuelOrder
-                  .where(s.prices.containsKey)
-                  .map((f) {
+              children: stationFuelOrder.where(s.prices.containsKey).map((f) {
                 final selected = f == _fuel;
-                final fuelColor =
-                    Color(stationFuelColors[f] ?? 0xFFFFFFFF);
+                final fuelColor = Color(stationFuelColors[f] ?? 0xFFFFFFFF);
                 return InkWell(
                   borderRadius: BorderRadius.circular(8),
                   onTap: () => setState(() => _fuel = f),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: context.field,
                       borderRadius: BorderRadius.circular(8),
@@ -112,18 +119,26 @@ class _StationSheetState extends State<StationSheet> {
                         width: selected ? 2 : 1,
                       ),
                     ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text('$f ',
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$f ',
                           style: TextStyle(
-                              color: context.readableOn(
-                                  fuelColor, context.field),
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold)),
-                      Text('${s.prices[f]!.toStringAsFixed(3)}€',
+                            color: context.readableOn(fuelColor, context.field),
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          '${s.prices[f]!.toStringAsFixed(3)}€',
                           style: TextStyle(
-                              color: context.txt,
-                              fontWeight: FontWeight.bold)),
-                    ]),
+                            color: context.txt,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               }).toList(),
@@ -159,8 +174,7 @@ class _StationSheetState extends State<StationSheet> {
                     label: const Text('Itinéraire'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF10B981),
-                      foregroundColor:
-                          context.onColor(const Color(0xFF10B981)),
+                      foregroundColor: context.onColor(const Color(0xFF10B981)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
@@ -208,14 +222,14 @@ class _StationSheetState extends State<StationSheet> {
   }
 
   Widget _sectionLabel(BuildContext context, String text) => Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          color: context.txtDim,
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-        ),
-      );
+    text.toUpperCase(),
+    style: TextStyle(
+      color: context.txtDim,
+      fontSize: 10,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.8,
+    ),
+  );
 
   Widget _amenityChip(BuildContext context, String key) {
     const meta = <String, (IconData, String)>{
@@ -244,11 +258,14 @@ class _StationSheetState extends State<StationSheet> {
         children: [
           Icon(icon, size: 14, color: context.txtMuted),
           const SizedBox(width: 6),
-          Text(label,
-              style: TextStyle(
-                  color: context.txt,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(
+              color: context.txt,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -274,7 +291,7 @@ class _StationSheetState extends State<StationSheet> {
     }
     final pts = <PriceSnapshot>[
       for (final s in hist)
-        if (s.prices.containsKey(_fuel)) s
+        if (s.prices.containsKey(_fuel)) s,
     ];
     if (pts.length < 2) {
       final fuelC = Color(stationFuelColors[_fuel] ?? 0xFF3B82F6);
@@ -318,8 +335,7 @@ class _StationSheetState extends State<StationSheet> {
                     ),
                     Text(
                       'Relevé le $label',
-                      style:
-                          TextStyle(color: context.txtDim, fontSize: 11),
+                      style: TextStyle(color: context.txtDim, fontSize: 11),
                     ),
                   ],
                 ),
@@ -382,14 +398,19 @@ class _StationSheetState extends State<StationSheet> {
       children: [
         Row(
           children: [
-            Text('${pts.length} relevé${pts.length > 1 ? 's' : ''}',
-                style: TextStyle(color: context.txtDim, fontSize: 11)),
+            Text(
+              '${pts.length} relevé${pts.length > 1 ? 's' : ''}',
+              style: TextStyle(color: context.txtDim, fontSize: 11),
+            ),
             const Spacer(),
-            Text(deltaLabel,
-                style: TextStyle(
-                    color: context.readableOn(deltaColor, context.card),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700)),
+            Text(
+              deltaLabel,
+              style: TextStyle(
+                color: context.readableOn(deltaColor, context.card),
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -417,11 +438,14 @@ class _StationSheetState extends State<StationSheet> {
                   ),
                 ),
                 rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false)),
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false)),
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false)),
+                  sideTitles: SideTitles(showTitles: false),
+                ),
               ),
               borderData: FlBorderData(show: false),
               extraLinesData: ExtraLinesData(
@@ -486,11 +510,15 @@ class _StationSheetState extends State<StationSheet> {
         const SizedBox(height: 4),
         Row(
           children: [
-            Text(fmt(pts.first.time),
-                style: TextStyle(color: context.txtFaint, fontSize: 9)),
+            Text(
+              fmt(pts.first.time),
+              style: TextStyle(color: context.txtFaint, fontSize: 9),
+            ),
             const Spacer(),
-            Text(fmt(pts.last.time),
-                style: TextStyle(color: context.txtFaint, fontSize: 9)),
+            Text(
+              fmt(pts.last.time),
+              style: TextStyle(color: context.txtFaint, fontSize: 9),
+            ),
           ],
         ),
       ],

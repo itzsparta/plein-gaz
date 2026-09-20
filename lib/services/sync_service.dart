@@ -7,7 +7,7 @@ class SyncService {
   final FirebaseFirestore _db;
 
   SyncService({FirebaseFirestore? firestore})
-      : _db = firestore ?? FirebaseFirestore.instance;
+    : _db = firestore ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> _vehicles(String uid) =>
       _db.collection('users').doc(uid).collection('vehicles');
@@ -19,30 +19,30 @@ class SyncService {
       _db.collection('users').doc(uid).collection('profile').doc('data');
 
   Future<void> saveVehicle(String uid, Vehicle vehicle) async {
-    await _vehicles(uid).doc(vehicle.id).set(
-      {...vehicle.toJson(), 'updatedAt': FieldValue.serverTimestamp()},
-      SetOptions(merge: true),
-    );
+    await _vehicles(uid).doc(vehicle.id).set({
+      ...vehicle.toJson(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   Future<void> deleteVehicle(String uid, String vehicleId) =>
       _vehicles(uid).doc(vehicleId).delete();
 
   Future<void> saveTrip(String uid, Trip trip) async {
-    await _trips(uid).doc(trip.id).set(
-      {...trip.toJson(), 'updatedAt': FieldValue.serverTimestamp()},
-      SetOptions(merge: true),
-    );
+    await _trips(uid).doc(trip.id).set({
+      ...trip.toJson(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   Future<void> deleteTrip(String uid, String tripId) =>
       _trips(uid).doc(tripId).delete();
 
   Future<void> saveProfile(String uid, UserProfile profile) async {
-    await _profile(uid).set(
-      {...profile.toJson(), 'updatedAt': FieldValue.serverTimestamp()},
-      SetOptions(merge: true),
-    );
+    await _profile(uid).set({
+      ...profile.toJson(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   Future<List<Vehicle>> fetchVehicles(String uid) async {
@@ -69,21 +69,21 @@ class SyncService {
 
     final batch = _db.batch();
     for (final v in vehicles) {
-      batch.set(
-        _vehicles(uid).doc(v.id),
-        {...v.toJson(), 'updatedAt': FieldValue.serverTimestamp()},
-      );
+      batch.set(_vehicles(uid).doc(v.id), {
+        ...v.toJson(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     }
     for (final t in trips) {
-      batch.set(
-        _trips(uid).doc(t.id),
-        {...t.toJson(), 'updatedAt': FieldValue.serverTimestamp()},
-      );
+      batch.set(_trips(uid).doc(t.id), {
+        ...t.toJson(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     }
-    batch.set(
-      _profile(uid),
-      {...profile.toJson(), 'updatedAt': FieldValue.serverTimestamp()},
-    );
+    batch.set(_profile(uid), {
+      ...profile.toJson(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
     await batch.commit();
   }
 

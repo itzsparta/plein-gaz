@@ -6,13 +6,16 @@ import 'http_retry.dart';
 
 /// Searches Nominatim for [query], restricted to France.
 /// Returns up to [limit] results sorted by Nominatim relevance.
-Future<List<GeocodedAddress>> geocodeAddress(String query,
-    {int limit = 5}) async {
+Future<List<GeocodedAddress>> geocodeAddress(
+  String query, {
+  int limit = 5,
+}) async {
   if (query.trim().length < 3) return const [];
   final uri = Uri.parse(
-      'https://nominatim.openstreetmap.org/search'
-      '?q=${Uri.encodeQueryComponent(query)}'
-      '&format=json&addressdetails=1&limit=$limit&countrycodes=fr');
+    'https://nominatim.openstreetmap.org/search'
+    '?q=${Uri.encodeQueryComponent(query)}'
+    '&format=json&addressdetails=1&limit=$limit&countrycodes=fr',
+  );
   final res = await httpGetRetry(uri, timeout: const Duration(seconds: 10));
   if (res.statusCode != 200) return const [];
   final list = (jsonDecode(res.body) as List).cast<Map<String, dynamic>>();
@@ -36,9 +39,9 @@ String _buildShortLabel(Map addr, String displayName) {
   final parts = <String>[];
   final road = addr['road']?.toString();
   final house = addr['house_number']?.toString();
-  final city = (addr['city'] ?? addr['town'] ?? addr['village'] ??
-          addr['municipality'])
-      ?.toString();
+  final city =
+      (addr['city'] ?? addr['town'] ?? addr['village'] ?? addr['municipality'])
+          ?.toString();
   final county = addr['county']?.toString();
   if (road != null) {
     parts.add(house != null ? '$house $road' : road);
@@ -49,9 +52,9 @@ String _buildShortLabel(Map addr, String displayName) {
 }
 
 String _buildGeoSubtitle(Map addr) {
-  final city = (addr['city'] ?? addr['town'] ?? addr['village'] ??
-          addr['municipality'])
-      ?.toString();
+  final city =
+      (addr['city'] ?? addr['town'] ?? addr['village'] ?? addr['municipality'])
+          ?.toString();
   final county = addr['county']?.toString();
   final parts = <String>[?city, ?county];
   return parts.join(', ');

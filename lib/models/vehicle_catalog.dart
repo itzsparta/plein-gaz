@@ -24,8 +24,10 @@ class VehicleCatalog {
           final seenNorm = <String>{};
           (versions as Map).forEach((version, spec) {
             final vStr = version as String;
-            final norm =
-                vStr.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+            final norm = vStr
+                .toLowerCase()
+                .replaceAll(RegExp(r'\s+'), ' ')
+                .trim();
             if (seenNorm.contains(norm)) return;
             seenNorm.add(norm);
             final s = spec as Map;
@@ -61,13 +63,14 @@ class VehicleCatalog {
 
     final fuelMatches = fuel == null
         ? versions.values
-        : versions.values
-            .where((v) => v.fuel.toLowerCase() == fuel.toLowerCase());
+        : versions.values.where(
+            (v) => v.fuel.toLowerCase() == fuel.toLowerCase(),
+          );
 
     if (fuelMatches.isNotEmpty) {
       final avgConso =
           fuelMatches.map((v) => v.conso).reduce((a, b) => a + b) /
-              fuelMatches.length;
+          fuelMatches.length;
       return VehicleSpec(fuel ?? versions.values.first.fuel, avgConso);
     }
 

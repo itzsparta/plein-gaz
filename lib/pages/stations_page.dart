@@ -176,9 +176,9 @@ class _StationsPageState extends ConsumerState<StationsPage>
     }
     if (!mounted) return;
     // ignore: use_build_context_synchronously
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const TripPlannerPage()),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const TripPlannerPage()));
   }
 
   Future<void> _openItinerary(Station s) async {
@@ -186,21 +186,20 @@ class _StationsPageState extends ConsumerState<StationsPage>
         ? '${s.adresse}, ${s.cp} ${s.ville}'
         : '${s.lat},${s.lon}';
     final uri = Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeQueryComponent(q)}');
+      'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeQueryComponent(q)}',
+    );
     try {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Impossible d\'ouvrir la navigation.')),
+          const SnackBar(content: Text('Impossible d\'ouvrir la navigation.')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Impossible d\'ouvrir la navigation.')),
+          const SnackBar(content: Text('Impossible d\'ouvrir la navigation.')),
         );
       }
     }
@@ -208,7 +207,8 @@ class _StationsPageState extends ConsumerState<StationsPage>
 
   Future<void> _openChargingItinerary(ChargingStation cs) async {
     final uri = Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=${cs.lat},${cs.lon}');
+      'https://www.google.com/maps/dir/?api=1&destination=${cs.lat},${cs.lon}',
+    );
     try {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -278,8 +278,7 @@ class _StationsPageState extends ConsumerState<StationsPage>
     // (passage à un compte non-anonyme), on fusionne local ↔ Firestore.
     ref.listen(authStateProvider, (prev, next) {
       next.whenData((user) {
-        final wasSignedIn =
-            prev?.value != null && !prev!.value!.isAnonymous;
+        final wasSignedIn = prev?.value != null && !prev!.value!.isAnonymous;
         final isSignedIn = user != null && !user.isAnonymous;
         if (isSignedIn && !wasSignedIn) {
           ref.read(syncServiceProvider).mergeOnSignIn(user.uid).ignore();
@@ -288,8 +287,7 @@ class _StationsPageState extends ConsumerState<StationsPage>
     });
     final cheapest = ctrl.cheapest;
     final topSafe = MediaQuery.of(context).padding.top;
-    final overlayContentHeight =
-        ctrl.sortFuel == 'Electricite' ? 144.0 : 108.0;
+    final overlayContentHeight = ctrl.sortFuel == 'Electricite' ? 144.0 : 108.0;
     final topPad = topSafe + overlayContentHeight;
     final botPad = 64.0 + MediaQuery.of(context).padding.bottom;
     final showOverlay = _navIndex <= 1;
@@ -323,7 +321,8 @@ class _StationsPageState extends ConsumerState<StationsPage>
                       _errorBanner(ctrl),
                     if (ctrl.fromCache && ctrl.stations.isNotEmpty)
                       _cacheBanner(ctrl),
-                    if (ctrl.sortFuel == 'Electricite' && chargingCtrl.error != null)
+                    if (ctrl.sortFuel == 'Electricite' &&
+                        chargingCtrl.error != null)
                       _chargingErrorBanner(chargingCtrl.error!),
                   ],
                 ),
@@ -341,8 +340,11 @@ class _StationsPageState extends ConsumerState<StationsPage>
     );
   }
 
-  Widget _buildTopOverlay(StationsController ctrl,
-      ChargingController chargingCtrl, Map<String, double> cheapest) {
+  Widget _buildTopOverlay(
+    StationsController ctrl,
+    ChargingController chargingCtrl,
+    Map<String, double> cheapest,
+  ) {
     final topSafe = MediaQuery.of(context).padding.top;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -373,8 +375,7 @@ class _StationsPageState extends ConsumerState<StationsPage>
                           .then((_) => _moveToCurrent());
                     },
                     onSimuTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                          builder: (_) => const HomePage()),
+                      MaterialPageRoute<void>(builder: (_) => const HomePage()),
                     ),
                     onTripPlannerTap: _openTripPlanner,
                   ),
@@ -399,16 +400,17 @@ class _StationsPageState extends ConsumerState<StationsPage>
                     animation: _fuelAnim,
                     builder: (context, _) {
                       final isElec = ctrl.sortFuel == 'Electricite';
-                      final bool active = ctrl.loading ||
+                      final bool active =
+                          ctrl.loading ||
                           chargingCtrl.loading ||
                           _isSwitchingFuel;
                       final double? value = isElec && chargingCtrl.loading
                           ? chargingCtrl.loadingProgress
                           : ctrl.loading
-                              ? ctrl.loadingProgress
-                              : _isSwitchingFuel
-                                  ? _fuelAnim.value
-                                  : null;
+                          ? ctrl.loadingProgress
+                          : _isSwitchingFuel
+                          ? _fuelAnim.value
+                          : null;
                       return AnimatedOpacity(
                         opacity: active ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 200),
@@ -475,8 +477,13 @@ class _StationsPageState extends ConsumerState<StationsPage>
     );
   }
 
-  Widget _buildCartePage(StationsController ctrl, ChargingController chargingCtrl,
-      Map<String, double> cheapest, double topPad, double botPad) {
+  Widget _buildCartePage(
+    StationsController ctrl,
+    ChargingController chargingCtrl,
+    Map<String, double> cheapest,
+    double topPad,
+    double botPad,
+  ) {
     if (ctrl.loading && ctrl.stations.isEmpty && !ctrl.belowThreshold) {
       return StationsLoadingState(topPad: topPad);
     }
@@ -522,19 +529,21 @@ class _StationsPageState extends ConsumerState<StationsPage>
       onRefresh: ctrl.loading || chargingCtrl.loading
           ? null
           : ctrl.sortFuel == 'Electricite'
-              ? () => chargingCtrl.refresh()
-              : () => ctrl.refresh(),
+          ? () => chargingCtrl.refresh()
+          : () => ctrl.refresh(),
       onBadgeTap: () => _navigateTo(1),
       chargingStations: filteredCharging,
       onChargingTap: _showChargingSheet,
     );
   }
 
-  Widget _buildListePage(StationsController ctrl,
-      ChargingController chargingCtrl,
-      Map<String, double> cheapest,
-      double topPad,
-      double botPad) {
+  Widget _buildListePage(
+    StationsController ctrl,
+    ChargingController chargingCtrl,
+    Map<String, double> cheapest,
+    double topPad,
+    double botPad,
+  ) {
     if (ctrl.sortFuel == 'Electricite') {
       final filtered = applyChargingFilters(
         chargingCtrl.stations,
@@ -580,10 +589,11 @@ class _StationsPageState extends ConsumerState<StationsPage>
   }
 
   Widget _chargingListView(
-      ChargingController chargingCtrl,
-      List<ChargingStation> filtered,
-      double topPad,
-      double botPad) {
+    ChargingController chargingCtrl,
+    List<ChargingStation> filtered,
+    double topPad,
+    double botPad,
+  ) {
     if (chargingCtrl.loading) {
       return StationsLoadingState(topPad: topPad);
     }
@@ -608,8 +618,10 @@ class _StationsPageState extends ConsumerState<StationsPage>
             children: [
               Icon(Icons.zoom_in_rounded, size: 40, color: context.txtFaint),
               const SizedBox(height: 8),
-              Text('Zoomez pour voir les bornes',
-                  style: TextStyle(color: context.txtDim, fontSize: 14)),
+              Text(
+                'Zoomez pour voir les bornes',
+                style: TextStyle(color: context.txtDim, fontSize: 14),
+              ),
             ],
           ),
         ),
@@ -619,8 +631,10 @@ class _StationsPageState extends ConsumerState<StationsPage>
       return Padding(
         padding: EdgeInsets.only(top: topPad + 24),
         child: Center(
-          child: Text('Aucune borne trouvée dans cette zone.',
-              style: TextStyle(color: context.txtDim, fontSize: 14)),
+          child: Text(
+            'Aucune borne trouvée dans cette zone.',
+            style: TextStyle(color: context.txtDim, fontSize: 14),
+          ),
         ),
       );
     }
@@ -640,15 +654,21 @@ class _StationsPageState extends ConsumerState<StationsPage>
     );
   }
 
-  Widget _listView(StationsController ctrl, Map<String, double> cheapest,
-      double topPad, double botPad) {
+  Widget _listView(
+    StationsController ctrl,
+    Map<String, double> cheapest,
+    double topPad,
+    double botPad,
+  ) {
     final list = ctrl.sortedStations;
     if (list.isEmpty) {
       return Padding(
         padding: EdgeInsets.only(top: topPad),
         child: Center(
-          child: Text('Aucune station trouvée.',
-              style: TextStyle(color: context.txtDim)),
+          child: Text(
+            'Aucune station trouvée.',
+            style: TextStyle(color: context.txtDim),
+          ),
         ),
       );
     }
@@ -676,24 +696,32 @@ class _StationsPageState extends ConsumerState<StationsPage>
         borderRadius: BorderRadius.circular(10),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x44000000), blurRadius: 6, offset: Offset(0, 2))
+            color: Color(0x44000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
-      child: Row(children: [
-        const Icon(Icons.warning_amber, color: Colors.white, size: 16),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(ctrl.error!,
-              style: const TextStyle(color: Colors.white, fontSize: 12)),
-        ),
-        TextButton(
-          onPressed: ctrl.refresh,
-          style: TextButton.styleFrom(
+      child: Row(
+        children: [
+          const Icon(Icons.warning_amber, color: Colors.white, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              ctrl.error!,
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ),
+          TextButton(
+            onPressed: ctrl.refresh,
+            style: TextButton.styleFrom(
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 8)),
-          child: const Text('Réessayer'),
-        ),
-      ]),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('Réessayer'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -706,26 +734,32 @@ class _StationsPageState extends ConsumerState<StationsPage>
         borderRadius: BorderRadius.circular(10),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x44000000), blurRadius: 6, offset: Offset(0, 2))
+            color: Color(0x44000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
-      child: Row(children: [
-        const Icon(Icons.cloud_off, color: Colors.white, size: 14),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            'Hors-ligne · ${ctrl.formatCacheDate(ctrl.cacheSavedAt)}',
-            style: const TextStyle(color: Colors.white, fontSize: 11),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off, color: Colors.white, size: 14),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Hors-ligne · ${ctrl.formatCacheDate(ctrl.cacheSavedAt)}',
+              style: const TextStyle(color: Colors.white, fontSize: 11),
+            ),
           ),
-        ),
-        TextButton(
-          onPressed: ctrl.loading ? null : ctrl.refresh,
-          style: TextButton.styleFrom(
+          TextButton(
+            onPressed: ctrl.loading ? null : ctrl.refresh,
+            style: TextButton.styleFrom(
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 8)),
-          child: const Text('Actualiser'),
-        ),
-      ]),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('Actualiser'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -738,17 +772,24 @@ class _StationsPageState extends ConsumerState<StationsPage>
         borderRadius: BorderRadius.circular(10),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x44000000), blurRadius: 6, offset: Offset(0, 2))
+            color: Color(0x44000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
-      child: Row(children: [
-        const Icon(Icons.electric_bolt, color: Colors.white, size: 16),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text('Bornes IRVE : $error',
-              style: const TextStyle(color: Colors.white, fontSize: 12)),
-        ),
-      ]),
+      child: Row(
+        children: [
+          const Icon(Icons.electric_bolt, color: Colors.white, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Bornes IRVE : $error',
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

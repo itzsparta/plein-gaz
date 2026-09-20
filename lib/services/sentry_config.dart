@@ -49,22 +49,26 @@ Future<void> bootstrapWithSentry(FutureOr<void> Function() appRunner) async {
 void _bridgeAppLogToSentry() {
   appLog.onRecord.listen((rec) {
     if (rec.level < Level.WARNING) {
-      Sentry.addBreadcrumb(Breadcrumb(
-        message: rec.message,
-        level: SentryLevel.info,
-        category: rec.loggerName,
-        timestamp: rec.time,
-      ));
+      Sentry.addBreadcrumb(
+        Breadcrumb(
+          message: rec.message,
+          level: SentryLevel.info,
+          category: rec.loggerName,
+          timestamp: rec.time,
+        ),
+      );
       return;
     }
 
     if (rec.level < Level.SEVERE) {
-      Sentry.addBreadcrumb(Breadcrumb(
-        message: rec.message,
-        level: SentryLevel.warning,
-        category: rec.loggerName,
-        timestamp: rec.time,
-      ));
+      Sentry.addBreadcrumb(
+        Breadcrumb(
+          message: rec.message,
+          level: SentryLevel.warning,
+          category: rec.loggerName,
+          timestamp: rec.time,
+        ),
+      );
       return;
     }
 

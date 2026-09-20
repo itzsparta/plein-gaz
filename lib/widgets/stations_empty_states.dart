@@ -17,19 +17,25 @@ class StationsLoadingState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.local_gas_station,
-                  size: 56,
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+              Icon(
+                Icons.local_gas_station,
+                size: 56,
+                color: const Color(0xFF3B82F6).withValues(alpha: 0.35),
+              ),
               const SizedBox(height: 20),
               const SizedBox(
                 width: 28,
                 height: 28,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2.5, color: Color(0xFF3B82F6)),
+                  strokeWidth: 2.5,
+                  color: Color(0xFF3B82F6),
+                ),
               ),
               const SizedBox(height: 16),
-              Text('Recherche des stations…',
-                  style: TextStyle(color: context.txtDim, fontSize: 14)),
+              Text(
+                'Recherche des stations…',
+                style: TextStyle(color: context.txtDim, fontSize: 14),
+              ),
             ],
           ),
         ),
@@ -68,20 +74,29 @@ class StationsEmptyState extends StatelessWidget {
                     color: const Color(0xFF3B82F6).withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.location_searching,
-                      size: 52, color: Color(0xFF3B82F6)),
+                  child: const Icon(
+                    Icons.location_searching,
+                    size: 52,
+                    color: Color(0xFF3B82F6),
+                  ),
                 ),
                 const SizedBox(height: 24),
-                Text('Trouvez les stations',
-                    style: TextStyle(
-                        color: context.txt,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold)),
+                Text(
+                  'Trouvez les stations',
+                  style: TextStyle(
+                    color: context.txt,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Text(
                   'Autorisez la localisation pour voir les prix des stations autour de vous en temps réel.',
                   style: TextStyle(
-                      color: context.txtDim, fontSize: 14, height: 1.5),
+                    color: context.txtDim,
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 28),
@@ -93,11 +108,16 @@ class StationsEmptyState extends StatelessWidget {
                     backgroundColor: const Color(0xFF3B82F6),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 12),
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     textStyle: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

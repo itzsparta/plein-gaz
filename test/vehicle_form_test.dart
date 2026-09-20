@@ -7,10 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      localizationsDelegates: AppL10n.localizationsDelegates,
-      supportedLocales: AppL10n.supportedLocales,
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    );
+  localizationsDelegates: AppL10n.localizationsDelegates,
+  supportedLocales: AppL10n.supportedLocales,
+  home: Scaffold(body: SingleChildScrollView(child: child)),
+);
 
 void main() {
   group('stripModelPrefix', () {
@@ -37,26 +37,28 @@ void main() {
   });
 
   group('VehicleTypeSelector', () {
-    testWidgets('sélection déclenche onChanged avec le bon type',
-        (tester) async {
+    testWidgets('sélection déclenche onChanged avec le bon type', (
+      tester,
+    ) async {
       VehicleType? picked;
-      await tester.pumpWidget(_wrap(
-        VehicleTypeSelector(
-          selected: VehicleType.voiture,
-          onChanged: (v) => picked = v,
+      await tester.pumpWidget(
+        _wrap(
+          VehicleTypeSelector(
+            selected: VehicleType.voiture,
+            onChanged: (v) => picked = v,
+          ),
         ),
-      ));
+      );
       await tester.tap(find.byIcon(Icons.two_wheeler));
       expect(picked, VehicleType.moto);
     });
 
     testWidgets('affiche toutes les options', (tester) async {
-      await tester.pumpWidget(_wrap(
-        VehicleTypeSelector(
-          selected: VehicleType.voiture,
-          onChanged: (_) {},
+      await tester.pumpWidget(
+        _wrap(
+          VehicleTypeSelector(selected: VehicleType.voiture, onChanged: (_) {}),
         ),
-      ));
+      );
       for (final t in VehicleType.values) {
         expect(find.byIcon(t.icon), findsOneWidget);
       }
@@ -68,18 +70,21 @@ void main() {
       final nameCtrl = TextEditingController();
       final consoCtrl = TextEditingController();
       String? pickedFuel;
-      await tester.pumpWidget(_wrap(VehicleInfoSection(
-        nameCtrl: nameCtrl,
-        consoCtrl: consoCtrl,
-        vehicleType: VehicleType.voiture,
-        typeColor: Colors.blue,
-        fuel: 'SP95',
-        onFuelChanged: (v) => pickedFuel = v,
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          VehicleInfoSection(
+            nameCtrl: nameCtrl,
+            consoCtrl: consoCtrl,
+            vehicleType: VehicleType.voiture,
+            typeColor: Colors.blue,
+            fuel: 'SP95',
+            onFuelChanged: (v) => pickedFuel = v,
+          ),
+        ),
+      );
       await tester.enterText(find.byType(TextField).first, 'Ma Clio');
       expect(nameCtrl.text, 'Ma Clio');
       expect(pickedFuel, isNull);
     });
   });
-
 }

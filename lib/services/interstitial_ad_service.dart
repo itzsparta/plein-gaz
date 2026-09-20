@@ -15,7 +15,9 @@ String get _adUnitId {
         ? _testIdIos
         : _testIdAndroid;
   }
-  return defaultTargetPlatform == TargetPlatform.iOS ? _prodIdIos : _prodIdAndroid;
+  return defaultTargetPlatform == TargetPlatform.iOS
+      ? _prodIdIos
+      : _prodIdAndroid;
 }
 
 class InterstitialAdService {

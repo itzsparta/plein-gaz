@@ -4,24 +4,24 @@ import 'package:pleingaz/models/station.dart';
 import 'package:pleingaz/models/trip_plan.dart';
 
 Station _station(String id, {double lat = 46, double lon = 2}) => Station(
-      id: id,
-      lat: lat,
-      lon: lon,
-      cp: '',
-      adresse: '',
-      ville: '',
-      brand: 'B$id',
-      prices: const {'Gazole': 1.8},
-      automate24: false,
-      lastUpdate: null,
-    );
+  id: id,
+  lat: lat,
+  lon: lon,
+  cp: '',
+  adresse: '',
+  ville: '',
+  brand: 'B$id',
+  prices: const {'Gazole': 1.8},
+  automate24: false,
+  lastUpdate: null,
+);
 
 TripStop _stop(String id, double price, {double detourCost = 0}) => TripStop(
-      station: _station(id),
-      detourKm: detourCost > 0 ? 10 : 0,
-      pricePerL: price,
-      detourCostEur: detourCost,
-    );
+  station: _station(id),
+  detourKm: detourCost > 0 ? 10 : 0,
+  pricePerL: price,
+  detourCostEur: detourCost,
+);
 
 void main() {
   group('TripStop.effectivePricePerL', () {
@@ -70,8 +70,11 @@ void main() {
     });
 
     test('selectedStop prioritaire sur bestStop', () {
-      final s =
-          TripPlanState(stops: stops, bestStopId: 'a', selectedStopId: 'b');
+      final s = TripPlanState(
+        stops: stops,
+        bestStopId: 'a',
+        selectedStopId: 'b',
+      );
       expect(s.selectedStop?.station.id, 'b');
     });
   });

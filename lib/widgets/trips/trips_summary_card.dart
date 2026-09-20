@@ -22,12 +22,9 @@ class TripsSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Coût / distance / volume : agrégés sur tous les trajets (argent et
     // kilomètres restent additionnables quel que soit le carburant).
-    final totalCost =
-        trips.fold<double>(0, (s, t) => s + t.cost);
-    final totalKm =
-        trips.fold<double>(0, (s, t) => s + t.km);
-    final costPer100km =
-        totalKm > 0 ? (totalCost / totalKm * 100) : 0.0;
+    final totalCost = trips.fold<double>(0, (s, t) => s + t.cost);
+    final totalKm = trips.fold<double>(0, (s, t) => s + t.km);
+    final costPer100km = totalKm > 0 ? (totalCost / totalKm * 100) : 0.0;
     final count = trips.length;
 
     // Unité : kWh si 100 % électrique, sinon L.
@@ -44,34 +41,25 @@ class TripsSummaryCard extends StatelessWidget {
     final priceBasis = allElectric
         ? trips
         : trips.where((t) => t.fuel != 'Electricite').toList();
-    final basisCost =
-        priceBasis.fold<double>(0, (s, t) => s + t.cost);
-    final basisLitres =
-        priceBasis.fold<double>(0, (s, t) => s + t.litres);
-    final avgPrice =
-        basisLitres > 0 ? (basisCost / basisLitres) : 0.0;
+    final basisCost = priceBasis.fold<double>(0, (s, t) => s + t.cost);
+    final basisLitres = priceBasis.fold<double>(0, (s, t) => s + t.litres);
+    final avgPrice = basisLitres > 0 ? (basisCost / basisLitres) : 0.0;
 
     // Conso moyenne : méthode fill-to-fill valide uniquement sur pleins
     // complets (sinon les litres ne couvrent pas la distance parcourue).
     // Même filtre que TripMonthGroup.avgConso et VehicleComparisonCard.
-    final consoTrips =
-        priceBasis.where((t) => t.km > 0 && t.fullTank).toList();
-    final consoKm =
-        consoTrips.fold<double>(0, (s, t) => s + t.km);
-    final consoLitres =
-        consoTrips.fold<double>(0, (s, t) => s + t.litres);
-    final avgConso =
-        consoKm > 0 ? (consoLitres / consoKm * 100) : 0.0;
+    final consoTrips = priceBasis.where((t) => t.km > 0 && t.fullTank).toList();
+    final consoKm = consoTrips.fold<double>(0, (s, t) => s + t.km);
+    final consoLitres = consoTrips.fold<double>(0, (s, t) => s + t.litres);
+    final avgConso = consoKm > 0 ? (consoLitres / consoKm * 100) : 0.0;
 
     // Records (sur la même base que le prix moyen).
     final bestConsoTrip = consoTrips.isEmpty
         ? null
-        : consoTrips.reduce(
-            (a, b) => a.consoL100 < b.consoL100 ? a : b);
+        : consoTrips.reduce((a, b) => a.consoL100 < b.consoL100 ? a : b);
     final bestPriceTrip = priceBasis.isEmpty
         ? null
-        : priceBasis.reduce(
-            (a, b) => a.priceLitre < b.priceLitre ? a : b);
+        : priceBasis.reduce((a, b) => a.priceLitre < b.priceLitre ? a : b);
 
     // Coût / semaine
     String? costPerWeek;
@@ -127,16 +115,24 @@ class TripsSummaryCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                    child: _stat(context, 'Total',
-                        '${totalCost.toStringAsFixed(2)} €', kBlue)),
+                  child: _stat(
+                    context,
+                    'Total',
+                    '${totalCost.toStringAsFixed(2)} €',
+                    kBlue,
+                  ),
+                ),
                 _vdivider(context),
                 Expanded(
-                    child: _stat(context, 'Distance',
-                        '${totalKm.toStringAsFixed(0)} km', kGreen)),
+                  child: _stat(
+                    context,
+                    'Distance',
+                    '${totalKm.toStringAsFixed(0)} km',
+                    kGreen,
+                  ),
+                ),
                 _vdivider(context),
-                Expanded(
-                    child: _stat(
-                        context, countLabel, '$count', kAmber)),
+                Expanded(child: _stat(context, countLabel, '$count', kAmber)),
               ],
             ),
           ),
@@ -148,19 +144,31 @@ class TripsSummaryCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                    child: _stat(context, 'Conso moy.',
-                        '${avgConso.toStringAsFixed(1)} $unit',
-                        kCyan)),
+                  child: _stat(
+                    context,
+                    'Conso moy.',
+                    '${avgConso.toStringAsFixed(1)} $unit',
+                    kCyan,
+                  ),
+                ),
                 _vdivider(context),
                 Expanded(
-                    child: _stat(context, '€/100 km',
-                        '${costPer100km.toStringAsFixed(2)} €',
-                        kPurple)),
+                  child: _stat(
+                    context,
+                    '€/100 km',
+                    '${costPer100km.toStringAsFixed(2)} €',
+                    kPurple,
+                  ),
+                ),
                 _vdivider(context),
                 Expanded(
-                    child: _stat(context, 'Prix moy.',
-                        '${avgPrice.toStringAsFixed(3)} $priceUnit',
-                        kBlue)),
+                  child: _stat(
+                    context,
+                    'Prix moy.',
+                    '${avgPrice.toStringAsFixed(3)} $priceUnit',
+                    kBlue,
+                  ),
+                ),
               ],
             ),
           ),
@@ -193,7 +201,8 @@ class TripsSummaryCard extends StatelessWidget {
                         icon: Icons.eco_outlined,
                       ),
                     ),
-                  if (costPerWeek != null && (bestPriceTrip != null || bestConsoTrip != null))
+                  if (costPerWeek != null &&
+                      (bestPriceTrip != null || bestConsoTrip != null))
                     _vdivider(context),
                   if (costPerWeek != null)
                     Expanded(
@@ -214,14 +223,16 @@ class TripsSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _vdivider(BuildContext context) => Container(
-        width: 1,
-        color: context.border,
-      );
+  Widget _vdivider(BuildContext context) =>
+      Container(width: 1, color: context.border);
 
   Widget _stat(
-      BuildContext context, String label, String value, Color accent,
-      {IconData? icon}) {
+    BuildContext context,
+    String label,
+    String value,
+    Color accent, {
+    IconData? icon,
+  }) {
     return Column(
       children: [
         Row(
@@ -229,21 +240,25 @@ class TripsSummaryCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon,
-                  size: 10,
-                  color: context.readableOn(accent, context.card)),
+              Icon(
+                icon,
+                size: 10,
+                color: context.readableOn(accent, context.card),
+              ),
               const SizedBox(width: 3),
             ],
-            Text(value,
-                style: TextStyle(
-                    color: context.readableOn(accent, context.card),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700)),
+            Text(
+              value,
+              style: TextStyle(
+                color: context.readableOn(accent, context.card),
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 2),
-        Text(label,
-            style: TextStyle(color: context.txtDim, fontSize: 10)),
+        Text(label, style: TextStyle(color: context.txtDim, fontSize: 10)),
       ],
     );
   }

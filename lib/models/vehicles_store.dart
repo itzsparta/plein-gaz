@@ -26,18 +26,18 @@ enum VehicleType {
   autre;
 
   String get label => switch (this) {
-        VehicleType.voiture => 'Voiture',
-        VehicleType.moto => 'Moto',
-        VehicleType.utilitaire => 'Utilitaire',
-        VehicleType.autre => 'Autre',
-      };
+    VehicleType.voiture => 'Voiture',
+    VehicleType.moto => 'Moto',
+    VehicleType.utilitaire => 'Utilitaire',
+    VehicleType.autre => 'Autre',
+  };
 
   static VehicleType fromString(String? value) => switch (value) {
-        'moto' => VehicleType.moto,
-        'utilitaire' => VehicleType.utilitaire,
-        'autre' => VehicleType.autre,
-        _ => VehicleType.voiture,
-      };
+    'moto' => VehicleType.moto,
+    'utilitaire' => VehicleType.utilitaire,
+    'autre' => VehicleType.autre,
+    _ => VehicleType.voiture,
+  };
 }
 
 @freezed
@@ -79,16 +79,16 @@ abstract class Vehicle with _$Vehicle {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'fuel': fuel,
-        'vehicleType': vehicleType.name,
-        'marque': marque,
-        'modele': modele,
-        'version': version,
-        'plaque': plaque,
-        'conso': conso,
-      };
+    'id': id,
+    'name': name,
+    'fuel': fuel,
+    'vehicleType': vehicleType.name,
+    'marque': marque,
+    'modele': modele,
+    'version': version,
+    'plaque': plaque,
+    'conso': conso,
+  };
 }
 
 class VehicleStore {

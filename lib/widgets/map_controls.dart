@@ -19,7 +19,9 @@ Widget mapGlass({
   bool circle = true,
   EdgeInsets? padding,
 }) {
-  final bgColor = (mapDark ? Colors.black : Colors.white).withValues(alpha: 0.60);
+  final bgColor = (mapDark ? Colors.black : Colors.white).withValues(
+    alpha: 0.60,
+  );
   final shape = circle
       ? const CircleBorder()
       : RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
@@ -35,7 +37,9 @@ Widget mapGlass({
         child: InkWell(
           customBorder: shape,
           onTap: onTap,
-          child: padding != null ? Padding(padding: padding, child: child) : child,
+          child: padding != null
+              ? Padding(padding: padding, child: child)
+              : child,
         ),
       ),
     ),
@@ -108,7 +112,11 @@ class MapCompassButton extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const Icon(Icons.navigation, color: Color(0xFFEF4444), size: 26),
+                  const Icon(
+                    Icons.navigation,
+                    color: Color(0xFFEF4444),
+                    size: 26,
+                  ),
                   Positioned(
                     top: 2,
                     child: Text(
@@ -143,16 +151,18 @@ class MapZoomButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final iconColor = mapDark ? Colors.white70 : Colors.black87;
-    final glassColor = (mapDark ? Colors.black : Colors.white).withValues(alpha: 0.60);
+    final glassColor = (mapDark ? Colors.black : Colors.white).withValues(
+      alpha: 0.60,
+    );
 
     Widget btn(IconData icon, VoidCallback onTap) => InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: 44,
-            height: 40,
-            child: Icon(icon, size: 20, color: iconColor),
-          ),
-        );
+      onTap: onTap,
+      child: SizedBox(
+        width: 44,
+        height: 40,
+        child: Icon(icon, size: 20, color: iconColor),
+      ),
+    );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
@@ -162,7 +172,9 @@ class MapZoomButtons extends StatelessWidget {
           decoration: BoxDecoration(
             color: glassColor,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: mapDark ? Colors.white12 : Colors.black12),
+            border: Border.all(
+              color: mapDark ? Colors.white12 : Colors.black12,
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -242,8 +254,9 @@ class MapStationCountBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final glassColor =
-        (mapDark ? Colors.black : Colors.white).withValues(alpha: 0.60);
+    final glassColor = (mapDark ? Colors.black : Colors.white).withValues(
+      alpha: 0.60,
+    );
 
     // Mode IRVE
     if (chargingCount != null) {
@@ -259,25 +272,23 @@ class MapStationCountBadge extends StatelessWidget {
               onTap: onBadgeTap,
               borderRadius: BorderRadius.circular(20),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.electric_bolt,
                       size: 13,
-                      color: mapDark
-                          ? Colors.white54
-                          : const Color(0xFF64748B),
+                      color: mapDark ? Colors.white54 : const Color(0xFF64748B),
                     ),
                     const SizedBox(width: 5),
                     Text(
                       '$chargingCount borne${chargingCount! > 1 ? 's' : ''}',
                       style: TextStyle(
-                        color: mapDark
-                            ? Colors.white
-                            : const Color(0xFF0F172A),
+                        color: mapDark ? Colors.white : const Color(0xFF0F172A),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -317,24 +328,20 @@ class MapStationCountBadge extends StatelessWidget {
             onTap: onBadgeTap,
             borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.local_gas_station,
                     size: 13,
-                    color: mapDark
-                        ? Colors.white54
-                        : const Color(0xFF64748B),
+                    color: mapDark ? Colors.white54 : const Color(0xFF64748B),
                   ),
                   const SizedBox(width: 5),
                   Text(
                     '$count station${count > 1 ? 's' : ''}',
                     style: TextStyle(
-                      color:
-                          mapDark ? Colors.white : const Color(0xFF0F172A),
+                      color: mapDark ? Colors.white : const Color(0xFF0F172A),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -369,9 +376,7 @@ class MapStationCountBadge extends StatelessWidget {
                     Icon(
                       Icons.format_list_bulleted,
                       size: 12,
-                      color: mapDark
-                          ? Colors.white38
-                          : const Color(0xFF94A3B8),
+                      color: mapDark ? Colors.white38 : const Color(0xFF94A3B8),
                     ),
                   ],
                 ],

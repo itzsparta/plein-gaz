@@ -2,7 +2,15 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'station.freezed.dart';
 
-const stationFuelOrder = ['E85', 'Gazole', 'E10', 'SP95', 'SP98', 'GPLc', 'Electricite'];
+const stationFuelOrder = [
+  'E85',
+  'Gazole',
+  'E10',
+  'SP95',
+  'SP98',
+  'GPLc',
+  'Electricite',
+];
 
 const stationFuelColors = <String, int>{
   'Gazole': 0xFFF59E0B,
@@ -42,8 +50,9 @@ abstract class Station with _$Station {
       adresse: json['adresse']?.toString() ?? '',
       ville: json['ville']?.toString() ?? '',
       brand: json['brand']?.toString() ?? '',
-      prices: ((json['prices'] as Map?) ?? const {})
-          .map((k, v) => MapEntry(k.toString(), (v as num).toDouble())),
+      prices: ((json['prices'] as Map?) ?? const {}).map(
+        (k, v) => MapEntry(k.toString(), (v as num).toDouble()),
+      ),
       automate24: json['automate24'] == true,
       lastUpdate: json['lastUpdate'] == null
           ? null
@@ -61,19 +70,19 @@ abstract class Station with _$Station {
       : (ville.isNotEmpty ? 'Station $ville' : 'Station');
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'lat': lat,
-        'lon': lon,
-        'cp': cp,
-        'adresse': adresse,
-        'ville': ville,
-        'brand': brand,
-        'prices': prices,
-        'automate24': automate24,
-        'lastUpdate': lastUpdate?.toIso8601String(),
-        'amenities': amenities,
-        'distanceKm': distanceKm,
-      };
+    'id': id,
+    'lat': lat,
+    'lon': lon,
+    'cp': cp,
+    'adresse': adresse,
+    'ville': ville,
+    'brand': brand,
+    'prices': prices,
+    'automate24': automate24,
+    'lastUpdate': lastUpdate?.toIso8601String(),
+    'amenities': amenities,
+    'distanceKm': distanceKm,
+  };
 }
 
 /// Parses the raw `services` string returned by Opendatasoft into a
@@ -83,12 +92,12 @@ List<String> parseAmenities(String services) {
   final s = services.toLowerCase();
   final out = <String>{};
   if (RegExp(r'toilette|wc\b|sanitaire').hasMatch(s)) out.add('wc');
-  if (RegExp(r'boutique|alimentaire|épicerie|epicerie|supérette|superette')
-      .hasMatch(s)) {
+  if (RegExp(
+    r'boutique|alimentaire|épicerie|epicerie|supérette|superette',
+  ).hasMatch(s)) {
     out.add('shop');
   }
-  if (RegExp(r'restaurant|restauration|snack|sandwich|brasserie')
-      .hasMatch(s)) {
+  if (RegExp(r'restaurant|restauration|snack|sandwich|brasserie').hasMatch(s)) {
     out.add('restaurant');
   }
   if (RegExp(r'\bcb\b|carte\s*bancaire|bancaire|paiement').hasMatch(s)) {

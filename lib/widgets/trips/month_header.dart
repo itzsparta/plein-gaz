@@ -20,7 +20,8 @@ class TripMonthHeader extends StatelessWidget {
     final cost = group.totalCost;
     final km = group.totalKm;
     final avgConso = group.avgConso;
-    final unit = group.trips.isNotEmpty &&
+    final unit =
+        group.trips.isNotEmpty &&
             group.trips.every((t) => t.fuel == 'Electricite')
         ? 'kWh/100'
         : 'L/100';
@@ -50,41 +51,51 @@ class TripMonthHeader extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                  color: context.txt,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700),
+                color: context.txt,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           if (km > 0) ...[
-            Text('${km.toStringAsFixed(0)} km',
-                style: TextStyle(color: context.txtDim, fontSize: 11)),
+            Text(
+              '${km.toStringAsFixed(0)} km',
+              style: TextStyle(color: context.txtDim, fontSize: 11),
+            ),
             if (avgConso > 0)
-              Text('  ·  ${avgConso.toStringAsFixed(1)} $unit',
-                  style: TextStyle(color: context.txtFaint, fontSize: 11)),
-            Text('  ·  ',
-                style: TextStyle(color: context.txtFaint, fontSize: 11)),
+              Text(
+                '  ·  ${avgConso.toStringAsFixed(1)} $unit',
+                style: TextStyle(color: context.txtFaint, fontSize: 11),
+              ),
+            Text(
+              '  ·  ',
+              style: TextStyle(color: context.txtFaint, fontSize: 11),
+            ),
           ],
           Text(
             '${cost.toStringAsFixed(2)} €',
             style: TextStyle(
-                color: context.txtMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w600),
+              color: context.txtMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           if (trendStr != null) ...[
             const SizedBox(width: 4),
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: trendColor!.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(trendStr,
-                  style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: trendColor)),
+              child: Text(
+                trendStr,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: trendColor,
+                ),
+              ),
             ),
           ],
           if (onExport != null) ...[
@@ -94,8 +105,11 @@ class TripMonthHeader extends StatelessWidget {
               height: 28,
               child: IconButton(
                 padding: EdgeInsets.zero,
-                icon: Icon(Icons.file_download_outlined,
-                    size: 15, color: context.txtFaint),
+                icon: Icon(
+                  Icons.file_download_outlined,
+                  size: 15,
+                  color: context.txtFaint,
+                ),
                 tooltip: 'Exporter ce mois',
                 onPressed: onExport,
               ),

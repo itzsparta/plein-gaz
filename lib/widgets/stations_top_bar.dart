@@ -141,4 +141,3 @@ class _SquareButton extends StatelessWidget {
     return tooltip != null ? Tooltip(message: tooltip!, child: child) : child;
   }
 }
-

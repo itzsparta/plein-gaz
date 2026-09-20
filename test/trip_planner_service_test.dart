@@ -9,17 +9,17 @@ import 'package:pleingaz/models/trip_plan.dart';
 import 'package:pleingaz/services/trip_planner_service.dart';
 
 Station _station(String id, double routeIndependentPrice) => Station(
-      id: id,
-      lat: 46,
-      lon: 2,
-      cp: '',
-      adresse: '',
-      ville: '',
-      brand: 'B$id',
-      prices: {'Gazole': routeIndependentPrice},
-      automate24: false,
-      lastUpdate: null,
-    );
+  id: id,
+  lat: 46,
+  lon: 2,
+  cp: '',
+  adresse: '',
+  ville: '',
+  brand: 'B$id',
+  prices: {'Gazole': routeIndependentPrice},
+  automate24: false,
+  lastUpdate: null,
+);
 
 TripStop _stop(String id, {required double routeKm, required double price}) =>
     TripStop(
@@ -38,7 +38,7 @@ void main() {
           captured = req.url;
           return http.Response(
             jsonEncode([
-              {'lat': '48.8566', 'lon': '2.3522', 'display_name': 'Paris'}
+              {'lat': '48.8566', 'lon': '2.3522', 'display_name': 'Paris'},
             ]),
             200,
           );
@@ -83,24 +83,27 @@ void main() {
 
   group('getRoute (MockClient)', () {
     String osrmBody() => jsonEncode({
-          'routes': [
-            {
-              'distance': 12000, // 12 km
-              'geometry': {
-                'coordinates': [
-                  [2.0, 46.0],
-                  [2.1, 46.1],
-                ],
-              },
-            }
-          ],
-        });
+      'routes': [
+        {
+          'distance': 12000, // 12 km
+          'geometry': {
+            'coordinates': [
+              [2.0, 46.0],
+              [2.1, 46.1],
+            ],
+          },
+        },
+      ],
+    });
 
     test('parse polyline (lat/lon) et distance en km', () async {
       final svc = TripPlannerService(
         client: MockClient((_) async => http.Response(osrmBody(), 200)),
       );
-      final r = await svc.getRoute(const LatLng(46, 2), const LatLng(46.1, 2.1));
+      final r = await svc.getRoute(
+        const LatLng(46, 2),
+        const LatLng(46.1, 2.1),
+      );
       expect(r.distanceKm, 12);
       expect(r.polyline.first, const LatLng(46.0, 2.0));
       expect(r.polyline.last, const LatLng(46.1, 2.1));
@@ -158,9 +161,11 @@ void main() {
   });
 
   group('buildRefuelPlan', () {
-    final svc = TripPlannerService(client: MockClient((_) async {
-      return http.Response('[]', 200);
-    }));
+    final svc = TripPlannerService(
+      client: MockClient((_) async {
+        return http.Response('[]', 200);
+      }),
+    );
 
     test('vide quand le trajet tient dans le réservoir', () {
       final plan = svc.buildRefuelPlan(
@@ -223,9 +228,11 @@ void main() {
   });
 
   group('averagePrice & samplePolyline', () {
-    final svc = TripPlannerService(client: MockClient((_) async {
-      return http.Response('[]', 200);
-    }));
+    final svc = TripPlannerService(
+      client: MockClient((_) async {
+        return http.Response('[]', 200);
+      }),
+    );
 
     test('averagePrice = moyenne des prix, null si vide', () {
       expect(svc.averagePrice([]), isNull);

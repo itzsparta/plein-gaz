@@ -2,11 +2,7 @@ import 'package:pleingaz/constants.dart';
 import 'package:pleingaz/services/simulator_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-HistoryData _makeHist({
-  int weeks = 4,
-  double p1 = 1.8,
-  double p2 = 0.9,
-}) {
+HistoryData _makeHist({int weeks = 4, double p1 = 1.8, double p2 = 0.9}) {
   final history = List.generate(
     weeks,
     (i) => WeekPoint('W$i', {'Gazole': p1, 'E85': p2}),
@@ -186,7 +182,10 @@ void main() {
     test('999 → "999€"', () => expect(fmtEuro(999), '999€'));
     test('1000 → "1.0k€"', () => expect(fmtEuro(1000), '1.0k€'));
     test('5500 → "5.5k€"', () => expect(fmtEuro(5500), '5.5k€'));
-    test('10000 → "10k€" (sans décimale)', () => expect(fmtEuro(10000), '10k€'));
+    test(
+      '10000 → "10k€" (sans décimale)',
+      () => expect(fmtEuro(10000), '10k€'),
+    );
     test('25000 → "25k€"', () => expect(fmtEuro(25000), '25k€'));
     test('-250 → "-250€"', () => expect(fmtEuro(-250), '-250€'));
     test('-1500 → "-1.5k€"', () => expect(fmtEuro(-1500), '-1.5k€'));

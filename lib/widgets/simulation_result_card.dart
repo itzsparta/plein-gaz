@@ -44,7 +44,8 @@ class SimulationResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isNeg = sim.months < 0;
     final hasInvest = sim.netInvest > 0;
-    final hasRetro = retro.weeks > 0 &&
+    final hasRetro =
+        retro.weeks > 0 &&
         (retro.projection.isNotEmpty || retro.historique.isNotEmpty);
     final successBg = context.isDark
         ? const Color(0x2210B981)
@@ -65,18 +66,22 @@ class SimulationResultCard extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-            color: isNeg ? const Color(0x55EF4444) : const Color(0x5510B981)),
+          color: isNeg ? const Color(0x55EF4444) : const Color(0x5510B981),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (isNeg) ...[
-            Text('Opération non rentable',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: dangerFg,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Opération non rentable',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: dangerFg,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 6),
             Text(
               'Le nouveau véhicule coûterait ${sim.savings.abs().toStringAsFixed(0)} € de plus par an.',
@@ -84,9 +89,13 @@ class SimulationResultCard extends StatelessWidget {
               style: TextStyle(color: context.txtMuted, fontSize: 13),
             ),
           ] else ...[
-            Text(hasInvest ? 'Investissement rentabilisé en' : 'Économies annuelles',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: context.txtMuted)),
+            Text(
+              hasInvest
+                  ? 'Investissement rentabilisé en'
+                  : 'Économies annuelles',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: context.txtMuted),
+            ),
             const SizedBox(height: 4),
             Text(
               hasInvest
@@ -94,9 +103,10 @@ class SimulationResultCard extends StatelessWidget {
                   : '${sim.savings.toStringAsFixed(0)} € / an',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: successFg,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold),
+                color: successFg,
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 6),
             if (hasInvest)
@@ -107,15 +117,21 @@ class SimulationResultCard extends StatelessWidget {
               ),
             if (hasRetro && hasInvest) ...[
               const SizedBox(height: 20),
-              Text('Trajectoire de rentabilité',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: context.txt,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600)),
+              Text(
+                'Trajectoire de rentabilité',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: context.txt,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 4),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: context.field.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(8),
@@ -164,7 +180,10 @@ class SimulationResultCard extends StatelessWidget {
               const SizedBox(height: 12),
               SizedBox(
                 height: 300,
-                child: RetroTrajectoryChart(retro: retro, visibleRetro: visibleRetro),
+                child: RetroTrajectoryChart(
+                  retro: retro,
+                  visibleRetro: visibleRetro,
+                ),
               ),
               const SizedBox(height: 14),
               _kpiRow(context),
@@ -189,9 +208,11 @@ class SimulationResultCard extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.show_chart,
-                size: 16,
-                color: trend ? const Color(0xFF10B981) : context.txtDim),
+            Icon(
+              Icons.show_chart,
+              size: 16,
+              color: trend ? const Color(0xFF10B981) : context.txtDim,
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -213,9 +234,17 @@ class SimulationResultCard extends StatelessWidget {
 
   Widget _retroToggleChips(BuildContext context) {
     final entries = <(String, String, Color)>[
-      ('projection', trend ? 'Projection (tendance)' : 'Projection (prix actuels)', const Color(0xFF10B981)),
+      (
+        'projection',
+        trend ? 'Projection (tendance)' : 'Projection (prix actuels)',
+        const Color(0xFF10B981),
+      ),
       ('historique', 'Historique (prix réels)', const Color(0xFF3B82F6)),
-      ('envelope', 'Sensibilité ±${(retro.volPct * 100).toStringAsFixed(0)} %', const Color(0xFF10B981)),
+      (
+        'envelope',
+        'Sensibilité ±${(retro.volPct * 100).toStringAsFixed(0)} %',
+        const Color(0xFF10B981),
+      ),
     ];
     return Wrap(
       spacing: 6,
@@ -234,16 +263,17 @@ class SimulationResultCard extends StatelessWidget {
           label: Text(label),
           selected: selected,
           onSelected: (_) {
-          HapticFeedback.selectionClick();
-          onRetroToggled(key);
-        },
+            HapticFeedback.selectionClick();
+            onRetroToggled(key);
+          },
           showCheckmark: false,
           avatar: key == 'envelope'
               ? null
               : CircleAvatar(
                   radius: 6,
-                  backgroundColor:
-                      selected ? color : color.withValues(alpha: 0.3),
+                  backgroundColor: selected
+                      ? color
+                      : color.withValues(alpha: 0.3),
                 ),
           selectedColor: chipBg,
           backgroundColor: context.field,
@@ -253,8 +283,7 @@ class SimulationResultCard extends StatelessWidget {
                 : context.txtDim,
             fontSize: 11,
           ),
-          side: BorderSide(
-              color: selected ? color : context.border, width: 1),
+          side: BorderSide(color: selected ? color : context.border, width: 1),
         );
       }).toList(),
     );
@@ -296,9 +325,7 @@ class SimulationResultCard extends StatelessWidget {
           context,
           'CO₂ évité / an',
           fmtCo2(sim.co2Saved),
-          sim.co2Saved >= 0
-              ? const Color(0xFF10B981)
-              : const Color(0xFFEF4444),
+          sim.co2Saved >= 0 ? const Color(0xFF10B981) : const Color(0xFFEF4444),
         ),
         _kpiTile(
           context,
@@ -318,7 +345,12 @@ class SimulationResultCard extends StatelessWidget {
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-Widget _legendRow(BuildContext context, Color color, String title, String description) {
+Widget _legendRow(
+  BuildContext context,
+  Color color,
+  String title,
+  String description,
+) {
   return Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -326,10 +358,7 @@ Widget _legendRow(BuildContext context, Color color, String title, String descri
         width: 10,
         height: 10,
         margin: const EdgeInsets.only(top: 3),
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       ),
       const SizedBox(width: 8),
       Expanded(
@@ -353,7 +382,12 @@ Widget _legendRow(BuildContext context, Color color, String title, String descri
   );
 }
 
-Widget _kpiTile(BuildContext context, String label, String value, Color accent) {
+Widget _kpiTile(
+  BuildContext context,
+  String label,
+  String value,
+  Color accent,
+) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
@@ -364,14 +398,16 @@ Widget _kpiTile(BuildContext context, String label, String value, Color accent) 
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label,
-            style: TextStyle(color: context.txtDim, fontSize: 10)),
+        Text(label, style: TextStyle(color: context.txtDim, fontSize: 10)),
         const SizedBox(height: 2),
-        Text(value,
-            style: TextStyle(
-                color: context.readableOn(accent, context.card),
-                fontSize: 15,
-                fontWeight: FontWeight.bold)),
+        Text(
+          value,
+          style: TextStyle(
+            color: context.readableOn(accent, context.card),
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ],
     ),
   );
@@ -400,10 +436,11 @@ Widget rangeButtons({
         selectedColor: const Color(0xFF3B82F6),
         backgroundColor: context.field,
         labelStyle: TextStyle(
-            color: selected
-                ? context.onColor(const Color(0xFF3B82F6))
-                : context.txtDim,
-            fontSize: 12),
+          color: selected
+              ? context.onColor(const Color(0xFF3B82F6))
+              : context.txtDim,
+          fontSize: 12,
+        ),
         side: BorderSide(color: context.border),
       );
     }).toList(),

@@ -35,8 +35,9 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     _nameCtrl = TextEditingController(text: v?.name ?? '');
     _marqueCtrl = TextEditingController(text: v?.marque ?? '');
     _modeleCtrl = TextEditingController(text: v?.modele ?? '');
-    _consoCtrl =
-        TextEditingController(text: v?.conso?.toStringAsFixed(1) ?? '');
+    _consoCtrl = TextEditingController(
+      text: v?.conso?.toStringAsFixed(1) ?? '',
+    );
     _fuel = v?.fuel ?? stationFuelOrder.first;
     _vehicleType = v?.vehicleType ?? VehicleType.voiture;
   }
@@ -66,7 +67,8 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     Navigator.pop(
       context,
       Vehicle(
-        id: widget.vehicle?.id ??
+        id:
+            widget.vehicle?.id ??
             DateTime.now().millisecondsSinceEpoch.toString(),
         name: name,
         fuel: _fuel,
@@ -96,11 +98,9 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     final l10n = AppL10n.of(context);
 
     return Dialog(
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
-      insetPadding:
-          const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,11 +138,7 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
               ),
             ),
           ),
-          _Actions(
-            typeColor: typeColor,
-            onSubmit: _submit,
-            l10n: l10n,
-          ),
+          _Actions(typeColor: typeColor, onSubmit: _submit, l10n: l10n),
         ],
       ),
     );
@@ -254,10 +250,7 @@ class _Actions extends StatelessWidget {
             label: Text(l10n.save),
             style: FilledButton.styleFrom(
               backgroundColor: typeColor,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
           ),
         ],

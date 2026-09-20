@@ -62,16 +62,20 @@ class FuelHistoryChart extends StatelessWidget {
           ),
         ),
         titlesData: FlTitlesData(
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 44,
-              getTitlesWidget: (v, _) => Text('€${v.toStringAsFixed(2)}',
-                  style: TextStyle(color: context.txtDim, fontSize: 10)),
+              getTitlesWidget: (v, _) => Text(
+                '€${v.toStringAsFixed(2)}',
+                style: TextStyle(color: context.txtDim, fontSize: 10),
+              ),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -82,8 +86,10 @@ class FuelHistoryChart extends StatelessWidget {
               getTitlesWidget: (v, _) {
                 final i = v.toInt();
                 if (i < 0 || i >= slice.length) return const SizedBox.shrink();
-                return Text(slice[i].name.split('-').first,
-                    style: TextStyle(color: context.txtDim, fontSize: 10));
+                return Text(
+                  slice[i].name.split('-').first,
+                  style: TextStyle(color: context.txtDim, fontSize: 10),
+                );
               },
             ),
           ),
@@ -249,46 +255,48 @@ class RetroTrajectoryChart extends StatelessWidget {
     final verticalLines = <VerticalLine>[];
     if (visibleRetro.contains('projection') &&
         retro.projBreakEvenWeek != null) {
-      verticalLines.add(VerticalLine(
-        x: retro.projBreakEvenWeek!.toDouble(),
-        color: const Color(0xFF10B981).withValues(alpha: 0.6),
-        strokeWidth: 1.5,
-        dashArray: [4, 3],
-        label: VerticalLineLabel(
-          show: true,
-          alignment: Alignment.topRight,
-          style: TextStyle(
-            color:
-                context.readableOn(const Color(0xFF10B981), context.card),
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
+      verticalLines.add(
+        VerticalLine(
+          x: retro.projBreakEvenWeek!.toDouble(),
+          color: const Color(0xFF10B981).withValues(alpha: 0.6),
+          strokeWidth: 1.5,
+          dashArray: [4, 3],
+          label: VerticalLineLabel(
+            show: true,
+            alignment: Alignment.topRight,
+            style: TextStyle(
+              color: context.readableOn(const Color(0xFF10B981), context.card),
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+            ),
+            labelResolver: (_) =>
+                'Rentable : ${fmtWeeksHuman(retro.projBreakEvenWeek!)}',
           ),
-          labelResolver: (_) =>
-              'Rentable : ${fmtWeeksHuman(retro.projBreakEvenWeek!)}',
         ),
-      ));
+      );
     }
     if (visibleRetro.contains('historique') &&
         retro.histBreakEvenWeek != null &&
         retro.histBreakEvenWeek != retro.projBreakEvenWeek) {
-      verticalLines.add(VerticalLine(
-        x: retro.histBreakEvenWeek!.toDouble(),
-        color: const Color(0xFF3B82F6).withValues(alpha: 0.6),
-        strokeWidth: 1.5,
-        dashArray: [4, 3],
-        label: VerticalLineLabel(
-          show: true,
-          alignment: Alignment.bottomRight,
-          style: TextStyle(
-            color:
-                context.readableOn(const Color(0xFF3B82F6), context.card),
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
+      verticalLines.add(
+        VerticalLine(
+          x: retro.histBreakEvenWeek!.toDouble(),
+          color: const Color(0xFF3B82F6).withValues(alpha: 0.6),
+          strokeWidth: 1.5,
+          dashArray: [4, 3],
+          label: VerticalLineLabel(
+            show: true,
+            alignment: Alignment.bottomRight,
+            style: TextStyle(
+              color: context.readableOn(const Color(0xFF3B82F6), context.card),
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+            ),
+            labelResolver: (_) =>
+                'Rentable (réel) : ${fmtWeeksHuman(retro.histBreakEvenWeek!)}',
           ),
-          labelResolver: (_) =>
-              'Rentable (réel) : ${fmtWeeksHuman(retro.histBreakEvenWeek!)}',
         ),
-      ));
+      );
     }
 
     return LineChart(
@@ -337,10 +345,12 @@ class RetroTrajectoryChart extends StatelessWidget {
           ),
         ),
         titlesData: FlTitlesData(
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -352,9 +362,10 @@ class RetroTrajectoryChart extends StatelessWidget {
                 if (label == null) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(label,
-                      style:
-                          TextStyle(color: context.txtDim, fontSize: 10)),
+                  child: Text(
+                    label,
+                    style: TextStyle(color: context.txtDim, fontSize: 10),
+                  ),
                 );
               },
             ),
@@ -363,8 +374,10 @@ class RetroTrajectoryChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 48,
-              getTitlesWidget: (v, _) => Text(fmtEuro(v),
-                  style: TextStyle(color: context.txtDim, fontSize: 10)),
+              getTitlesWidget: (v, _) => Text(
+                fmtEuro(v),
+                style: TextStyle(color: context.txtDim, fontSize: 10),
+              ),
             ),
           ),
         ),
@@ -381,8 +394,9 @@ class RetroTrajectoryChart extends StatelessWidget {
                     : 'Année $years${months > 0 ? ', mois $months' : ''}';
                 final isProj = spot.bar.color == const Color(0xFF10B981);
                 final isHist = spot.bar.color == const Color(0xFF3B82F6);
-                final curveLabel =
-                    isProj ? 'Projection' : (isHist ? 'Historique' : '');
+                final curveLabel = isProj
+                    ? 'Projection'
+                    : (isHist ? 'Historique' : '');
                 // Show delta between projection and historique if both visible.
                 String extra = '';
                 if (isHist &&

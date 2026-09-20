@@ -95,10 +95,7 @@ class AppPrefs {
   Future<void> writeFuelHistory(String country, String data) async {
     final p = await _prefs;
     await p.setString(_Keys.fhaData(country), data);
-    await p.setInt(
-      _Keys.fhaTs(country),
-      DateTime.now().millisecondsSinceEpoch,
-    );
+    await p.setInt(_Keys.fhaTs(country), DateTime.now().millisecondsSinceEpoch);
   }
 
   Future<void> clearFuelHistory(String country) async {
@@ -163,6 +160,5 @@ class _Keys {
   static String fhaData(String country) =>
       'fha_v1_data_${country.toLowerCase()}';
 
-  static String fhaTs(String country) =>
-      'fha_v1_ts_${country.toLowerCase()}';
+  static String fhaTs(String country) => 'fha_v1_ts_${country.toLowerCase()}';
 }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 // Named accent colors — single source of truth for the brand palette.
-const kBlue   = Color(0xFF3B82F6);
-const kGreen  = Color(0xFF10B981);
-const kAmber  = Color(0xFFF59E0B);
-const kRed    = Color(0xFFEF4444);
+const kBlue = Color(0xFF3B82F6);
+const kGreen = Color(0xFF10B981);
+const kAmber = Color(0xFFF59E0B);
+const kRed = Color(0xFFEF4444);
 const kPurple = Color(0xFFD946EF);
-const kCyan   = Color(0xFF06B6D4);
+const kCyan = Color(0xFF06B6D4);
 
 /// Theme-aware color helpers.
 ///
@@ -23,8 +23,7 @@ extension AppColors on BuildContext {
   Color get card => isDark ? const Color(0xFF111831) : Colors.white;
 
   // Secondary surface (input fields, inner panels, chips)
-  Color get field =>
-      isDark ? const Color(0xFF0E1630) : const Color(0xFFF1F5F9);
+  Color get field => isDark ? const Color(0xFF0E1630) : const Color(0xFFF1F5F9);
 
   // Border / outline color
   Color get border =>
@@ -34,15 +33,13 @@ extension AppColors on BuildContext {
   Color get txt => isDark ? Colors.white : const Color(0xFF0F172A);
 
   // Secondary text (strong)
-  Color get txtMuted =>
-      isDark ? Colors.white70 : const Color(0xFF475569);
+  Color get txtMuted => isDark ? Colors.white70 : const Color(0xFF475569);
 
   // Tertiary text (labels)
   Color get txtDim => isDark ? Colors.white54 : const Color(0xFF64748B);
 
   // Hint / disabled text
-  Color get txtFaint =>
-      isDark ? Colors.white38 : const Color(0xFF6B7280);
+  Color get txtFaint => isDark ? Colors.white38 : const Color(0xFF6B7280);
 
   // Alpha-composes [overlay] over [base] and returns the resulting opaque
   // color. Use this before feeding a semi-transparent background into
@@ -91,11 +88,12 @@ extension AppColors on BuildContext {
     // If the background is bright, darken; if it's dark, lighten.
     final goingDarker = background.computeLuminance() > 0.5;
     const step = 0.05;
-    for (double l = hsl.lightness;
-        goingDarker ? l > 0 : l < 1;
-        l += goingDarker ? -step : step) {
-      final candidate =
-          hsl.withLightness(l.clamp(0.0, 1.0)).toColor();
+    for (
+      double l = hsl.lightness;
+      goingDarker ? l > 0 : l < 1;
+      l += goingDarker ? -step : step
+    ) {
+      final candidate = hsl.withLightness(l.clamp(0.0, 1.0)).toColor();
       if (_contrastRatio(candidate, background) >= minContrast) {
         return candidate;
       }
@@ -118,13 +116,25 @@ TextTheme _buildTextTheme(Color onSurface) {
   final muted = onSurface.withValues(alpha: 0.6);
   return TextTheme(
     // Section headers, vehicle names, form labels
-    titleMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: onSurface),
-    titleSmall: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: onSurface),
+    titleMedium: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: onSurface,
+    ),
+    titleSmall: TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: onSurface,
+    ),
     // Body paragraphs, descriptions
     bodyMedium: TextStyle(fontSize: 13, color: onSurface),
     bodySmall: TextStyle(fontSize: 12, color: muted),
     // Badges, tiny labels, footers
-    labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: muted),
+    labelSmall: TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w500,
+      color: muted,
+    ),
   );
 }
 

@@ -52,8 +52,7 @@ class VehicleInfoSection extends StatelessWidget {
         borderSide: BorderSide(color: typeColor, width: 2),
       ),
       isDense: true,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     );
   }
 
@@ -102,9 +101,7 @@ class VehicleInfoSection extends StatelessWidget {
             labelText: l10n.vehicleName,
             hintText: vehicleType.localizedNamePlaceholder(l10n),
             prefixIcon: Icon(vehicleType.icon, size: 20, color: typeColor),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: context.border),
@@ -155,10 +152,7 @@ class VehicleInfoSection extends StatelessWidget {
                     .map(
                       (f) => DropdownMenuItem<String>(
                         value: f,
-                        child: Text(
-                          f,
-                          style: const TextStyle(fontSize: 13),
-                        ),
+                        child: Text(f, style: const TextStyle(fontSize: 13)),
                       ),
                     )
                     .toList(),

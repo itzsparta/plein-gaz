@@ -32,26 +32,35 @@ void main() {
     test('parse réponse OSRM correctement', () async {
       final mockClient = MockClient();
       final fakeBody = jsonEncode({
-        'routes': [{
-          'geometry': {
-            'coordinates': [[2.3522, 48.8566], [2.3600, 48.8700]]
+        'routes': [
+          {
+            'geometry': {
+              'coordinates': [
+                [2.3522, 48.8566],
+                [2.3600, 48.8700],
+              ],
+            },
+            'distance': 2500.0,
           },
-          'distance': 2500.0,
-        }]
+        ],
       });
-      when(mockClient.get(any)).thenAnswer(
-          (_) async => http.Response(fakeBody, 200));
+      when(
+        mockClient.get(any),
+      ).thenAnswer((_) async => http.Response(fakeBody, 200));
       final service = TripPlannerService(client: mockClient);
       final result = await service.getRoute(
-          const LatLng(48.8566, 2.3522), const LatLng(48.8700, 2.3600));
+        const LatLng(48.8566, 2.3522),
+        const LatLng(48.8700, 2.3600),
+      );
       expect(result.polyline.length, equals(2));
       expect(result.distanceKm, closeTo(2.5, 0.01));
     });
 
     test('lève exception si OSRM retourne erreur', () {
       final mockClient = MockClient();
-      when(mockClient.get(any)).thenAnswer(
-          (_) async => http.Response('error', 500));
+      when(
+        mockClient.get(any),
+      ).thenAnswer((_) async => http.Response('error', 500));
       final service = TripPlannerService(client: mockClient);
       expect(
         () => service.getRoute(const LatLng(0, 0), const LatLng(1, 1)),

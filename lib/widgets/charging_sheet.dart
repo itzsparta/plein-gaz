@@ -26,8 +26,11 @@ class ChargingSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.electric_bolt,
-                    size: 18, color: Color(0xFF22C55E)),
+                const Icon(
+                  Icons.electric_bolt,
+                  size: 18,
+                  color: Color(0xFF22C55E),
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -51,10 +54,18 @@ class ChargingSheet extends StatelessWidget {
               style: TextStyle(color: context.txtDim, fontSize: 12),
             ),
             const SizedBox(height: 14),
-            _infoRow(context, Icons.bolt, 'Puissance max',
-                '${s.puissanceMax.toStringAsFixed(0)} kW'),
-            _infoRow(context, Icons.electrical_services, 'Points de charge',
-                '${s.nbPrises}'),
+            _infoRow(
+              context,
+              Icons.bolt,
+              'Puissance max',
+              '${s.puissanceMax.toStringAsFixed(0)} kW',
+            ),
+            _infoRow(
+              context,
+              Icons.electrical_services,
+              'Points de charge',
+              '${s.nbPrises}',
+            ),
             if (s.priseTypes.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -62,14 +73,17 @@ class ChargingSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.cable, size: 16, color: context.txtDim),
                     const SizedBox(width: 8),
-                    Text('Prises : ',
-                        style: TextStyle(fontSize: 13, color: context.txtDim)),
+                    Text(
+                      'Prises : ',
+                      style: TextStyle(fontSize: 13, color: context.txtDim),
+                    ),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Wrap(
                         spacing: 6,
-                        children:
-                            s.priseTypes.map((t) => _priseChip(context, t)).toList(),
+                        children: s.priseTypes
+                            .map((t) => _priseChip(context, t))
+                            .toList(),
                       ),
                     ),
                   ],
@@ -91,9 +105,13 @@ class ChargingSheet extends StatelessWidget {
                 child: InkWell(
                   onTap: () async {
                     final uri = Uri.parse(
-                        'https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}');
+                      'https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}',
+                    );
                     if (await canLaunchUrl(uri)) {
-                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
                     }
                   },
                   borderRadius: BorderRadius.circular(12),
@@ -114,14 +132,11 @@ class ChargingSheet extends StatelessWidget {
                     ),
                     child: Builder(
                       builder: (ctx) {
-                        final buttonFg =
-                            ctx.onColor(const Color(0xFF10B981));
+                        final buttonFg = ctx.onColor(const Color(0xFF10B981));
                         return Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.navigation,
-                                size: 16,
-                                color: buttonFg),
+                            Icon(Icons.navigation, size: 16, color: buttonFg),
                             const SizedBox(width: 6),
                             Text(
                               'Y aller',
@@ -146,15 +161,21 @@ class ChargingSheet extends StatelessWidget {
   }
 
   Widget _infoRow(
-      BuildContext context, IconData icon, String label, String value) {
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Icon(icon, size: 16, color: context.txtDim),
           const SizedBox(width: 8),
-          Text('$label : ',
-              style: TextStyle(fontSize: 13, color: context.txtDim)),
+          Text(
+            '$label : ',
+            style: TextStyle(fontSize: 13, color: context.txtDim),
+          ),
           Expanded(
             child: Text(
               value,
@@ -189,7 +210,10 @@ class ChargingSheet extends StatelessWidget {
       child: Text(
         type,
         style: TextStyle(
-            color: color, fontSize: 11, fontWeight: FontWeight.w700),
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

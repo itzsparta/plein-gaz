@@ -64,7 +64,8 @@ class StationsCache {
           .map(Station.fromJson)
           .toList();
       return CachedStations(
-        savedAt: DateTime.tryParse(j['savedAt']?.toString() ?? '') ??
+        savedAt:
+            DateTime.tryParse(j['savedAt']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
         lat: (j['lat'] as num?)?.toDouble() ?? 0,
         lon: (j['lon'] as num?)?.toDouble() ?? 0,

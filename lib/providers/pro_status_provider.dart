@@ -16,8 +16,9 @@ class DebugProOverride extends Notifier<bool> {
   void set(bool value) => state = value;
 }
 
-final debugProOverrideProvider =
-    NotifierProvider<DebugProOverride, bool>(DebugProOverride.new);
+final debugProOverrideProvider = NotifierProvider<DebugProOverride, bool>(
+  DebugProOverride.new,
+);
 
 final proStatusProvider = StreamProvider<bool>((ref) {
   // En debug, si l'override est actif, court-circuite RevenueCat.
@@ -27,6 +28,4 @@ final proStatusProvider = StreamProvider<bool>((ref) {
   return ref.watch(purchaseServiceProvider).proStatusStream;
 });
 
-final syncServiceProvider = Provider<SyncService>(
-  (_) => SyncService(),
-);
+final syncServiceProvider = Provider<SyncService>((_) => SyncService());
