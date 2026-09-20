@@ -1,4 +1,5 @@
 import 'package:pleingaz/models/vehicles_store.dart';
+import 'package:pleingaz/l10n/app_localizations.dart';
 import 'package:pleingaz/widgets/vehicle_form/info_section.dart';
 import 'package:pleingaz/widgets/vehicle_form/type_selector.dart';
 import 'package:pleingaz/widgets/vehicle_form/vehicle_type_ui.dart';
@@ -6,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
+      localizationsDelegates: AppL10n.localizationsDelegates,
+      supportedLocales: AppL10n.supportedLocales,
       home: Scaffold(body: SingleChildScrollView(child: child)),
     );
 

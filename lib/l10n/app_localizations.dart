@@ -181,6 +181,18 @@ abstract class AppL10n {
   /// **'Stations'**
   String get tabStations;
 
+  /// No description provided for @tabMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get tabMap;
+
+  /// No description provided for @tabList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste'**
+  String get tabList;
+
   /// No description provided for @tabTrips.
   ///
   /// In fr, this message translates to:

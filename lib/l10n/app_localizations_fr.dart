@@ -51,6 +51,12 @@ class AppL10nFr extends AppL10n {
   String get tabStations => 'Stations';
 
   @override
+  String get tabMap => 'Carte';
+
+  @override
+  String get tabList => 'Liste';
+
+  @override
   String get tabTrips => 'Trajets';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/vehicles_store.dart';
 import 'vehicle_type_ui.dart';
 
@@ -47,6 +48,7 @@ class _TypeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = type.color;
+    final l10n = AppL10n.of(context);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -80,7 +82,7 @@ class _TypeButton extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              type.label,
+              type.localizedLabel(l10n),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: selected ? FontWeight.bold : FontWeight.normal,

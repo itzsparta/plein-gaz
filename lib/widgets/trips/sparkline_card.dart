@@ -59,10 +59,13 @@ class _SparklineCardState extends State<SparklineCard> {
         final ts = map[k]!;
         final label =
             '${k.split('-')[1]}/${k.split('-')[0].substring(2)}';
+        // Prix moyen pondéré par le volume (cohérent avec TripsSummaryCard.
+        // avgPrice = coût total / litres totaux), pas une moyenne simple.
+        final monthLitres = ts.fold(0.0, (s, t) => s + t.litres);
+        final monthCost = ts.fold(0.0, (s, t) => s + t.cost);
         final value = _showCost
-            ? ts.fold(0.0, (s, t) => s + t.cost)
-            : ts.map((t) => t.priceLitre).reduce((a, b) => a + b) /
-                ts.length;
+            ? monthCost
+            : (monthLitres > 0 ? monthCost / monthLitres : 0.0);
         return (label: label, value: value);
       }).toList();
     }

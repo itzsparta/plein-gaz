@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/vehicles_store.dart';
 
 extension VehicleTypeUI on VehicleType {
@@ -23,6 +24,20 @@ extension VehicleTypeUI on VehicleType {
         VehicleType.moto => 'Ma Honda CB500',
         VehicleType.utilitaire => 'Mon Trafic',
         VehicleType.autre => 'Mon véhicule',
+      };
+
+  String localizedLabel(AppL10n l10n) => switch (this) {
+        VehicleType.voiture => l10n.typeVoiture,
+        VehicleType.moto => l10n.typeMoto,
+        VehicleType.utilitaire => l10n.typeUtilitaire,
+        VehicleType.autre => l10n.typeAutre,
+      };
+
+  String localizedNamePlaceholder(AppL10n l10n) => switch (this) {
+        VehicleType.voiture => l10n.vehiclePlaceholderVoiture,
+        VehicleType.moto => l10n.vehiclePlaceholderMoto,
+        VehicleType.utilitaire => l10n.vehiclePlaceholderUtilitaire,
+        VehicleType.autre => l10n.vehiclePlaceholderAutre,
       };
 }
 
