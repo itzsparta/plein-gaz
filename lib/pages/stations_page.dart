@@ -1,4 +1,5 @@
 // lib/pages/stations_page.dart
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -111,7 +112,7 @@ class _StationsPageState extends ConsumerState<StationsPage>
       if (!mounted) return;
       _moveToCurrent();
       final isPro = ref.read(proStatusProvider).value ?? false;
-      InterstitialAdService().showIfEligible(isPro: isPro).ignore();
+      unawaited(InterstitialAdService().showIfEligible(isPro: isPro));
     });
   }
 
