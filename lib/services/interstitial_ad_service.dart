@@ -42,27 +42,52 @@ String get _defaultAdUnitId {
       : Secrets.admobInterstitialAndroid;
 }
 
-/// Chargement réel via `google_mobile_ads`.
+/// Orchestration du chargement, isolée de l'appel plugin pour être testable.
 ///
-/// `InterstitialAd.load` rend la main dès que la requête est émise ; l'annonce
-/// n'arrive que plus tard, dans `onAdLoaded`. Le `Completer` est ce qui relie
-/// les deux — sans lui, l'appelant lit une référence encore nulle.
-Future<ShowableAd?> _defaultLoader(String adUnitId) {
+/// [register] branche les deux callbacks du SDK. L'orchestrateur garantit
+/// qu'une annonce arrivée après l'expiration du délai est libérée plutôt
+/// que laissée en fuite : `timeout` ne détache que l'appelant, le callback
+/// du SDK continue de se déclencher.
+@visibleForTesting
+Future<ShowableAd?> awaitAdLoad(
+  void Function(void Function(ShowableAd) onLoaded, void Function() onFailed)
+  register, {
+  Duration timeout = _loadTimeout,
+}) {
   final completer = Completer<ShowableAd?>();
-  InterstitialAd.load(
-    adUnitId: adUnitId,
-    request: const AdRequest(),
-    adLoadCallback: InterstitialAdLoadCallback(
-      onAdLoaded: (ad) {
-        if (!completer.isCompleted) completer.complete(_RealAd(ad));
-      },
-      onAdFailedToLoad: (_) {
-        if (!completer.isCompleted) completer.complete(null);
-      },
-    ),
+  var timedOut = false;
+  register(
+    (ad) {
+      if (timedOut) {
+        ad.dispose();
+        return;
+      }
+      if (!completer.isCompleted) completer.complete(ad);
+    },
+    () {
+      if (!completer.isCompleted) completer.complete(null);
+    },
   );
-  return completer.future.timeout(_loadTimeout, onTimeout: () => null);
+  return completer.future.timeout(
+    timeout,
+    onTimeout: () {
+      timedOut = true;
+      return null;
+    },
+  );
 }
+
+Future<ShowableAd?> _defaultLoader(String adUnitId) =>
+    awaitAdLoad((onLoaded, onFailed) {
+      InterstitialAd.load(
+        adUnitId: adUnitId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) => onLoaded(_RealAd(ad)),
+          onAdFailedToLoad: (_) => onFailed(),
+        ),
+      );
+    });
 
 class InterstitialAdService {
   InterstitialAdService({AdLoader? loader, String? adUnitIdOverride})
@@ -94,8 +119,11 @@ class InterstitialAdService {
     final ad = await _loader(adUnitId);
     if (ad == null) return false;
 
-    await ad.show();
-    ad.dispose();
+    try {
+      await ad.show();
+    } finally {
+      ad.dispose();
+    }
     return true;
   }
 }
