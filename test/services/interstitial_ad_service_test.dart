@@ -78,4 +78,33 @@ void main() {
       },
     );
   });
+
+  group('awaitAdLoad', () {
+    test('resout avec l annonce quand elle arrive a temps', () async {
+      final ad = _FakeAd();
+      final result = await awaitAdLoad((onLoaded, onFailed) {
+        onLoaded(ad);
+      });
+      expect(result, same(ad));
+      expect(ad.disposeCount, equals(0));
+    });
+
+    test('resout a null quand le chargement echoue', () async {
+      final result = await awaitAdLoad((onLoaded, onFailed) {
+        onFailed();
+      });
+      expect(result, isNull);
+    });
+
+    test('libere l annonce arrivee apres le delai', () async {
+      final ad = _FakeAd();
+      void Function(ShowableAd)? lateOnLoaded;
+      final result = await awaitAdLoad((onLoaded, onFailed) {
+        lateOnLoaded = onLoaded;
+      }, timeout: const Duration(milliseconds: 20));
+      expect(result, isNull);
+      lateOnLoaded!(ad);
+      expect(ad.disposeCount, equals(1));
+    });
+  });
 }
