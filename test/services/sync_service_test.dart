@@ -172,5 +172,91 @@ void main() {
         reason: 'un cloud vide doit vider le local, pas etre ignore',
       );
     });
+
+    test(
+      'mergeOnSignIn ne ressuscite pas un vehicule supprime ailleurs',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final fakeDb = FakeFirebaseFirestore();
+        final service = SyncService(firestore: fakeDb);
+        const vehicle = Vehicle(id: 'v1', name: 'A', fuel: 'SP95');
+        await VehicleStore.saveAll([vehicle]);
+
+        // Un autre appareil a deja supprime v1 dans le cloud.
+        await service.deleteVehicle('uid1', 'v1');
+
+        await service.mergeOnSignIn('uid1');
+
+        final local = await VehicleStore.loadAll();
+        expect(
+          local,
+          isEmpty,
+          reason: 'le vehicule supprime ailleurs ne doit pas ressusciter',
+        );
+        final doc = await fakeDb
+            .collection('users')
+            .doc('uid1')
+            .collection('vehicles')
+            .doc('v1')
+            .get();
+        expect(doc.data()!['deleted'], isTrue);
+      },
+    );
+
+    test('syncAll ne ressuscite pas un vehicule supprime ailleurs', () async {
+      SharedPreferences.setMockInitialValues({});
+      final fakeDb = FakeFirebaseFirestore();
+      final service = SyncService(firestore: fakeDb);
+      const vehicle = Vehicle(id: 'v1', name: 'A', fuel: 'SP95');
+      await VehicleStore.saveAll([vehicle]);
+
+      // Un autre appareil a deja supprime v1 dans le cloud.
+      await service.deleteVehicle('uid1', 'v1');
+
+      await service.syncAll('uid1');
+
+      final doc = await fakeDb
+          .collection('users')
+          .doc('uid1')
+          .collection('vehicles')
+          .doc('v1')
+          .get();
+      expect(
+        doc.data()!['deleted'],
+        isTrue,
+        reason: 'syncAll ne doit pas lever la pierre tombale',
+      );
+    });
+
+    test(
+      'pullAll propage une suppression totale de trajets jusqu au local',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final fakeDb = FakeFirebaseFirestore();
+        final service = SyncService(firestore: fakeDb);
+        final trip = Trip(
+          id: 't1',
+          date: DateTime(2026, 1, 15),
+          km: 45,
+          litres: 30,
+          priceLitre: 1.789,
+          fuel: 'SP95',
+        );
+        await TripStore.saveAll([trip]);
+        await service.saveTrip('uid1', trip);
+
+        // Autre appareil : suppression du dernier trajet.
+        await service.deleteTrip('uid1', 't1');
+
+        await service.pullAll('uid1');
+
+        final local = await TripStore.loadAll();
+        expect(
+          local,
+          isEmpty,
+          reason: 'un cloud vide doit vider le local, pas etre ignore',
+        );
+      },
+    );
   });
 }

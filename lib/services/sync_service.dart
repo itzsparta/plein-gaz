@@ -91,18 +91,18 @@ class SyncService {
       batch.set(_vehicles(uid).doc(v.id), {
         ...v.toJson(),
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      }, SetOptions(merge: true));
     }
     for (final t in trips) {
       batch.set(_trips(uid).doc(t.id), {
         ...t.toJson(),
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      }, SetOptions(merge: true));
     }
     batch.set(_profile(uid), {
       ...profile.toJson(),
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    }, SetOptions(merge: true));
     await batch.commit();
   }
 
@@ -114,17 +114,19 @@ class SyncService {
     final localProfile = await UserProfile.load();
 
     // Un lot par tranche de 500 écritures : limite dure de Firestore.
+    // Pas de 'deleted': false ici : un push en masse ne doit jamais lever une
+    // pierre tombale posée par un autre appareil. Seul un enregistrement
+    // explicite (saveVehicle/saveTrip) — un utilisateur qui recree l'objet —
+    // a le droit de le faire.
     final writes = <void Function(WriteBatch)>[
       for (final v in localVehicles)
         (b) => b.set(_vehicles(uid).doc(v.id), {
           ...v.toJson(),
-          'deleted': false,
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true)),
       for (final t in localTrips)
         (b) => b.set(_trips(uid).doc(t.id), {
           ...t.toJson(),
-          'deleted': false,
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true)),
       (b) => b.set(_profile(uid), {
