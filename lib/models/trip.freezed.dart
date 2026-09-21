@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'trip.dart';
@@ -9,6 +9,7 @@ part of 'trip.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $TripCopyWith<Trip> get copyWith => _$TripCopyWithImpl<Trip>(this as Trip, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.km, km) || other.km == km)&&(identical(other.litres, litres) || other.litres == litres)&&(identical(other.priceLitre, priceLitre) || other.priceLitre == priceLitre)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.vehicleId, vehicleId) || other.vehicleId == vehicleId)&&(identical(other.stationName, stationName) || other.stationName == stationName)&&(identical(other.note, note) || other.note == note)&&(identical(other.odometer, odometer) || other.odometer == odometer)&&(identical(other.fullTank, fullTank) || other.fullTank == fullTank));
+  final _this = this as Trip;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Trip&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.km, _this.km) || other.km == _this.km)&&(identical(other.litres, _this.litres) || other.litres == _this.litres)&&(identical(other.priceLitre, _this.priceLitre) || other.priceLitre == _this.priceLitre)&&(identical(other.fuel, _this.fuel) || other.fuel == _this.fuel)&&(identical(other.vehicleId, _this.vehicleId) || other.vehicleId == _this.vehicleId)&&(identical(other.stationName, _this.stationName) || other.stationName == _this.stationName)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.odometer, _this.odometer) || other.odometer == _this.odometer)&&(identical(other.fullTank, _this.fullTank) || other.fullTank == _this.fullTank));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,date,km,litres,priceLitre,fuel,vehicleId,stationName,note,odometer,fullTank);
+int get hashCode {
+  final _this = this as Trip;
+  return Object.hash(runtimeType,_this.id,_this.date,_this.km,_this.litres,_this.priceLitre,_this.fuel,_this.vehicleId,_this.stationName,_this.note,_this.odometer,_this.fullTank);
+}
 
 @override
 String toString() {
-  return 'Trip(id: $id, date: $date, km: $km, litres: $litres, priceLitre: $priceLitre, fuel: $fuel, vehicleId: $vehicleId, stationName: $stationName, note: $note, odometer: $odometer, fullTank: $fullTank)';
+  final _this = this as Trip;
+  return 'Trip(id: ${_this.id}, date: ${_this.date}, km: ${_this.km}, litres: ${_this.litres}, priceLitre: ${_this.priceLitre}, fuel: ${_this.fuel}, vehicleId: ${_this.vehicleId}, stationName: ${_this.stationName}, note: ${_this.note}, odometer: ${_this.odometer}, fullTank: ${_this.fullTank})';
 }
 
 
@@ -63,7 +69,7 @@ class _$TripCopyWithImpl<$Res>
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? date = null,Object? km = null,Object? litres = null,Object? priceLitre = null,Object? fuel = null,Object? vehicleId = freezed,Object? stationName = freezed,Object? note = freezed,Object? odometer = freezed,Object? fullTank = null,}) {
-  return _then(_self.copyWith(
+  return _then(Trip(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,km: null == km ? _self.km : km // ignore: cast_nullable_to_non_nullable
@@ -241,16 +247,18 @@ _$TripCopyWith<_Trip> get copyWith => __$TripCopyWithImpl<_Trip>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.km, km) || other.km == km)&&(identical(other.litres, litres) || other.litres == litres)&&(identical(other.priceLitre, priceLitre) || other.priceLitre == priceLitre)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.vehicleId, vehicleId) || other.vehicleId == vehicleId)&&(identical(other.stationName, stationName) || other.stationName == stationName)&&(identical(other.note, note) || other.note == note)&&(identical(other.odometer, odometer) || other.odometer == odometer)&&(identical(other.fullTank, fullTank) || other.fullTank == fullTank));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.km, km) || other.km == km)&&(identical(other.litres, litres) || other.litres == litres)&&(identical(other.priceLitre, priceLitre) || other.priceLitre == priceLitre)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.vehicleId, vehicleId) || other.vehicleId == vehicleId)&&(identical(other.stationName, stationName) || other.stationName == stationName)&&(identical(other.note, note) || other.note == note)&&(identical(other.odometer, odometer) || other.odometer == odometer)&&(identical(other.fullTank, fullTank) || other.fullTank == fullTank));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,date,km,litres,priceLitre,fuel,vehicleId,stationName,note,odometer,fullTank);
+int get hashCode {
+    return Object.hash(runtimeType,id,date,km,litres,priceLitre,fuel,vehicleId,stationName,note,odometer,fullTank);
+}
 
 @override
 String toString() {
-  return 'Trip(id: $id, date: $date, km: $km, litres: $litres, priceLitre: $priceLitre, fuel: $fuel, vehicleId: $vehicleId, stationName: $stationName, note: $note, odometer: $odometer, fullTank: $fullTank)';
+    return 'Trip(id: $id, date: $date, km: $km, litres: $litres, priceLitre: $priceLitre, fuel: $fuel, vehicleId: $vehicleId, stationName: $stationName, note: $note, odometer: $odometer, fullTank: $fullTank)';
 }
 
 

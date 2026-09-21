@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'user_profile.dart';
@@ -9,6 +9,7 @@ part of 'user_profile.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $UserProfileCopyWith<UserProfile> get copyWith => _$UserProfileCopyWithImpl<User
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.country, country) || other.country == country)&&(identical(other.marque, marque) || other.marque == marque)&&(identical(other.modele, modele) || other.modele == modele)&&(identical(other.version, version) || other.version == version)&&(identical(other.activeVehicleId, activeVehicleId) || other.activeVehicleId == activeVehicleId)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.conso, conso) || other.conso == conso)&&(identical(other.annualKm, annualKm) || other.annualKm == annualKm)&&(identical(other.cacheRadiusKm, cacheRadiusKm) || other.cacheRadiusKm == cacheRadiusKm)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
+  final _this = this as UserProfile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.pseudo, _this.pseudo) || other.pseudo == _this.pseudo)&&(identical(other.country, _this.country) || other.country == _this.country)&&(identical(other.marque, _this.marque) || other.marque == _this.marque)&&(identical(other.modele, _this.modele) || other.modele == _this.modele)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.activeVehicleId, _this.activeVehicleId) || other.activeVehicleId == _this.activeVehicleId)&&(identical(other.fuel, _this.fuel) || other.fuel == _this.fuel)&&(identical(other.conso, _this.conso) || other.conso == _this.conso)&&(identical(other.annualKm, _this.annualKm) || other.annualKm == _this.annualKm)&&(identical(other.cacheRadiusKm, _this.cacheRadiusKm) || other.cacheRadiusKm == _this.cacheRadiusKm)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,pseudo,country,marque,modele,version,activeVehicleId,fuel,conso,annualKm,cacheRadiusKm,themeMode);
+int get hashCode {
+  final _this = this as UserProfile;
+  return Object.hash(runtimeType,_this.pseudo,_this.country,_this.marque,_this.modele,_this.version,_this.activeVehicleId,_this.fuel,_this.conso,_this.annualKm,_this.cacheRadiusKm,_this.themeMode);
+}
 
 @override
 String toString() {
-  return 'UserProfile(pseudo: $pseudo, country: $country, marque: $marque, modele: $modele, version: $version, activeVehicleId: $activeVehicleId, fuel: $fuel, conso: $conso, annualKm: $annualKm, cacheRadiusKm: $cacheRadiusKm, themeMode: $themeMode)';
+  final _this = this as UserProfile;
+  return 'UserProfile(pseudo: ${_this.pseudo}, country: ${_this.country}, marque: ${_this.marque}, modele: ${_this.modele}, version: ${_this.version}, activeVehicleId: ${_this.activeVehicleId}, fuel: ${_this.fuel}, conso: ${_this.conso}, annualKm: ${_this.annualKm}, cacheRadiusKm: ${_this.cacheRadiusKm}, themeMode: ${_this.themeMode})';
 }
 
 
@@ -63,7 +69,7 @@ class _$UserProfileCopyWithImpl<$Res>
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? pseudo = null,Object? country = null,Object? marque = freezed,Object? modele = freezed,Object? version = freezed,Object? activeVehicleId = freezed,Object? fuel = null,Object? conso = null,Object? annualKm = null,Object? cacheRadiusKm = null,Object? themeMode = null,}) {
-  return _then(_self.copyWith(
+  return _then(UserProfile(
 pseudo: null == pseudo ? _self.pseudo : pseudo // ignore: cast_nullable_to_non_nullable
 as String,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
 as String,marque: freezed == marque ? _self.marque : marque // ignore: cast_nullable_to_non_nullable
@@ -241,16 +247,18 @@ _$UserProfileCopyWith<_UserProfile> get copyWith => __$UserProfileCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.country, country) || other.country == country)&&(identical(other.marque, marque) || other.marque == marque)&&(identical(other.modele, modele) || other.modele == modele)&&(identical(other.version, version) || other.version == version)&&(identical(other.activeVehicleId, activeVehicleId) || other.activeVehicleId == activeVehicleId)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.conso, conso) || other.conso == conso)&&(identical(other.annualKm, annualKm) || other.annualKm == annualKm)&&(identical(other.cacheRadiusKm, cacheRadiusKm) || other.cacheRadiusKm == cacheRadiusKm)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.pseudo, pseudo) || other.pseudo == pseudo)&&(identical(other.country, country) || other.country == country)&&(identical(other.marque, marque) || other.marque == marque)&&(identical(other.modele, modele) || other.modele == modele)&&(identical(other.version, version) || other.version == version)&&(identical(other.activeVehicleId, activeVehicleId) || other.activeVehicleId == activeVehicleId)&&(identical(other.fuel, fuel) || other.fuel == fuel)&&(identical(other.conso, conso) || other.conso == conso)&&(identical(other.annualKm, annualKm) || other.annualKm == annualKm)&&(identical(other.cacheRadiusKm, cacheRadiusKm) || other.cacheRadiusKm == cacheRadiusKm)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,pseudo,country,marque,modele,version,activeVehicleId,fuel,conso,annualKm,cacheRadiusKm,themeMode);
+int get hashCode {
+    return Object.hash(runtimeType,pseudo,country,marque,modele,version,activeVehicleId,fuel,conso,annualKm,cacheRadiusKm,themeMode);
+}
 
 @override
 String toString() {
-  return 'UserProfile(pseudo: $pseudo, country: $country, marque: $marque, modele: $modele, version: $version, activeVehicleId: $activeVehicleId, fuel: $fuel, conso: $conso, annualKm: $annualKm, cacheRadiusKm: $cacheRadiusKm, themeMode: $themeMode)';
+    return 'UserProfile(pseudo: $pseudo, country: $country, marque: $marque, modele: $modele, version: $version, activeVehicleId: $activeVehicleId, fuel: $fuel, conso: $conso, annualKm: $annualKm, cacheRadiusKm: $cacheRadiusKm, themeMode: $themeMode)';
 }
 
 
