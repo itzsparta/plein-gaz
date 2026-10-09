@@ -32,10 +32,19 @@ npm install
 npm run dev       # local dev server via Wrangler
 npm run deploy    # deploy to Cloudflare (copies URL → lib/services/fuel_history_api.dart)
 
-# Seed/update KV store
-node seed_kv.mjs
-node update_history.mjs
+# Same sequence as the GitHub Actions workflow update-fuel-history.yml (Mon + Thu)
+npm test
+node build_history.mjs   # builds + validates dist/<country>.json and assets/data/history.json
+node seed_kv.mjs         # pushes dist/ to KV FUEL:<country> (previous value kept in FUEL:<country>:prev)
+node check_worker.mjs    # checks the Worker serves the new last week
+
+# One-shots
+node backfill_fr_history.mjs     # backfill FR E10/SP98/E85 since 2007
+node seed_kv.mjs --allow-shrink  # intentional purge (KV may lose weeks)
+node push_asset_to_kv.mjs        # push history.json as-is to KV FUEL:fr
 ```
+
+Pipeline invariants (`validate_history.mjs`): week label = ISO week of the bulletin's Monday, computed in UTC from the Excel serial number (never `cellDates`: SheetJS shifts dates by local timezone). Every write (asset or KV) is validated first: ≥ 500 weeks, prices in [0.3, 4] €/L, weekly jump ≤ 35 %, strictly increasing labels, last week ≤ 3 weeks old, no regression vs. the published version. A failing run opens (or comments) a GitHub issue.
 
 ---
 

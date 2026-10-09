@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'station.dart';
@@ -9,6 +9,7 @@ part of 'station.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $StationCopyWith<Station> get copyWith => _$StationCopyWithImpl<Station>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Station&&(identical(other.id, id) || other.id == id)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.cp, cp) || other.cp == cp)&&(identical(other.adresse, adresse) || other.adresse == adresse)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.brand, brand) || other.brand == brand)&&const DeepCollectionEquality().equals(other.prices, prices)&&(identical(other.automate24, automate24) || other.automate24 == automate24)&&(identical(other.lastUpdate, lastUpdate) || other.lastUpdate == lastUpdate)&&const DeepCollectionEquality().equals(other.amenities, amenities)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm));
+  final _this = this as Station;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Station&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lat, _this.lat) || other.lat == _this.lat)&&(identical(other.lon, _this.lon) || other.lon == _this.lon)&&(identical(other.cp, _this.cp) || other.cp == _this.cp)&&(identical(other.adresse, _this.adresse) || other.adresse == _this.adresse)&&(identical(other.ville, _this.ville) || other.ville == _this.ville)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&const DeepCollectionEquality().equals(other.prices, _this.prices)&&(identical(other.automate24, _this.automate24) || other.automate24 == _this.automate24)&&(identical(other.lastUpdate, _this.lastUpdate) || other.lastUpdate == _this.lastUpdate)&&const DeepCollectionEquality().equals(other.amenities, _this.amenities)&&(identical(other.distanceKm, _this.distanceKm) || other.distanceKm == _this.distanceKm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,lat,lon,cp,adresse,ville,brand,const DeepCollectionEquality().hash(prices),automate24,lastUpdate,const DeepCollectionEquality().hash(amenities),distanceKm);
+int get hashCode {
+  final _this = this as Station;
+  return Object.hash(runtimeType,_this.id,_this.lat,_this.lon,_this.cp,_this.adresse,_this.ville,_this.brand,const DeepCollectionEquality().hash(_this.prices),_this.automate24,_this.lastUpdate,const DeepCollectionEquality().hash(_this.amenities),_this.distanceKm);
+}
 
 @override
 String toString() {
-  return 'Station(id: $id, lat: $lat, lon: $lon, cp: $cp, adresse: $adresse, ville: $ville, brand: $brand, prices: $prices, automate24: $automate24, lastUpdate: $lastUpdate, amenities: $amenities, distanceKm: $distanceKm)';
+  final _this = this as Station;
+  return 'Station(id: ${_this.id}, lat: ${_this.lat}, lon: ${_this.lon}, cp: ${_this.cp}, adresse: ${_this.adresse}, ville: ${_this.ville}, brand: ${_this.brand}, prices: ${_this.prices}, automate24: ${_this.automate24}, lastUpdate: ${_this.lastUpdate}, amenities: ${_this.amenities}, distanceKm: ${_this.distanceKm})';
 }
 
 
@@ -63,7 +69,7 @@ class _$StationCopyWithImpl<$Res>
 /// Create a copy of Station
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? lat = null,Object? lon = null,Object? cp = null,Object? adresse = null,Object? ville = null,Object? brand = null,Object? prices = null,Object? automate24 = null,Object? lastUpdate = freezed,Object? amenities = null,Object? distanceKm = null,}) {
-  return _then(_self.copyWith(
+  return _then(Station(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
 as double,lon: null == lon ? _self.lon : lon // ignore: cast_nullable_to_non_nullable
@@ -217,7 +223,7 @@ return $default(_that.id,_that.lat,_that.lon,_that.cp,_that.adresse,_that.ville,
 
 
 class _Station extends Station {
-  const _Station({required this.id, required this.lat, required this.lon, required this.cp, required this.adresse, required this.ville, required this.brand, required final  Map<String, double> prices, required this.automate24, required this.lastUpdate, final  List<String> amenities = const [], this.distanceKm = 0}): _prices = prices,_amenities = amenities,super._();
+  const _Station({required this.id, required this.lat, required this.lon, required this.cp, required this.adresse, required this.ville, required this.brand, required  Map<String, double> prices, required this.automate24, required this.lastUpdate,  List<String> amenities = const [], this.distanceKm = 0}): _prices = prices,_amenities = amenities,super._();
   
 
 @override final  String id;
@@ -255,16 +261,18 @@ _$StationCopyWith<_Station> get copyWith => __$StationCopyWithImpl<_Station>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Station&&(identical(other.id, id) || other.id == id)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.cp, cp) || other.cp == cp)&&(identical(other.adresse, adresse) || other.adresse == adresse)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.brand, brand) || other.brand == brand)&&const DeepCollectionEquality().equals(other._prices, _prices)&&(identical(other.automate24, automate24) || other.automate24 == automate24)&&(identical(other.lastUpdate, lastUpdate) || other.lastUpdate == lastUpdate)&&const DeepCollectionEquality().equals(other._amenities, _amenities)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Station&&(identical(other.id, id) || other.id == id)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.cp, cp) || other.cp == cp)&&(identical(other.adresse, adresse) || other.adresse == adresse)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.brand, brand) || other.brand == brand)&&const DeepCollectionEquality().equals(other.prices, _prices)&&(identical(other.automate24, automate24) || other.automate24 == automate24)&&(identical(other.lastUpdate, lastUpdate) || other.lastUpdate == lastUpdate)&&const DeepCollectionEquality().equals(other.amenities, _amenities)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,lat,lon,cp,adresse,ville,brand,const DeepCollectionEquality().hash(_prices),automate24,lastUpdate,const DeepCollectionEquality().hash(_amenities),distanceKm);
+int get hashCode {
+    return Object.hash(runtimeType,id,lat,lon,cp,adresse,ville,brand,const DeepCollectionEquality().hash(_prices),automate24,lastUpdate,const DeepCollectionEquality().hash(_amenities),distanceKm);
+}
 
 @override
 String toString() {
-  return 'Station(id: $id, lat: $lat, lon: $lon, cp: $cp, adresse: $adresse, ville: $ville, brand: $brand, prices: $prices, automate24: $automate24, lastUpdate: $lastUpdate, amenities: $amenities, distanceKm: $distanceKm)';
+    return 'Station(id: $id, lat: $lat, lon: $lon, cp: $cp, adresse: $adresse, ville: $ville, brand: $brand, prices: $prices, automate24: $automate24, lastUpdate: $lastUpdate, amenities: $amenities, distanceKm: $distanceKm)';
 }
 
 

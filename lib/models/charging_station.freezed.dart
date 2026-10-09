@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'charging_station.dart';
@@ -9,6 +9,7 @@ part of 'charging_station.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ChargingStationCopyWith<ChargingStation> get copyWith => _$ChargingStationCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChargingStation&&(identical(other.id, id) || other.id == id)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.adresse, adresse) || other.adresse == adresse)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.operateur, operateur) || other.operateur == operateur)&&(identical(other.puissanceMax, puissanceMax) || other.puissanceMax == puissanceMax)&&(identical(other.nbPrises, nbPrises) || other.nbPrises == nbPrises)&&const DeepCollectionEquality().equals(other.priseTypes, priseTypes)&&(identical(other.accesFee, accesFee) || other.accesFee == accesFee)&&(identical(other.tarification, tarification) || other.tarification == tarification)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm));
+  final _this = this as ChargingStation;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChargingStation&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lat, _this.lat) || other.lat == _this.lat)&&(identical(other.lon, _this.lon) || other.lon == _this.lon)&&(identical(other.adresse, _this.adresse) || other.adresse == _this.adresse)&&(identical(other.ville, _this.ville) || other.ville == _this.ville)&&(identical(other.operateur, _this.operateur) || other.operateur == _this.operateur)&&(identical(other.puissanceMax, _this.puissanceMax) || other.puissanceMax == _this.puissanceMax)&&(identical(other.nbPrises, _this.nbPrises) || other.nbPrises == _this.nbPrises)&&const DeepCollectionEquality().equals(other.priseTypes, _this.priseTypes)&&(identical(other.accesFee, _this.accesFee) || other.accesFee == _this.accesFee)&&(identical(other.tarification, _this.tarification) || other.tarification == _this.tarification)&&(identical(other.distanceKm, _this.distanceKm) || other.distanceKm == _this.distanceKm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,lat,lon,adresse,ville,operateur,puissanceMax,nbPrises,const DeepCollectionEquality().hash(priseTypes),accesFee,tarification,distanceKm);
+int get hashCode {
+  final _this = this as ChargingStation;
+  return Object.hash(runtimeType,_this.id,_this.lat,_this.lon,_this.adresse,_this.ville,_this.operateur,_this.puissanceMax,_this.nbPrises,const DeepCollectionEquality().hash(_this.priseTypes),_this.accesFee,_this.tarification,_this.distanceKm);
+}
 
 @override
 String toString() {
-  return 'ChargingStation(id: $id, lat: $lat, lon: $lon, adresse: $adresse, ville: $ville, operateur: $operateur, puissanceMax: $puissanceMax, nbPrises: $nbPrises, priseTypes: $priseTypes, accesFee: $accesFee, tarification: $tarification, distanceKm: $distanceKm)';
+  final _this = this as ChargingStation;
+  return 'ChargingStation(id: ${_this.id}, lat: ${_this.lat}, lon: ${_this.lon}, adresse: ${_this.adresse}, ville: ${_this.ville}, operateur: ${_this.operateur}, puissanceMax: ${_this.puissanceMax}, nbPrises: ${_this.nbPrises}, priseTypes: ${_this.priseTypes}, accesFee: ${_this.accesFee}, tarification: ${_this.tarification}, distanceKm: ${_this.distanceKm})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ChargingStationCopyWithImpl<$Res>
 /// Create a copy of ChargingStation
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? lat = null,Object? lon = null,Object? adresse = null,Object? ville = null,Object? operateur = null,Object? puissanceMax = null,Object? nbPrises = null,Object? priseTypes = null,Object? accesFee = null,Object? tarification = null,Object? distanceKm = null,}) {
-  return _then(_self.copyWith(
+  return _then(ChargingStation(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
 as double,lon: null == lon ? _self.lon : lon // ignore: cast_nullable_to_non_nullable
@@ -217,7 +223,7 @@ return $default(_that.id,_that.lat,_that.lon,_that.adresse,_that.ville,_that.ope
 
 
 class _ChargingStation extends ChargingStation {
-  const _ChargingStation({required this.id, required this.lat, required this.lon, required this.adresse, required this.ville, required this.operateur, required this.puissanceMax, required this.nbPrises, final  List<String> priseTypes = const [], this.accesFee = false, this.tarification = '', this.distanceKm = 0.0}): _priseTypes = priseTypes,super._();
+  const _ChargingStation({required this.id, required this.lat, required this.lon, required this.adresse, required this.ville, required this.operateur, required this.puissanceMax, required this.nbPrises,  List<String> priseTypes = const [], this.accesFee = false, this.tarification = '', this.distanceKm = 0.0}): _priseTypes = priseTypes,super._();
   
 
 @override final  String id;
@@ -249,16 +255,18 @@ _$ChargingStationCopyWith<_ChargingStation> get copyWith => __$ChargingStationCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChargingStation&&(identical(other.id, id) || other.id == id)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.adresse, adresse) || other.adresse == adresse)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.operateur, operateur) || other.operateur == operateur)&&(identical(other.puissanceMax, puissanceMax) || other.puissanceMax == puissanceMax)&&(identical(other.nbPrises, nbPrises) || other.nbPrises == nbPrises)&&const DeepCollectionEquality().equals(other._priseTypes, _priseTypes)&&(identical(other.accesFee, accesFee) || other.accesFee == accesFee)&&(identical(other.tarification, tarification) || other.tarification == tarification)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChargingStation&&(identical(other.id, id) || other.id == id)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.adresse, adresse) || other.adresse == adresse)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.operateur, operateur) || other.operateur == operateur)&&(identical(other.puissanceMax, puissanceMax) || other.puissanceMax == puissanceMax)&&(identical(other.nbPrises, nbPrises) || other.nbPrises == nbPrises)&&const DeepCollectionEquality().equals(other.priseTypes, _priseTypes)&&(identical(other.accesFee, accesFee) || other.accesFee == accesFee)&&(identical(other.tarification, tarification) || other.tarification == tarification)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,lat,lon,adresse,ville,operateur,puissanceMax,nbPrises,const DeepCollectionEquality().hash(_priseTypes),accesFee,tarification,distanceKm);
+int get hashCode {
+    return Object.hash(runtimeType,id,lat,lon,adresse,ville,operateur,puissanceMax,nbPrises,const DeepCollectionEquality().hash(_priseTypes),accesFee,tarification,distanceKm);
+}
 
 @override
 String toString() {
-  return 'ChargingStation(id: $id, lat: $lat, lon: $lon, adresse: $adresse, ville: $ville, operateur: $operateur, puissanceMax: $puissanceMax, nbPrises: $nbPrises, priseTypes: $priseTypes, accesFee: $accesFee, tarification: $tarification, distanceKm: $distanceKm)';
+    return 'ChargingStation(id: $id, lat: $lat, lon: $lon, adresse: $adresse, ville: $ville, operateur: $operateur, puissanceMax: $puissanceMax, nbPrises: $nbPrises, priseTypes: $priseTypes, accesFee: $accesFee, tarification: $tarification, distanceKm: $distanceKm)';
 }
 
 

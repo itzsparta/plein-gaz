@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as XLSX from 'xlsx';
-import { toIsoWeek, parseCountry } from '../fuel_parser.mjs';
+import { toIsoWeek, parseCountry, readBulletin } from '../fuel_parser.mjs';
 
 test('toIsoWeek: string date → semaine ISO', () => {
   assert.equal(toIsoWeek('2024-01-08'), '2024-W02');
@@ -60,4 +60,37 @@ test('parseCountry: ignore les lignes avec prix = 0', () => {
 test('parseCountry: feuille manquante → erreur', () => {
   const wb = XLSX.utils.book_new();
   assert.throws(() => parseCountry(wb, 'fr'), /Prices with taxes/);
+});
+
+test('toIsoWeek: indépendant du fuseau (Date à minuit UTC)', () => {
+  assert.equal(toIsoWeek(new Date(Date.UTC(2005, 3, 4))), '2005-W14');
+  assert.equal(toIsoWeek('2005-04-04T00:30:00'), '2005-W14');
+});
+
+test('toIsoWeek: numéro de série du bulletin → semaine ISO du lundi', () => {
+  // 46286 = lundi 2026-09-21 ; 38446 = lundi 2005-04-04 (lendemain de Pâques)
+  assert.equal(toIsoWeek(46286), '2026-W39');
+  assert.equal(toIsoWeek(38446), '2005-W14');
+});
+
+test('parseCountry: dates en numéro de série, via readBulletin (sans cellDates)', () => {
+  const rows = [[''], [''], [''],
+    [46286, 'FR_', 1912, 1821],
+    [46279, 'FR_', 1900, 1810],
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Prices with taxes');
+  const reread = readBulletin(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
+  const names = parseCountry(reread, 'fr').history.map(e => e.name);
+  assert.deepEqual(names, ['2026-W38', '2026-W39']);
+});
+
+test('parseCountry: deux bulletins sur la même semaine → erreur', () => {
+  const rows = [[''], [''], [''],
+    ['2024-01-08', 'FR_', 1912, 1821],
+    ['2024-01-09', 'FR_', 1900, 1810],
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Prices with taxes');
+  assert.throws(() => parseCountry(wb, 'fr'), /en double/);
 });

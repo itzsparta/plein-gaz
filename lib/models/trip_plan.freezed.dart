@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'trip_plan.dart';
@@ -9,6 +9,7 @@ part of 'trip_plan.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -33,16 +34,21 @@ $TripStopCopyWith<TripStop> get copyWith => _$TripStopCopyWithImpl<TripStop>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripStop&&(identical(other.station, station) || other.station == station)&&(identical(other.detourKm, detourKm) || other.detourKm == detourKm)&&(identical(other.pricePerL, pricePerL) || other.pricePerL == pricePerL)&&(identical(other.routeKm, routeKm) || other.routeKm == routeKm)&&(identical(other.detourCostEur, detourCostEur) || other.detourCostEur == detourCostEur)&&(identical(other.litersToFill, litersToFill) || other.litersToFill == litersToFill));
+  final _this = this as TripStop;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripStop&&(identical(other.station, _this.station) || other.station == _this.station)&&(identical(other.detourKm, _this.detourKm) || other.detourKm == _this.detourKm)&&(identical(other.pricePerL, _this.pricePerL) || other.pricePerL == _this.pricePerL)&&(identical(other.routeKm, _this.routeKm) || other.routeKm == _this.routeKm)&&(identical(other.detourCostEur, _this.detourCostEur) || other.detourCostEur == _this.detourCostEur)&&(identical(other.litersToFill, _this.litersToFill) || other.litersToFill == _this.litersToFill));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,station,detourKm,pricePerL,routeKm,detourCostEur,litersToFill);
+int get hashCode {
+  final _this = this as TripStop;
+  return Object.hash(runtimeType,_this.station,_this.detourKm,_this.pricePerL,_this.routeKm,_this.detourCostEur,_this.litersToFill);
+}
 
 @override
 String toString() {
-  return 'TripStop(station: $station, detourKm: $detourKm, pricePerL: $pricePerL, routeKm: $routeKm, detourCostEur: $detourCostEur, litersToFill: $litersToFill)';
+  final _this = this as TripStop;
+  return 'TripStop(station: ${_this.station}, detourKm: ${_this.detourKm}, pricePerL: ${_this.pricePerL}, routeKm: ${_this.routeKm}, detourCostEur: ${_this.detourCostEur}, litersToFill: ${_this.litersToFill})';
 }
 
 
@@ -71,7 +77,7 @@ class _$TripStopCopyWithImpl<$Res>
 /// Create a copy of TripStop
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? station = null,Object? detourKm = null,Object? pricePerL = null,Object? routeKm = null,Object? detourCostEur = null,Object? litersToFill = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(TripStop(
 station: null == station ? _self.station : station // ignore: cast_nullable_to_non_nullable
 as Station,detourKm: null == detourKm ? _self.detourKm : detourKm // ignore: cast_nullable_to_non_nullable
 as double,pricePerL: null == pricePerL ? _self.pricePerL : pricePerL // ignore: cast_nullable_to_non_nullable
@@ -256,16 +262,18 @@ _$TripStopCopyWith<_TripStop> get copyWith => __$TripStopCopyWithImpl<_TripStop>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripStop&&(identical(other.station, station) || other.station == station)&&(identical(other.detourKm, detourKm) || other.detourKm == detourKm)&&(identical(other.pricePerL, pricePerL) || other.pricePerL == pricePerL)&&(identical(other.routeKm, routeKm) || other.routeKm == routeKm)&&(identical(other.detourCostEur, detourCostEur) || other.detourCostEur == detourCostEur)&&(identical(other.litersToFill, litersToFill) || other.litersToFill == litersToFill));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripStop&&(identical(other.station, station) || other.station == station)&&(identical(other.detourKm, detourKm) || other.detourKm == detourKm)&&(identical(other.pricePerL, pricePerL) || other.pricePerL == pricePerL)&&(identical(other.routeKm, routeKm) || other.routeKm == routeKm)&&(identical(other.detourCostEur, detourCostEur) || other.detourCostEur == detourCostEur)&&(identical(other.litersToFill, litersToFill) || other.litersToFill == litersToFill));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,station,detourKm,pricePerL,routeKm,detourCostEur,litersToFill);
+int get hashCode {
+    return Object.hash(runtimeType,station,detourKm,pricePerL,routeKm,detourCostEur,litersToFill);
+}
 
 @override
 String toString() {
-  return 'TripStop(station: $station, detourKm: $detourKm, pricePerL: $pricePerL, routeKm: $routeKm, detourCostEur: $detourCostEur, litersToFill: $litersToFill)';
+    return 'TripStop(station: $station, detourKm: $detourKm, pricePerL: $pricePerL, routeKm: $routeKm, detourCostEur: $detourCostEur, litersToFill: $litersToFill)';
 }
 
 
@@ -333,16 +341,21 @@ $TripPlanStateCopyWith<TripPlanState> get copyWith => _$TripPlanStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripPlanState&&(identical(other.departure, departure) || other.departure == departure)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.departureLabel, departureLabel) || other.departureLabel == departureLabel)&&(identical(other.destinationLabel, destinationLabel) || other.destinationLabel == destinationLabel)&&const DeepCollectionEquality().equals(other.polyline, polyline)&&const DeepCollectionEquality().equals(other.stops, stops)&&const DeepCollectionEquality().equals(other.refuelPlan, refuelPlan)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&(identical(other.avgPriceCorridor, avgPriceCorridor) || other.avgPriceCorridor == avgPriceCorridor)&&(identical(other.bestStopId, bestStopId) || other.bestStopId == bestStopId)&&(identical(other.selectedStopId, selectedStopId) || other.selectedStopId == selectedStopId)&&(identical(other.tankLiters, tankLiters) || other.tankLiters == tankLiters)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.error, error) || other.error == error));
+  final _this = this as TripPlanState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripPlanState&&(identical(other.departure, _this.departure) || other.departure == _this.departure)&&(identical(other.destination, _this.destination) || other.destination == _this.destination)&&(identical(other.departureLabel, _this.departureLabel) || other.departureLabel == _this.departureLabel)&&(identical(other.destinationLabel, _this.destinationLabel) || other.destinationLabel == _this.destinationLabel)&&const DeepCollectionEquality().equals(other.polyline, _this.polyline)&&const DeepCollectionEquality().equals(other.stops, _this.stops)&&const DeepCollectionEquality().equals(other.refuelPlan, _this.refuelPlan)&&(identical(other.distanceKm, _this.distanceKm) || other.distanceKm == _this.distanceKm)&&(identical(other.avgPriceCorridor, _this.avgPriceCorridor) || other.avgPriceCorridor == _this.avgPriceCorridor)&&(identical(other.bestStopId, _this.bestStopId) || other.bestStopId == _this.bestStopId)&&(identical(other.selectedStopId, _this.selectedStopId) || other.selectedStopId == _this.selectedStopId)&&(identical(other.tankLiters, _this.tankLiters) || other.tankLiters == _this.tankLiters)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,departure,destination,departureLabel,destinationLabel,const DeepCollectionEquality().hash(polyline),const DeepCollectionEquality().hash(stops),const DeepCollectionEquality().hash(refuelPlan),distanceKm,avgPriceCorridor,bestStopId,selectedStopId,tankLiters,loading,phase,error);
+int get hashCode {
+  final _this = this as TripPlanState;
+  return Object.hash(runtimeType,_this.departure,_this.destination,_this.departureLabel,_this.destinationLabel,const DeepCollectionEquality().hash(_this.polyline),const DeepCollectionEquality().hash(_this.stops),const DeepCollectionEquality().hash(_this.refuelPlan),_this.distanceKm,_this.avgPriceCorridor,_this.bestStopId,_this.selectedStopId,_this.tankLiters,_this.loading,_this.phase,_this.error);
+}
 
 @override
 String toString() {
-  return 'TripPlanState(departure: $departure, destination: $destination, departureLabel: $departureLabel, destinationLabel: $destinationLabel, polyline: $polyline, stops: $stops, refuelPlan: $refuelPlan, distanceKm: $distanceKm, avgPriceCorridor: $avgPriceCorridor, bestStopId: $bestStopId, selectedStopId: $selectedStopId, tankLiters: $tankLiters, loading: $loading, phase: $phase, error: $error)';
+  final _this = this as TripPlanState;
+  return 'TripPlanState(departure: ${_this.departure}, destination: ${_this.destination}, departureLabel: ${_this.departureLabel}, destinationLabel: ${_this.destinationLabel}, polyline: ${_this.polyline}, stops: ${_this.stops}, refuelPlan: ${_this.refuelPlan}, distanceKm: ${_this.distanceKm}, avgPriceCorridor: ${_this.avgPriceCorridor}, bestStopId: ${_this.bestStopId}, selectedStopId: ${_this.selectedStopId}, tankLiters: ${_this.tankLiters}, loading: ${_this.loading}, phase: ${_this.phase}, error: ${_this.error})';
 }
 
 
@@ -371,7 +384,7 @@ class _$TripPlanStateCopyWithImpl<$Res>
 /// Create a copy of TripPlanState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? departure = freezed,Object? destination = freezed,Object? departureLabel = freezed,Object? destinationLabel = freezed,Object? polyline = null,Object? stops = null,Object? refuelPlan = null,Object? distanceKm = freezed,Object? avgPriceCorridor = freezed,Object? bestStopId = freezed,Object? selectedStopId = freezed,Object? tankLiters = null,Object? loading = null,Object? phase = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(TripPlanState(
 departure: freezed == departure ? _self.departure : departure // ignore: cast_nullable_to_non_nullable
 as LatLng?,destination: freezed == destination ? _self.destination : destination // ignore: cast_nullable_to_non_nullable
 as LatLng?,departureLabel: freezed == departureLabel ? _self.departureLabel : departureLabel // ignore: cast_nullable_to_non_nullable
@@ -528,7 +541,7 @@ return $default(_that.departure,_that.destination,_that.departureLabel,_that.des
 
 
 class _TripPlanState extends TripPlanState {
-  const _TripPlanState({this.departure, this.destination, this.departureLabel, this.destinationLabel, final  List<LatLng> polyline = const <LatLng>[], final  List<TripStop> stops = const <TripStop>[], final  List<TripStop> refuelPlan = const <TripStop>[], this.distanceKm, this.avgPriceCorridor, this.bestStopId, this.selectedStopId, this.tankLiters = 50, this.loading = false, this.phase = TripPhase.idle, this.error}): _polyline = polyline,_stops = stops,_refuelPlan = refuelPlan,super._();
+  const _TripPlanState({this.departure, this.destination, this.departureLabel, this.destinationLabel,  List<LatLng> polyline = const <LatLng>[],  List<TripStop> stops = const <TripStop>[],  List<TripStop> refuelPlan = const <TripStop>[], this.distanceKm, this.avgPriceCorridor, this.bestStopId, this.selectedStopId, this.tankLiters = 50, this.loading = false, this.phase = TripPhase.idle, this.error}): _polyline = polyline,_stops = stops,_refuelPlan = refuelPlan,super._();
   
 
 @override final  LatLng? departure;
@@ -578,16 +591,18 @@ _$TripPlanStateCopyWith<_TripPlanState> get copyWith => __$TripPlanStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripPlanState&&(identical(other.departure, departure) || other.departure == departure)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.departureLabel, departureLabel) || other.departureLabel == departureLabel)&&(identical(other.destinationLabel, destinationLabel) || other.destinationLabel == destinationLabel)&&const DeepCollectionEquality().equals(other._polyline, _polyline)&&const DeepCollectionEquality().equals(other._stops, _stops)&&const DeepCollectionEquality().equals(other._refuelPlan, _refuelPlan)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&(identical(other.avgPriceCorridor, avgPriceCorridor) || other.avgPriceCorridor == avgPriceCorridor)&&(identical(other.bestStopId, bestStopId) || other.bestStopId == bestStopId)&&(identical(other.selectedStopId, selectedStopId) || other.selectedStopId == selectedStopId)&&(identical(other.tankLiters, tankLiters) || other.tankLiters == tankLiters)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripPlanState&&(identical(other.departure, departure) || other.departure == departure)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.departureLabel, departureLabel) || other.departureLabel == departureLabel)&&(identical(other.destinationLabel, destinationLabel) || other.destinationLabel == destinationLabel)&&const DeepCollectionEquality().equals(other.polyline, _polyline)&&const DeepCollectionEquality().equals(other.stops, _stops)&&const DeepCollectionEquality().equals(other.refuelPlan, _refuelPlan)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&(identical(other.avgPriceCorridor, avgPriceCorridor) || other.avgPriceCorridor == avgPriceCorridor)&&(identical(other.bestStopId, bestStopId) || other.bestStopId == bestStopId)&&(identical(other.selectedStopId, selectedStopId) || other.selectedStopId == selectedStopId)&&(identical(other.tankLiters, tankLiters) || other.tankLiters == tankLiters)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,departure,destination,departureLabel,destinationLabel,const DeepCollectionEquality().hash(_polyline),const DeepCollectionEquality().hash(_stops),const DeepCollectionEquality().hash(_refuelPlan),distanceKm,avgPriceCorridor,bestStopId,selectedStopId,tankLiters,loading,phase,error);
+int get hashCode {
+    return Object.hash(runtimeType,departure,destination,departureLabel,destinationLabel,const DeepCollectionEquality().hash(_polyline),const DeepCollectionEquality().hash(_stops),const DeepCollectionEquality().hash(_refuelPlan),distanceKm,avgPriceCorridor,bestStopId,selectedStopId,tankLiters,loading,phase,error);
+}
 
 @override
 String toString() {
-  return 'TripPlanState(departure: $departure, destination: $destination, departureLabel: $departureLabel, destinationLabel: $destinationLabel, polyline: $polyline, stops: $stops, refuelPlan: $refuelPlan, distanceKm: $distanceKm, avgPriceCorridor: $avgPriceCorridor, bestStopId: $bestStopId, selectedStopId: $selectedStopId, tankLiters: $tankLiters, loading: $loading, phase: $phase, error: $error)';
+    return 'TripPlanState(departure: $departure, destination: $destination, departureLabel: $departureLabel, destinationLabel: $destinationLabel, polyline: $polyline, stops: $stops, refuelPlan: $refuelPlan, distanceKm: $distanceKm, avgPriceCorridor: $avgPriceCorridor, bestStopId: $bestStopId, selectedStopId: $selectedStopId, tankLiters: $tankLiters, loading: $loading, phase: $phase, error: $error)';
 }
 
 
