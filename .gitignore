@@ -50,3 +50,9 @@ app.*.map.json
 
 # RevenueCat keys
 lib/services/secrets.dart
+
+# Configuration Firebase propre à chaque projet (flutterfire configure)
+lib/firebase_options.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
